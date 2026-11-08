@@ -1,0 +1,84 @@
+---
+title: POS Hub
+description: Installable registers, real customer orders, cash payments, multilingual receipts and configurable point-of-sale hardware.
+---
+
+## Overview
+
+POS Hub uses the existing frontend Admin or Sales Agent session at `/{locale}/pos`. Choose a customer, company or walk-in buyer without impersonation. Catalog, stock, prices and orders belong to the tenant where the Hub and theme are installed. Backend and Admin feature releases must be deployed before installing theme0.4.0.
+
+<Callout kind="info">Cash creates a real paid order. Card simulation creates a real unpaid order and never charges a card. Fiscalization provider integrations are not included yet.</Callout>
+
+## Setup
+
+Install POS Hub with its required Storefront, Builder, Customer, Product, Order and Settings applications. Configure POS Settings, create a register with warehouse/currency/branch address, add devices, assign printer/drawer and enable operation. The installer provides editable58/80mm receipts in Storefront Builder Documents. Existing edited templates and selections survive updates.
+
+## Access and buyers
+
+Only frontend users with Admin access or Sales Agent role can enter POS. The seller stays logged in while the explicit buyer controls visibility, pricing and tax. Company-bound Agents only search/create customers within their company; Admins and unbound Agents can select tenant-wide companies/customers and create companies. Company-only sales do not require a fake contact. Customer creation honors tenant-required fields and keeps the configured approval status. Authorized staff may place orders for a pending buyer without activating or impersonating their storefront login; inactive buyers remain blocked. Immediate handover is default; shipping requires a buyer and owned complete address.
+
+## Operations
+
+Open multiple server-persisted tickets per register. Version checks prevent overwriting another session; changed totals require reconfirmation. Cash stores tendered amount/change once. Failed partial checkout retains the original order and recovery reference. Resume from the original seller session after checking the retained order; never create a replacement order to bypass a recovery notice. Unsubmitted drafts can be discarded. This version requires an online connection.
+
+## Endpoints
+
+Admin base: `/api/v1/apps/pos-hub`. Bearer authentication, Admin access and the matching resource permission are required. Collection pagination uses `per_page`/`page` and flat `data`, `total`, `current_page`, `total_pages`, `per_page`. Filters use the normal Common Patterns operators.
+
+| Method | Path | Behavior |
+|---|---|---|
+| GET | `/registers`, `/devices`, `/tickets`, `/print-jobs` | Paginated records with clear linked labels |
+| GET | `/<resource>/{id}` | Record details |
+| POST | `/registers`, `/devices` | Create configuration; device credentials shown once |
+| PUT | `/registers/{id}`, `/devices/{id}` | Update validated configuration; history retained |
+| GET | `/hardware/catalog` | Model profiles, protocols, vendor sources, verification state |
+| POST | `/secrets/qz-private-key` | Write-only encrypted signing key |
+| GET | `/settings`, `/settings/groups/list`, `/settings/{group}` | Settings schema/values |
+| POST | `/settings`, `/settings/{group}` | Save settings |
+| POST | `/settings/reset`, `/settings/{group}/reset` | Reset settings |
+
+Storefront base: `/{locale}/pos/api`, existing frontend seller cookie/session and CSRF for writes. GET context/catalog/categories/directory/addresses/tickets; POST tickets/customers/companies; GET/PUT tickets/{uuid}; POST tickets/{uuid}/quote, complete, discard, recover, print; GET tickets/{uuid}/receipt. Quote accepts version/payment_kind; complete requires version/quote_hash/payment_kind and tendered for cash. GET catalog/categories/addresses require register_id and optional buyer_kind/buyer_id. Directory searches companies and customers with q, company and page. Print actions: POST devices/{id}/test or drawer and print-jobs/{uuid}/claim, sign, result. Job ownership and drawer permissions are enforced.
+
+Device callbacks: HTTPS `/_pos/devices/{uuid}/cloudprnt` GET/POST/DELETE or `/epson` POST, device UUID/password authentication, job tokens and protocol acknowledgements. No frontend session or MCP credential is used by the printer.
+
+## Receipts and hardware
+
+The receipt locale follows ticket choice, customer language, company default then storefront locale. Monetary/date text and labels are translated. Issued HTML/PDF snapshots remain stable after template changes; deliberate copies are marked. Optional printing preserves order confirmation.
+
+Supported configuration profiles cover Epson TM-T20III/IV, TM-T88VI/VII, TM-m30III; Star TSP143III/IV, mC-Print3; Bixolon SRP-350plusIII/plusV; Citizen CT-S310II, common Zebra/Honeywell/Datalogic HID scanners, apg and Safescan drawers. Profiles are documented compatibility candidates, not physical hardware certification.
+
+QZ Tray uses an OS driver, secure websocket and trusted public certificate with a matching server-held key. Epson Server Direct Print and Star CloudPRNT use authenticated HTTPS callbacks; firmware must support the selected protocol/token flow. Drawer pulse is independent of receipt output after a confirmed cash payment. Manual opening is separately authorized/audited. Submitted or unknown printing must be checked before requesting a copy; jobs are never blindly redispatched.
+
+## Settings
+
+<Tabs><Tab title="Operation">
+
+| Group/key | Type | Default / behavior |
+|---|---|---|
+| operation.enabled | Switch | false; enable only after setup |
+| operation.max_open_tickets | Number |12; range1..100 per seller/register |
+| payments.cash_billing_method_id | Searchable method | Required cash method |
+| payments.card_demo_billing_method_id | Searchable method | Unpaid card simulation method |
+| payments.pickup_shipping_method_id | Searchable method | Immediate handover method |
+
+</Tab><Tab title="Receipts">
+
+| Group/key | Type | Default / behavior |
+|---|---|---|
+| documents.receipt_58_template_id | Document picker | Installed58mm receipt |
+| documents.receipt_80_template_id | Document picker | Installed80mm receipt |
+| documents.print_mode | Select | on_request; automatic/off available |
+| documents.header_text | Localized text fields | Empty; per configured locale |
+| documents.footer_text | Localized text fields | Empty; per configured locale |
+
+</Tab><Tab title="Hardware and extensions">
+
+| Group/key | Type | Default / behavior |
+|---|---|---|
+| hardware.qz_endpoint | Secure websocket URL | wss://localhost:8181 |
+| hardware.signing_certificate | Public certificate | Empty; configure trusted certificate |
+| fiscalization.provider | Select | none; future adapters can extend configuration |
+
+Private keys are written separately and never returned. Register/device forms use searchable cleartext entity choices. Fiskaly and Efstar are planned adapter targets; no active integration is advertised in this release.
+
+</Tab></Tabs>

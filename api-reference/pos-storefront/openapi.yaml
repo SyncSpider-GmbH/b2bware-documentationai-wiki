@@ -1,0 +1,899 @@
+openapi: 3.0.0
+info:
+  title: PosHub Frontend Session API
+  description: Complete API collection for PosHub — generated from routes/api.php
+  version: 1.0.0
+servers:
+  - url: https://api.datahub.syncspider.com
+components:
+  securitySchemes:
+    storefrontSession:
+      type: apiKey
+      in: cookie
+      name: storefront_auth_token
+security:
+  - storefrontSession: []
+tags:
+  - name: Frontend seller session
+paths:
+  /{locale}/pos/api/context:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS context
+      description: >-
+        POS context; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/catalog:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS catalog
+      description: >-
+        POS catalog; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/categories:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS categories
+      description: >-
+        POS categories; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/directory:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS directory
+      description: >-
+        POS directory; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/addresses:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS addresses
+      description: >-
+        POS addresses; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS tickets
+      description: >-
+        POS tickets; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST tickets
+      description: >-
+        POS POST tickets; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                register_id: 1
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets/{uuid}:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS GET tickets/{uuid}
+      description: >-
+        POS GET tickets/{uuid}; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Frontend seller session
+      summary: POS PUT tickets/{uuid}
+      description: >-
+        POS PUT tickets/{uuid}; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                version: 1
+                buyer:
+                  kind: walk_in
+                lines:
+                  - product_id: 1
+                    quantity: 1
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets/{uuid}/quote:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST tickets/{uuid}/quote
+      description: >-
+        POS POST tickets/{uuid}/quote; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                version: 2
+                payment_kind: cash
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets/{uuid}/complete:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST tickets/{uuid}/complete
+      description: >-
+        POS POST tickets/{uuid}/complete; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                version: 3
+                payment_kind: cash
+                quote_hash: >-
+                  0000000000000000000000000000000000000000000000000000000000000000
+                tendered: 20
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets/{uuid}/discard:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST tickets/{uuid}/discard
+      description: >-
+        POS POST tickets/{uuid}/discard; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                version: 1
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets/{uuid}/recover:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST tickets/{uuid}/recover
+      description: >-
+        POS POST tickets/{uuid}/recover; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets/{uuid}/receipt:
+    get:
+      tags:
+        - Frontend seller session
+      summary: POS GET tickets/{uuid}/receipt
+      description: >-
+        POS GET tickets/{uuid}/receipt; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/tickets/{uuid}/print:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST tickets/{uuid}/print
+      description: >-
+        POS POST tickets/{uuid}/print; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                copy: false
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/customers:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST customers
+      description: >-
+        POS POST customers; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                first_name: Example
+                last_name: Buyer
+                email: buyer@example.test
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/companies:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST companies
+      description: >-
+        POS POST companies; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                name: Example company
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/devices/{id}/test:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST devices/{id}/test
+      description: >-
+        POS POST devices/{id}/test; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/devices/{id}/drawer:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST devices/{id}/drawer
+      description: >-
+        POS POST devices/{id}/drawer; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/print-jobs/{uuid}/claim:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST print-jobs/{uuid}/claim
+      description: >-
+        POS POST print-jobs/{uuid}/claim; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/print-jobs/{uuid}/sign:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST print-jobs/{uuid}/sign
+      description: >-
+        POS POST print-jobs/{uuid}/sign; use existing authorized frontend seller
+        cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                claim_token: job claim
+                message: authorized SDK JSON preimage
+                digest: >-
+                  0000000000000000000000000000000000000000000000000000000000000000
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /{locale}/pos/api/print-jobs/{uuid}/result:
+    post:
+      tags:
+        - Frontend seller session
+      summary: POS POST print-jobs/{uuid}/result
+      description: >-
+        POS POST print-jobs/{uuid}/result; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                claim_token: job claim
+                state: submitted
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: X-CSRF-TOKEN
+          in: header
+          schema:
+            type: string
+          example: '{{csrf_token}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: locale
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: uuid
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}

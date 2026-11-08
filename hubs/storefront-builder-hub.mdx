@@ -14,7 +14,7 @@ PDF export is asynchronous: you queue an export, poll its status, and download t
 **Base URL:** `api/v1/apps/storefront-builder-hub/`
 
 <Callout kind="info">
-All endpoints require Bearer token authentication plus admin access, and mutations enforce the matching StorefrontBuilderHub permission. See [Authentication](/authentication).
+Admin endpoints require an authenticated back-office session, admin access and the matching granular permission for both reads and writes. Published storefront reads and signed preview links retain their scoped authentication contracts. See [Authentication](/authentication).
 For filter syntax, pagination, and sorting, see [Common Patterns](/core-concepts/common-patterns).
 </Callout>
 
@@ -167,3 +167,32 @@ Example: `{name}-catalogue-{yyyyMMddHHmmss}-{id}` → `price-list-catalogue-2026
 
 </Expandable>
 
+
+## Builder access controls
+
+Back-office entry alone does not grant access to content or tenant records. Assign the required capabilities to the operator role:
+
+| Surface | Required capability |
+|---|---|
+| Page, block, document, email or slot reads/writes | Matching resource view/create/update/delete |
+| Layouts, canvas styles, source metadata, dynamic-field catalogs, saved views | `storefront-builder-hub.builder.view` |
+| Unsaved preview, diagnostics and shareable preview tokens | `storefront-builder-hub.builder.preview` |
+| Version history | `storefront-builder-hub.versions.view` plus the referenced page/document/email view permission |
+| Snapshot, publish and revert | `storefront-builder-hub.versions.manage` plus the actual referenced resource update permission |
+| Font catalog/library reads | `storefront-builder-hub.fonts.view` |
+| Font upload/delete | `storefront-builder-hub.fonts.create` / `storefront-builder-hub.fonts.delete` |
+| Form submissions | `storefront-builder-hub.form-submissions.view/update/delete` |
+| Form submission export | `storefront-builder-hub.form-submissions.export` |
+| Email preview | `storefront-builder-hub.emails.view` |
+| Test-send / queued send | `storefront-builder-hub.emails.send-test` / `storefront-builder-hub.emails.send` |
+| Theme manifests | `storefront-builder-hub.slots.view` |
+| Theme edit token and slot fragment | `storefront-builder-hub.slots.update` |
+| Raw entity bindings | `storefront-builder-hub.data-sources.raw`, restricted to the current tenant |
+
+Samples, previews, shared links and exports also require read permission for each resolved data resource. For example, rendering an order dataset requires `order-hub.orders.view`; permission to edit documents does not itself grant order access. This applies to data sources inherited from embedded blocks and sample context records. Store branding remains a public curated data source. Source-field metadata returns404 for unknown or foreign tenant entities.
+
+Partial updates also check retained data sources before publishing pages, activating blocks or slots, or updating documents/emails. Library section create/update and thumbnail regeneration require source read rights before dispatching the thumbnail worker. Replacing a restricted binding with safe content remains possible.
+
+Version publish/revert authorization follows the stored reference type. A client-supplied type cannot change which resource permission is needed.
+
+After upgrading, review existing operator roles and explicitly grant the new capabilities they need. Full Admin defaults include the installed Hub permissions; restricted roles should receive only their intended tools, resources and actions. Do not reset customized role grants as part of deployment.

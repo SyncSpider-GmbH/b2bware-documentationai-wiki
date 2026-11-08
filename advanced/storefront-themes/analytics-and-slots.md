@@ -189,3 +189,7 @@ Your file replaces the module's default blade for that slot. It receives the sam
 The same authoring rules apply to these override files as to any other theme blade: the forbidden directives/functions/facades (§4–§8) are enforced, and both path segments must be lowercase and dash-separated (one nested level, `modules/<slug>/<view>.blade.php`).
 
 ---
+
+## POS Hub extension slots
+
+`header.actions` is a generic header extension point. An installed POS Hub renders its authorized entry link there. The dedicated POS theme places `pos.workspace`; its markup and tenant API logic live in the Hub. Modules without an authorized seller render no POS entry.

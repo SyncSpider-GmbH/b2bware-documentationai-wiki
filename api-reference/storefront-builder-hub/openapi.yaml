@@ -17,12 +17,15 @@ security:
 tags:
   - name: Blocks
   - name: Builder
+  - name: Content Translations
+  - name: Content Types
   - name: Documents
   - name: Emails
   - name: Fonts
   - name: Form Submissions
   - name: Generated Pdfs
   - name: Library Sections
+  - name: Menus
   - name: Pages
   - name: Product Views
   - name: Settings
@@ -35,6 +38,11 @@ paths:
       tags:
         - Blocks
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -44,6 +52,11 @@ paths:
       tags:
         - Blocks
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -66,6 +79,11 @@ paths:
       tags:
         - Blocks
       summary: Get Render Types
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -76,6 +94,11 @@ paths:
       tags:
         - Blocks
       summary: Get Block Types
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -86,6 +109,11 @@ paths:
       tags:
         - Blocks
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -101,6 +129,11 @@ paths:
       tags:
         - Blocks
       summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -127,6 +160,11 @@ paths:
       tags:
         - Blocks
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -143,6 +181,11 @@ paths:
       tags:
         - Blocks
       summary: Render
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -159,6 +202,11 @@ paths:
       tags:
         - Builder
       summary: Canvas Styles
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -169,6 +217,11 @@ paths:
       tags:
         - Builder
       summary: Collections
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -179,6 +232,11 @@ paths:
       tags:
         - Builder
       summary: Context Fields
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -189,6 +247,11 @@ paths:
       tags:
         - Builder
       summary: Hubs
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -199,6 +262,11 @@ paths:
       tags:
         - Builder
       summary: Reference
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -209,6 +277,11 @@ paths:
       tags:
         - Builder
       summary: Sample
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -219,6 +292,11 @@ paths:
       tags:
         - Builder
       summary: Sample Rows
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -229,6 +307,11 @@ paths:
       tags:
         - Builder
       summary: Schema
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -239,6 +322,26 @@ paths:
       tags:
         - Builder
       summary: Layouts
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/builder/menus/categories:
+    get:
+      tags:
+        - Builder
+      summary: Categories
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -249,6 +352,11 @@ paths:
       tags:
         - Builder
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: token
           in: path
@@ -265,6 +373,11 @@ paths:
       tags:
         - Builder
       summary: Entities
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -275,6 +388,14 @@ paths:
       tags:
         - Builder
       summary: Fields
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+
+
+        Unknown or foreign tenant entity metadata returns HTTP404.
       parameters:
         - name: entityId
           in: path
@@ -291,6 +412,11 @@ paths:
       tags:
         - Builder
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -300,6 +426,11 @@ paths:
       tags:
         - Builder
       summary: Snapshot
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -322,6 +453,11 @@ paths:
       tags:
         - Builder
       summary: Diagnostics
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -344,6 +480,11 @@ paths:
       tags:
         - Builder
       summary: Preview
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -366,6 +507,11 @@ paths:
       tags:
         - Builder
       summary: Create Token
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -388,6 +534,11 @@ paths:
       tags:
         - Builder
       summary: Publish
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -415,6 +566,11 @@ paths:
       tags:
         - Builder
       summary: Revert
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -437,11 +593,649 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-translations/job/progress:
+    get:
+      tags:
+        - Content Translations
+      summary: Progress
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-translations/job/run:
+    post:
+      tags:
+        - Content Translations
+      summary: Run
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-translations/upsert:
+    post:
+      tags:
+        - Content Translations
+      summary: Upsert
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types:
+    get:
+      tags:
+        - Content Types
+      summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Content Types
+      summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/navigation:
+    get:
+      tags:
+        - Content Types
+      summary: Navigation
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries:
+    get:
+      tags:
+        - Content Types
+      summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Content Types
+      summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/{entryId}:
+    get:
+      tags:
+        - Content Types
+      summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Content Types
+      summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    delete:
+      tags:
+        - Content Types
+      summary: Trash
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/{entryId}/revisions:
+    get:
+      tags:
+        - Content Types
+      summary: Revisions
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{id}:
+    get:
+      tags:
+        - Content Types
+      summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Content Types
+      summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    delete:
+      tags:
+        - Content Types
+      summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/bulk/delete:
+    post:
+      tags:
+        - Content Types
+      summary: Bulk Delete
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/bulk/update:
+    post:
+      tags:
+        - Content Types
+      summary: Bulk Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/bulk/delete:
+    post:
+      tags:
+        - Content Types
+      summary: Bulk Trash
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/bulk/restore:
+    post:
+      tags:
+        - Content Types
+      summary: Bulk Restore
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/{entryId}/preview-link:
+    post:
+      tags:
+        - Content Types
+      summary: Preview Link
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/{entryId}/publish:
+    post:
+      tags:
+        - Content Types
+      summary: Publish
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/{entryId}/restore:
+    post:
+      tags:
+        - Content Types
+      summary: Restore
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/content-entries/{entryId}/revisions/{revisionId}/restore:
+    post:
+      tags:
+        - Content Types
+      summary: Restore Revision
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: entryId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: revisionId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/documents:
     get:
       tags:
         - Documents
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -451,6 +1245,11 @@ paths:
       tags:
         - Documents
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -473,6 +1272,11 @@ paths:
       tags:
         - Documents
       summary: Templates
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -483,6 +1287,11 @@ paths:
       tags:
         - Documents
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -498,6 +1307,11 @@ paths:
       tags:
         - Documents
       summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -524,6 +1338,11 @@ paths:
       tags:
         - Documents
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -540,6 +1359,11 @@ paths:
       tags:
         - Documents
       summary: Download
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -556,6 +1380,11 @@ paths:
       tags:
         - Documents
       summary: Status
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -572,6 +1401,11 @@ paths:
       tags:
         - Documents
       summary: Dataset Count
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -599,6 +1433,11 @@ paths:
       tags:
         - Documents
       summary: Queue
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -626,6 +1465,11 @@ paths:
       tags:
         - Emails
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -635,6 +1479,11 @@ paths:
       tags:
         - Emails
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -657,6 +1506,11 @@ paths:
       tags:
         - Emails
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -672,6 +1526,11 @@ paths:
       tags:
         - Emails
       summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -698,6 +1557,11 @@ paths:
       tags:
         - Emails
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -714,6 +1578,11 @@ paths:
       tags:
         - Emails
       summary: Preview
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -736,6 +1605,11 @@ paths:
       tags:
         - Emails
       summary: Send Test
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -758,6 +1632,11 @@ paths:
       tags:
         - Emails
       summary: Send
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -785,6 +1664,11 @@ paths:
       tags:
         - Fonts
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -794,6 +1678,11 @@ paths:
       tags:
         - Fonts
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -816,6 +1705,11 @@ paths:
       tags:
         - Fonts
       summary: Google Catalog
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -826,6 +1720,11 @@ paths:
       tags:
         - Fonts
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -842,6 +1741,11 @@ paths:
       tags:
         - Form Submissions
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -852,6 +1756,11 @@ paths:
       tags:
         - Form Submissions
       summary: Export
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -862,6 +1771,11 @@ paths:
       tags:
         - Form Submissions
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -877,6 +1791,11 @@ paths:
       tags:
         - Form Submissions
       summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -903,6 +1822,11 @@ paths:
       tags:
         - Form Submissions
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -919,6 +1843,37 @@ paths:
       tags:
         - Generated Pdfs
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Generated Pdfs
+      summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
       responses:
         '200':
           description: Successful response
@@ -929,6 +1884,11 @@ paths:
       tags:
         - Generated Pdfs
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -944,6 +1904,11 @@ paths:
       tags:
         - Generated Pdfs
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -960,7 +1925,44 @@ paths:
       tags:
         - Generated Pdfs
       summary: Download
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/generated-pdfs/{id}/cancel:
+    post:
+      tags:
+        - Generated Pdfs
+      summary: Cancel
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
         - name: id
           in: path
           schema:
@@ -976,6 +1978,11 @@ paths:
       tags:
         - Library Sections
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -985,6 +1992,11 @@ paths:
       tags:
         - Library Sections
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1007,6 +2019,11 @@ paths:
       tags:
         - Library Sections
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -1022,6 +2039,11 @@ paths:
       tags:
         - Library Sections
       summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1048,6 +2070,11 @@ paths:
       tags:
         - Library Sections
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -1064,6 +2091,11 @@ paths:
       tags:
         - Library Sections
       summary: Regenerate Thumbnail
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1086,11 +2118,182 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/library-sections/{id}/thumbnail/upload:
+    post:
+      tags:
+        - Library Sections
+      summary: Upload Thumbnail
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/menus:
+    get:
+      tags:
+        - Menus
+      summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Menus
+      summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/menus/resolve/{handle}:
+    get:
+      tags:
+        - Menus
+      summary: Resolve
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: handle
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/menus/{id}:
+    get:
+      tags:
+        - Menus
+      summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Menus
+      summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    delete:
+      tags:
+        - Menus
+      summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/pages:
     get:
       tags:
         - Pages
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -1100,6 +2303,11 @@ paths:
       tags:
         - Pages
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1122,6 +2330,11 @@ paths:
       tags:
         - Pages
       summary: Link Targets
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -1132,6 +2345,11 @@ paths:
       tags:
         - Pages
       summary: Resolve
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: urlKey
           in: path
@@ -1148,6 +2366,11 @@ paths:
       tags:
         - Pages
       summary: Get Statuses
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -1158,6 +2381,11 @@ paths:
       tags:
         - Pages
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -1173,6 +2401,11 @@ paths:
       tags:
         - Pages
       summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1199,6 +2432,11 @@ paths:
       tags:
         - Pages
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -1215,6 +2453,11 @@ paths:
       tags:
         - Pages
       summary: Preview Link
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1242,6 +2485,11 @@ paths:
       tags:
         - Product Views
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -1252,23 +2500,31 @@ paths:
       tags:
         - Settings
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
-          description: Schema, saved values, and defaults
+          description: Successful response
           content:
             application/json: {}
     post:
       tags:
         - Settings
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example:
-                pdf:
-                  filename_template: '{name}-{yyyyMMddHHmmss}-{id}'
+              example: {}
       parameters:
         - name: Content-Type
           in: header
@@ -1285,16 +2541,11 @@ paths:
       tags:
         - Settings
       summary: Get Groups List
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json: {}
-  /api/v1/apps/storefront-builder-hub/settings/reset:
-    post:
-      tags:
-        - Settings
-      summary: Reset
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -1305,6 +2556,11 @@ paths:
       tags:
         - Settings
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: group
           in: path
@@ -1320,24 +2576,55 @@ paths:
       tags:
         - Settings
       summary: Update
-      parameters:
-        - name: group
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example:
-                filename_template: '{name}-catalogue-{yyyyMMddHHmmss}-{id}'
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: group
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/settings/reset:
+    post:
+      tags:
+        - Settings
+      summary: Reset
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
       responses:
         '200':
           description: Successful response
@@ -1348,7 +2635,23 @@ paths:
       tags:
         - Settings
       summary: Reset
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
       parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
         - name: group
           in: path
           schema:
@@ -1364,6 +2667,11 @@ paths:
       tags:
         - Slots
       summary: Index
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -1373,6 +2681,11 @@ paths:
       tags:
         - Slots
       summary: Store
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1395,6 +2708,11 @@ paths:
       tags:
         - Slots
       summary: Show
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -1410,6 +2728,11 @@ paths:
       tags:
         - Slots
       summary: Update
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1436,6 +2759,11 @@ paths:
       tags:
         - Slots
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       parameters:
         - name: id
           in: path
@@ -1452,6 +2780,11 @@ paths:
       tags:
         - Theme Editor
       summary: Manifest
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response
@@ -1462,6 +2795,11 @@ paths:
       tags:
         - Theme Editor
       summary: Edit Token
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1484,6 +2822,11 @@ paths:
       tags:
         - Theme Editor
       summary: Slot Fragment
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       requestBody:
         content:
           application/json:
@@ -1506,6 +2849,11 @@ paths:
       tags:
         - Theme Slots
       summary: Manifest
+      description: >-
+        Back-office calls require Admin access and the resource/action
+        permission. Builder preview/sample/export, retained-content updates and
+        library thumbnail calls also require source data read permissions;
+        version actions use the actual referenced resource.
       responses:
         '200':
           description: Successful response

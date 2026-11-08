@@ -1,0 +1,547 @@
+openapi: 3.0.0
+info:
+  title: PosHub API
+  description: Complete API collection for PosHub — generated from routes/api.php
+  version: 1.0.0
+servers:
+  - url: https://api.datahub.syncspider.com
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []
+tags:
+  - name: Admin
+paths:
+  /api/v1/apps/pos-hub/registers:
+    get:
+      tags:
+        - Admin
+      summary: Read registers
+      description: Read registers
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Admin
+      summary: Create registers
+      description: Create registers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                name: Front register
+                code: FRONT
+                warehouse_id: 1
+                currency_code: EUR
+                enabled: false
+                config:
+                  site:
+                    name: Branch
+                    country: AT
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/registers/{id}:
+    get:
+      tags:
+        - Admin
+      summary: Read registers/{id}
+      description: Read registers/{id}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Admin
+      summary: Update registers
+      description: Update registers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                name: Front register
+                code: FRONT
+                warehouse_id: 1
+                currency_code: EUR
+                enabled: false
+                config:
+                  site:
+                    name: Branch
+                    country: AT
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/devices:
+    get:
+      tags:
+        - Admin
+      summary: Read devices
+      description: Read devices
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Admin
+      summary: Create devices
+      description: Create devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                name: Receipt printer
+                register_id: 1
+                profile: epson-t20iv
+                enabled: true
+                config:
+                  transport: qz
+                  printer_name: Installed OS queue
+                  paper_width: 80
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/devices/{id}:
+    get:
+      tags:
+        - Admin
+      summary: Read devices/{id}
+      description: Read devices/{id}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Admin
+      summary: Update devices
+      description: Update devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                name: Receipt printer
+                register_id: 1
+                profile: epson-t20iv
+                enabled: true
+                config:
+                  transport: qz
+                  printer_name: Installed OS queue
+                  paper_width: 80
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/tickets:
+    get:
+      tags:
+        - Admin
+      summary: Read tickets
+      description: Read tickets
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/tickets/{id}:
+    get:
+      tags:
+        - Admin
+      summary: Read tickets/{id}
+      description: Read tickets/{id}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/print-jobs:
+    get:
+      tags:
+        - Admin
+      summary: Read print-jobs
+      description: Read print-jobs
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/print-jobs/{id}:
+    get:
+      tags:
+        - Admin
+      summary: Read print-jobs/{id}
+      description: Read print-jobs/{id}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/hardware/catalog:
+    get:
+      tags:
+        - Admin
+      summary: Hardware catalog
+      description: Hardware catalog
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/secrets/qz-private-key:
+    post:
+      tags:
+        - Admin
+      summary: Write QZ signing key
+      description: Write QZ signing key
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                private_key: PEM private key
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/settings:
+    get:
+      tags:
+        - Admin
+      summary: GET settings
+      description: GET settings
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Admin
+      summary: POST settings
+      description: POST settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/settings/groups/list:
+    get:
+      tags:
+        - Admin
+      summary: GET settings/groups/list
+      description: GET settings/groups/list
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/settings/reset:
+    post:
+      tags:
+        - Admin
+      summary: POST settings/reset
+      description: POST settings/reset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/settings/{group}:
+    get:
+      tags:
+        - Admin
+      summary: GET settings/{group}
+      description: GET settings/{group}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: group
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Admin
+      summary: POST settings/{group}
+      description: POST settings/{group}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: group
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/pos-hub/settings/{group}/reset:
+    post:
+      tags:
+        - Admin
+      summary: POST settings/{group}/reset
+      description: POST settings/{group}/reset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: group
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}

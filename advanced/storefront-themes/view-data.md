@@ -170,6 +170,7 @@ Never fetch customer orders or account PII through `@fetch` — use these keys.
 | `$storefrontContentNav` | Collection | Content types the merchant asked to show next to Categories. Each item is `{ label, path, href }`. Empty when none are marked for shop navigation. |
 | `$favoriteIds` | array | Active list product ids; `[]` for guests. Prefer `collect($favoriteIds)->contains(...)`. |
 | `$canAccessAdmin` / `$adminUrl` | bool / string\|null | Admin hand-off; use `count(...)`. |
+| `$canAccessPos` | bool | Optional POS Hub flag for the installed Hub and authorized frontend Admin/Sales Agent session; use `count(...)`. Buyer selection retains the seller session. |
 | `$favoritesLists` | array | Lists + `active_list_id`; eager on the favorites page. |
 | `$cartLines` | array | Theme-ready cart line rows (see cart-line-items). |
 | `$freeDelivery` | array\|null | Free-shipping threshold banner payload. |

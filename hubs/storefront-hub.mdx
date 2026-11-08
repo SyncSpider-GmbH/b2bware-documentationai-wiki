@@ -216,3 +216,9 @@ Public names match the theme `$store` bag. Underlying storage keys are noted whe
 | `theme.*.colors` / `storefront_palette` / `fonts` | object | `{}` | Brand colours, Storefront palette, and fonts from Appearance. |
 
 </Expandable>
+
+## Custom-domain and proposal-preview permissions
+
+Custom-domain reads require `storefront-hub.custom-domains.view`. Save, verify and remove require `storefront-hub.custom-domains.manage`, in addition to the existing Admin/session/installation checks and throttles.
+
+Minting a proposal preview URL requires `storefront-hub.proposals.preview` and the normal quote visibility policy. An operator limited to their own/company proposals cannot mint a private preview for another customer. Full quote-view access retains its existing broader visibility. Sales Agent defaults include proposal preview when StorefrontHub is installed; review existing customized roles before assigning new capabilities.

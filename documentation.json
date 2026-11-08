@@ -718,6 +718,11 @@
                     "title": "Customer category permission module",
                     "path": "hubs/customer-category-permission-module",
                     "icon": "folder-lock"
+                  },
+                  {
+                    "title": "POS Hub",
+                    "path": "hubs/pos-hub",
+                    "icon": "store"
                   }
                 ]
               },
@@ -1075,6 +1080,18 @@
                 "icon": "folder-lock",
                 "openapi": "api-reference/customer-category-permission-module/openapi.yaml",
                 "pages": []
+              },
+              {
+                "group": "POS Hub",
+                "icon": "store",
+                "openapi": "api-reference/pos-hub/openapi.yaml",
+                "pages": []
+              },
+              {
+                "group": "POS Frontend Session",
+                "icon": "store",
+                "openapi": "api-reference/pos-storefront/openapi.yaml",
+                "pages": []
               }
             ]
           },
@@ -1263,7 +1280,7 @@
                     "icon": "home"
                   },
                   {
-                    "title": "Wie B2Bware zusammenhängt",
+                    "title": "Wie B2Bware zusammenh\u00e4ngt",
                     "path": "de/user-guide/how-b2bware-fits-together"
                   }
                 ]
@@ -1273,7 +1290,7 @@
                 "icon": "box",
                 "pages": [
                   {
-                    "title": "Products Übersicht",
+                    "title": "Products \u00dcbersicht",
                     "path": "de/user-guide/products/overview",
                     "icon": "layout-grid"
                   },
@@ -1322,7 +1339,7 @@
                 "group": "Attributes",
                 "pages": [
                   {
-                    "title": "Attributes — Überblick",
+                    "title": "Attributes \u2014 \u00dcberblick",
                     "path": "de/user-guide/attributes/overview"
                   },
                   {
@@ -1344,7 +1361,7 @@
                 "icon": "plug",
                 "pages": [
                   {
-                    "title": "Integrationen Übersicht",
+                    "title": "Integrationen \u00dcbersicht",
                     "path": "de/user-guide/integrations/overview",
                     "icon": "list"
                   },
@@ -1357,7 +1374,7 @@
                     "path": "de/user-guide/integrations/mapping-and-filters"
                   },
                   {
-                    "title": "Sync-Läufe",
+                    "title": "Sync-L\u00e4ufe",
                     "path": "de/user-guide/integrations/sync-runs"
                   },
                   {
@@ -1371,7 +1388,7 @@
                 "icon": "users",
                 "pages": [
                   {
-                    "title": "Customers — Überblick",
+                    "title": "Customers \u2014 \u00dcberblick",
                     "path": "de/user-guide/customers/overview",
                     "icon": "list"
                   },
@@ -1397,7 +1414,7 @@
                 "group": "Orders",
                 "pages": [
                   {
-                    "title": "Orders — Überblick",
+                    "title": "Orders \u2014 \u00dcberblick",
                     "path": "de/user-guide/orders/overview"
                   },
                   {
@@ -1419,7 +1436,7 @@
                 "icon": "percent",
                 "pages": [
                   {
-                    "title": "Rules — Überblick",
+                    "title": "Rules \u2014 \u00dcberblick",
                     "path": "de/user-guide/rules/overview",
                     "icon": "layout-grid"
                   },
@@ -1454,7 +1471,7 @@
                 "icon": "image",
                 "pages": [
                   {
-                    "title": "Media — Überblick",
+                    "title": "Media \u2014 \u00dcberblick",
                     "path": "de/user-guide/media/overview"
                   }
                 ]
@@ -1464,7 +1481,7 @@
                 "icon": "bell",
                 "pages": [
                   {
-                    "title": "Notifications — Überblick",
+                    "title": "Notifications \u2014 \u00dcberblick",
                     "path": "de/user-guide/notifications/overview"
                   },
                   {
@@ -1478,7 +1495,7 @@
                 "icon": "percent",
                 "pages": [
                   {
-                    "title": "Tax — Überblick",
+                    "title": "Tax \u2014 \u00dcberblick",
                     "path": "de/user-guide/tax/overview"
                   }
                 ]
@@ -1488,7 +1505,7 @@
                 "icon": "file-text",
                 "pages": [
                   {
-                    "title": "Invoices — Überblick",
+                    "title": "Invoices \u2014 \u00dcberblick",
                     "path": "de/user-guide/invoices/overview"
                   }
                 ]
@@ -1498,7 +1515,7 @@
                 "icon": "gift",
                 "pages": [
                   {
-                    "title": "Loyalty — Überblick",
+                    "title": "Loyalty \u2014 \u00dcberblick",
                     "path": "de/user-guide/loyalty/overview"
                   }
                 ]
@@ -1508,7 +1525,7 @@
                 "icon": "key",
                 "pages": [
                   {
-                    "title": "Licenses — Überblick",
+                    "title": "Licenses \u2014 \u00dcberblick",
                     "path": "de/user-guide/licenses/overview"
                   }
                 ]
@@ -1518,7 +1535,7 @@
                 "icon": "truck",
                 "pages": [
                   {
-                    "title": "Procurement — Überblick",
+                    "title": "Procurement \u2014 \u00dcberblick",
                     "path": "de/user-guide/procurement/overview"
                   }
                 ]
@@ -1528,7 +1545,7 @@
                 "icon": "landmark",
                 "pages": [
                   {
-                    "title": "Accounting — Überblick",
+                    "title": "Accounting \u2014 \u00dcberblick",
                     "path": "de/user-guide/accounting/overview"
                   }
                 ]
@@ -1538,7 +1555,7 @@
                 "icon": "warehouse",
                 "pages": [
                   {
-                    "title": "Stock Movements — Überblick",
+                    "title": "Stock Movements \u2014 \u00dcberblick",
                     "path": "de/user-guide/stock-movements/overview"
                   }
                 ]
@@ -1548,7 +1565,7 @@
                 "icon": "layout-template",
                 "pages": [
                   {
-                    "title": "Storefront Builder — Überblick",
+                    "title": "Storefront Builder \u2014 \u00dcberblick",
                     "path": "de/user-guide/storefront-builder/overview"
                   }
                 ]
@@ -1558,7 +1575,7 @@
                 "icon": "zap",
                 "pages": [
                   {
-                    "title": "Automation Hub — Überblick",
+                    "title": "Automation Hub \u2014 \u00dcberblick",
                     "path": "de/user-guide/automation/overview"
                   }
                 ]
@@ -1568,7 +1585,7 @@
                 "icon": "webhook",
                 "pages": [
                   {
-                    "title": "Event Hub — Überblick",
+                    "title": "Event Hub \u2014 \u00dcberblick",
                     "path": "de/user-guide/events/overview"
                   }
                 ]
@@ -1578,7 +1595,7 @@
                 "icon": "store",
                 "pages": [
                   {
-                    "title": "Store Setup — Überblick",
+                    "title": "Store Setup \u2014 \u00dcberblick",
                     "path": "de/user-guide/store-setup/overview"
                   }
                 ]
@@ -1588,7 +1605,7 @@
                 "icon": "smartphone",
                 "pages": [
                   {
-                    "title": "Mobile App — Überblick",
+                    "title": "Mobile App \u2014 \u00dcberblick",
                     "path": "de/user-guide/mobile-app/overview"
                   }
                 ]
@@ -1598,7 +1615,7 @@
                 "icon": "arrow-up-down",
                 "pages": [
                   {
-                    "title": "Import / Export — Überblick",
+                    "title": "Import / Export \u2014 \u00dcberblick",
                     "path": "de/user-guide/import-export/overview"
                   }
                 ]
@@ -1608,7 +1625,7 @@
                 "icon": "settings",
                 "pages": [
                   {
-                    "title": "Einstellungen — Überblick",
+                    "title": "Einstellungen \u2014 \u00dcberblick",
                     "path": "de/user-guide/settings/overview"
                   }
                 ]

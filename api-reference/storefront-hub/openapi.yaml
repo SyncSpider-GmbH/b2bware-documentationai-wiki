@@ -14,7 +14,6 @@ security:
   - bearerAuth: []
 tags:
   - name: Custom Domains
-  - name: Demo Catalogs
   - name: Info
   - name: Proposals
   - name: Settings
@@ -24,62 +23,16 @@ tags:
   - name: Themes
   - name: Url Rewrites
 paths:
-  /api/v1/apps/storefront-hub/demo-catalogs:
-    get:
-      tags:
-        - Demo Catalogs
-      summary: List
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json: {}
-    delete:
-      tags:
-        - Demo Catalogs
-      summary: Clear
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json: {}
-  /api/v1/apps/storefront-hub/demo-catalogs/{catalog}:
-    get:
-      tags:
-        - Demo Catalogs
-      summary: Show
-      parameters:
-        - name: catalog
-          in: path
-          schema:
-            type: string
-          required: true
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json: {}
-  /api/v1/apps/storefront-hub/demo-catalogs/{catalog}/load:
-    post:
-      tags:
-        - Demo Catalogs
-      summary: Load
-      parameters:
-        - name: catalog
-          in: path
-          schema:
-            type: string
-          required: true
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json: {}
   /api/v1/apps/storefront-hub/custom-domains:
     get:
       tags:
         - Custom Domains
       summary: Show
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -89,6 +42,11 @@ paths:
       tags:
         - Custom Domains
       summary: Store
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -110,6 +68,11 @@ paths:
       tags:
         - Custom Domains
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -120,6 +83,11 @@ paths:
       tags:
         - Custom Domains
       summary: Verify
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -142,6 +110,11 @@ paths:
       tags:
         - Info
       summary: Info
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -152,6 +125,11 @@ paths:
       tags:
         - Proposals
       summary: Show
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: quote
           in: path
@@ -168,6 +146,11 @@ paths:
       tags:
         - Settings
       summary: Index
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -177,6 +160,11 @@ paths:
       tags:
         - Settings
       summary: Store
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -199,6 +187,11 @@ paths:
       tags:
         - Settings
       summary: Get Groups List
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -209,6 +202,11 @@ paths:
       tags:
         - Settings
       summary: Show
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: group
           in: path
@@ -224,6 +222,11 @@ paths:
       tags:
         - Settings
       summary: Update
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -251,6 +254,11 @@ paths:
       tags:
         - Settings
       summary: Reset
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -273,6 +281,11 @@ paths:
       tags:
         - Settings
       summary: Reset
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -300,6 +313,11 @@ paths:
       tags:
         - Theme Translation Keys
       summary: Index
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -310,6 +328,11 @@ paths:
       tags:
         - Theme Uploads
       summary: Index
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -320,6 +343,11 @@ paths:
       tags:
         - Theme Uploads
       summary: Show
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: upload
           in: path
@@ -336,6 +364,11 @@ paths:
       tags:
         - Theme Versions
       summary: Index
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -346,6 +379,11 @@ paths:
       tags:
         - Theme Versions
       summary: Show
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: version
           in: path
@@ -362,6 +400,11 @@ paths:
       tags:
         - Theme Versions
       summary: Diff
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: version
           in: path
@@ -378,6 +421,11 @@ paths:
       tags:
         - Theme Versions
       summary: Activate
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -405,6 +453,11 @@ paths:
       tags:
         - Theme Versions
       summary: Preview
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -432,6 +485,11 @@ paths:
       tags:
         - Theme Versions
       summary: Rollback
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -459,6 +517,11 @@ paths:
       tags:
         - Themes
       summary: Index
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -469,6 +532,11 @@ paths:
       tags:
         - Themes
       summary: Download Default
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -479,6 +547,11 @@ paths:
       tags:
         - Themes
       summary: Show
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: theme
           in: path
@@ -494,6 +567,11 @@ paths:
       tags:
         - Themes
       summary: Destroy
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: theme
           in: path
@@ -510,6 +588,11 @@ paths:
       tags:
         - Themes
       summary: Download
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: theme
           in: path
@@ -526,6 +609,11 @@ paths:
       tags:
         - Themes
       summary: Reset To Default
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
@@ -547,8 +635,12 @@ paths:
     get:
       tags:
         - Url Rewrites
-      summary: List URL rewrites
-      description: Paginated Magento-style storefront URL rewrites for the current installation.
+      summary: Index
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       responses:
         '200':
           description: Successful response
@@ -557,31 +649,17 @@ paths:
     post:
       tags:
         - Url Rewrites
-      summary: Create custom URL rewrite
-      description: Creates a custom 301/302 rewrite. Paths are locale-stripped (e.g. products/old-slug). Product paths must include the products/ prefix.
+      summary: Store
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              required:
-                - request_path
-                - target_path
-              properties:
-                request_path:
-                  type: string
-                  example: products/old-slug
-                target_path:
-                  type: string
-                  example: products/new-slug
-                redirect_type:
-                  type: integer
-                  enum: [301, 302]
-                  example: 301
-                description:
-                  type: string
-                  nullable: true
-                  example: Optional note
               example:
                 request_path: products/old-slug
                 target_path: products/new-slug
@@ -594,15 +672,20 @@ paths:
             type: string
           example: application/json
       responses:
-        '201':
-          description: Created
+        '200':
+          description: Successful response
           content:
             application/json: {}
   /api/v1/apps/storefront-hub/url-rewrites/{id}:
     get:
       tags:
         - Url Rewrites
-      summary: Get URL rewrite
+      summary: Show
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: id
           in: path
@@ -617,28 +700,17 @@ paths:
     put:
       tags:
         - Url Rewrites
-      summary: Update custom URL rewrite
-      description: System (product/category/page) rewrites cannot be updated; delete or recreate as custom if needed.
+      summary: Update
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              properties:
-                request_path:
-                  type: string
-                  example: products/old-slug
-                target_path:
-                  type: string
-                  example: products/new-slug
-                redirect_type:
-                  type: integer
-                  enum: [301, 302]
-                  example: 301
-                description:
-                  type: string
-                  nullable: true
-                  example: Optional note
               example:
                 request_path: products/old-slug
                 target_path: products/new-slug
@@ -663,7 +735,12 @@ paths:
     delete:
       tags:
         - Url Rewrites
-      summary: Delete URL rewrite
+      summary: Destroy
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
       parameters:
         - name: id
           in: path
@@ -679,13 +756,26 @@ paths:
     post:
       tags:
         - Url Rewrites
-      summary: Generate missing SEO paths
-      description: >
-        Fills empty product seo.slug, category seo.slug, and Builder page url_key from
-        name/title (kebab-case). Collisions use {base}-{id}. Does not overwrite existing
-        paths. First product slug also records a 301 from products/{id} to products/{slug}.
+      summary: Generate Paths
+      description: >-
+        Back-office calls require Admin access and their resource/action
+        permission. Domain management and proposal preview sharing have
+        dedicated permissions; private proposal previews remain subject to quote
+        ownership/full-view policy.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
       responses:
         '200':
-          description: Summary of updated/skipped counts per entity type
+          description: Successful response
           content:
             application/json: {}

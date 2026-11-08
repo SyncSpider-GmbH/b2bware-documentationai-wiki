@@ -3,6 +3,28 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-08" description="Granular Builder and Storefront access controls" tags={["security", "storefront-builder", "storefront"]}>
+
+## Granular operator access
+
+- Builder reads, previews, versions, fonts, email sending and form-submission exports now enforce explicit operator capabilities. Version actions check the actual page/document/email resource; preview and export data sources require their own read rights.
+- Raw entity bindings and field introspection remain within the active tenant, including shared previews and queued renders. Partial activation checks retained sources; library thumbnail creation and regeneration check their effective source document.
+- Custom-domain management and proposal preview sharing have dedicated permissions. Private proposal links follow quote ownership/full-view rules.
+- Review existing operator role grants during deployment. See [Builder access controls](/hubs/storefront-builder-hub#builder-access-controls) and [Storefront permissions](/hubs/storefront-hub#custom-domain-and-proposal-preview-permissions).
+
+</Update>
+
+<Update label="2026-11-08" description="Installable POS Hub" tags={["feature", "pos-hub"]}>
+
+## POS Hub
+
+- Multiple registers, persistent seller tickets, company/customer search and real tenant catalog/buyer prices using the existing frontend Admin or Sales Agent session.
+- Cash-paid orders, unpaid card simulation, immediate handover or shipping, localized58/80mm Builder receipts and immutable reprints.
+- Admin register/device settings, QZ Tray signing, Epson Server Direct Print, Star CloudPRNT, HID scanners and separately audited cash-drawer opening.
+- New operation, payment, document, hardware and fiscalization settings. Fiscalization defaults to none; external provider adapters are reserved for later releases. See [POS Hub](/hubs/pos-hub).
+
+</Update>
+
 <Update label="2026-11-05" description="OrderHub checkout and Mollie payment settings" tags={["feature", "order-hub"]}>
 
 ## OrderHub — checkout numbering and Mollie currency fallback
