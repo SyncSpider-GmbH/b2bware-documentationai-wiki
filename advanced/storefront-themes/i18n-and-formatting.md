@@ -142,6 +142,30 @@ Inline the switcher's JS in the same blade as the markup (see [`partials/locale-
 @endforeach
 ```
 
+### Active currency & currency switcher
+
+The active currency for a storefront request is negotiated in this order:
+
+1. `Accept-Currency` request header (API / AJAX clients)
+2. `storefront_currency` cookie (set by the switcher via `POST /currency`)
+3. Tenant base currency from SettingsHub (`global_config.i18n.currency`)
+
+There is **no** `?currency=` query parameter in v1. Themes call `Storefront.setCurrency(code)`; the runtime posts JSON, updates the cookie, emits `storefront:currency`, and **reloads** the page so server-rendered prices match.
+
+When the visitor switches away from a non-empty cart's snapshotted `currency_code`, the platform **clears cart line items** and returns `{ currency, cart_cleared: true }` so the next add-to-cart adopts the new currency.
+
+A currency switcher MUST:
+
+1. Render only platform-provided codes via **`$currencyOptions`** (each row is `['code', 'label', 'active']`). Prefer this over raw `$availableCurrencies`. Only show the UI when `count($currencyOptions) > 1`.
+2. On change, call `Storefront.setCurrency(code)` (or `POST /currency` with `{ "currency": "<ISO>" }` yourself). Route name: `store.currency.set`.
+3. Expect a full-page reload after a successful switch — do not recompute money in the browser.
+
+Reference: [`partials/currency-switcher.blade.php`](partials/currency-switcher.blade.php).
+
+**Known limitation:** shipping method amounts remain in the tenant base currency until a later conversion task. Catalog / cart line prices honour the negotiated currency.
+
+`$store['default_currency']` is the **tenant base** currency; `$currency` is the visitor's **active** choice for this request.
+
 ---
 
 ## 9.3 Date formatting

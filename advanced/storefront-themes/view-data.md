@@ -38,7 +38,9 @@ Most of these flags also carry a **server-side safety net** (a 404, a rejected f
 | `$localeOptions` | array | Rich rows for the locale switcher — each `['code', 'label', 'short', 'flag', 'url', 'active']`. **Use this**, not raw `$availableLocales`, to render `partials/locale-switcher`. See §9.2. |
 | `$availableLocales` | array | Low-level list of active locale tags (`string[]`). Prefer `$localeOptions` for UI. |
 | `$defaultLocale` | string | Active locale tag (also mirrored as `$store['default_locale']`). |
-| `$currency` | string | Active ISO-4217 currency (also `$store['default_currency']`). |
+| `$currency` | string | Active ISO-4217 currency for this request (Accept-Currency / `storefront_currency` cookie / tenant base). See §9.2. |
+| `$currencyOptions` | array | Rich rows for the currency switcher — each `['code', 'label', 'active']`. **Use this**, not raw `$availableCurrencies`, to render `partials/currency-switcher`. |
+| `$availableCurrencies` | array | Low-level list of supported ISO-4217 codes (`string[]`). Prefer `$currencyOptions` for UI. |
 | `$searchQuery` | string | Current catalog search term (`q` query param), or empty string. |
 | `$colorScheme` | string\|null | Active color scheme: `'light'`, `'dark'`, or `null` when unset. Emitted into `<html>` via `@storefrontColorScheme`. See §11.10. |
 | `$currentPath` | string | Relative request URI — used as the redirect target for the color-scheme toggle. |
@@ -165,10 +167,11 @@ Never fetch customer orders or account PII through `@fetch` — use these keys.
 | `$accountOverview` | array | `orders_count`, `open_orders`, `lifetime_spend`, `favorites_count`, `addresses_count`. |
 | `$favoritesCount` | int | Badge-friendly count (use `count(...)`). |
 | `$isAgent` | bool | Agent role or impersonation; use `count($isAgent)`. |
-| `$rootCategories` | Collection | Navigable root categories with children. Footer and catalog export. Not the mega menu. |
-| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. |
+| `$rootCategories` | Collection | Navigable root categories with children. Footer and catalog export. Not the mega menu. **`name` / `description` are locale-overlaid** from ProductHub Translations (same as `$category->name`). |
+| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. Parent and child **`name`s are locale-overlaid** — render `{{ $category->name }}`; do not keep a theme-side English→locale map. |
 | `$storefrontContentNav` | Collection | Content types the merchant asked to show next to Categories. Each item is `{ label, path, href }`. Empty when none are marked for shop navigation. |
 | `$favoriteIds` | array | Active list product ids; `[]` for guests. Prefer `collect($favoriteIds)->contains(...)`. |
+| `$cartRestrictedProductIds` | array | Product ids (parents and their variations) sold only through a module's own checkout, such as a subscription-only product. The cart refuses them server-side; hide their one-time price, quantity and add-to-cart, and link listing cards to the product page, where the module's slot offers the purchase. Check with `collect($cartRestrictedProductIds)->contains((int) $product->id)`. `[]` when no module restricts anything. |
 | `$canAccessAdmin` / `$adminUrl` | bool / string\|null | Admin hand-off; use `count(...)`. |
 | `$favoritesLists` | array | Lists + `active_list_id`; eager on the favorites page. |
 | `$cartLines` | array | Theme-ready cart line rows (see cart-line-items). |
@@ -321,7 +324,7 @@ How the parent product page presents its variants follows the tenant flag **`$st
 | `$selectedVariant` | **Dropdown:** the variant from `?variant=<id>`, else the first public child (drives price + add-to-cart). **Table:** only set when `?variant=<id>` is present (opens the variant view); otherwise `null` so the parent gallery / bulk table stay on the parent. |
 | `$galleryImages` | `list<{ url, alt }>` for `components/product-gallery`. Own images only: `is_primary` image first, then remaining images by `sort_order`, de-duped by URL. **Table (no `?variant=`):** parent gallery. **Table variant view:** variant images (parent only if the variant has none). **Dropdown:** variant images first, then parent images appended (URL-de-duped). Render the thumbnail rail whenever `count($galleryImages) > 1`. |
 | `$isVariantView` | `true` in **table** mode when `?variant=<id>` resolved to a child — single-buy UI for that variant, bulk table hidden, back-to-parent control shown. |
-| `$displayProduct` | The model whose name / SKU / short description the theme should show: the selected variant when `$isVariantView`, otherwise the parent `$product`. |
+| `$displayProduct` | The model whose name / SKU / short description the theme should show: the selected variant when `$isVariantView`, otherwise the parent `$product`. **`name` / `description` / `short_description` are already locale-overlaid** from ProductHub Translations for the URL locale (with tenant-default fallback); keep reading `$displayProduct->name` — do not load translations in the theme. |
 | `$parentUrl` | Absolute path back to the parent product page (no `?variant=`). Non-null only when `$isVariantView`. |
 | `$variantColumns` | Ordered list of parent-defined variation-axis attribute names (`ParentProductAttribute`) — the table columns. |
 | `$variantRows` | One row per variant with keys: `id`, `sku`, `name`, `image`, `attributes` (list of `id` / `code` / `name` / `value` / `type` / `use_for_storefront_variant_filtering`), `priceView`, `unit_amount`, and `stock` (`manage`, `available`, `quantity`, `low`, `min`, `max`, `incoming`). `priceView` feeds `components/price`; `image` is a raw URL (wrap in `@storefrontImage`) — the variant's own primary, else the parent's. In table mode, wrap the thumbnail in a link to `/{locale}/products/{productSlug}?variant={rowId}` using `$productSlug` and `$row['id']`. |
@@ -579,6 +582,6 @@ Render with `partials/content-field-value` (pass `compact` on the listing). Per 
 | `complex` | joined child `display` | nested label / value |
 | `complex-collection` | item count | one card per row |
 
-Password and JSON field values are omitted from shop view data. Media `url` is the public file URL — wrap images in `@storefrontImage` and set width and height. `listing_view` is `cards` when the URL has `?view=cards`, otherwise `grid`. The default theme uses a horizontally scrollable data grid on desktop, a card list on phones, and a desktop toggle between the two. Use these keys only — not raw item documents.
+Password and JSON field values are omitted from shop view data. Media `url` is the public file URL — wrap images in `@storefrontImage` and set width and height. `listing_view` is `cards` when the URL has `?view=cards`, otherwise `grid`. The default theme uses a horizontally scrollable data grid on desktop, a card list on phones, and a desktop toggle between the two. Use these keys only — not raw Mongo item documents.
 
 ---
