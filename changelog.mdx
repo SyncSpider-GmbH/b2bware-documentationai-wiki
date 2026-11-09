@@ -3,6 +3,17 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-09" description="Password reset events and invitation emails" tags={["feature", "auth", "notification-hub"]}>
+
+## AuthHub — password reset events and configurable code validity
+
+- **Admin invitation** — `POST /admin/customer/{customerId}/send-password-reset` (permission `auth-hub.password-reset.manage`) sends set/reset password instructions to a customer. The **Send Password Reset Email** button on the customer's Security tab uses it.
+- **Events** — password resets fire `authhub.password_reset.requested_by_customer` or `authhub.password_reset.requested_by_admin` in EventHub, with `initiated_via` set to `storefront` or `admin`. Webhook payloads never contain the reset code or link.
+- **Separate emails** — NotificationHub binds `forgot_password` to the storefront event and the new `admin_customer_password_invitation` type to the admin event, so each can be worded on its own. The `forgot_password` email now shows the real expiry time instead of a fixed one hour.
+- **Settings** — new group `password_reset` with `customer_expiration_hours` (default 1) and `admin_expiration_hours` (default 72), whole hours from 1 to 720. See [AuthHub Settings](/hubs/auth-hub#settings).
+
+</Update>
+
 <Update label="2026-11-05" description="OrderHub checkout and Mollie payment settings" tags={["feature", "order-hub"]}>
 
 ## OrderHub — checkout numbering and Mollie currency fallback
