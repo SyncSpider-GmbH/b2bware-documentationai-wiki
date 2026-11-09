@@ -5,13 +5,29 @@ description: Installable registers, real customer orders, cash payments, multili
 
 ## Overview
 
-POS Hub uses the existing frontend Admin or Sales Agent session at `/{locale}/pos`. Choose a customer, company or walk-in buyer without impersonation. Catalog, stock, prices and orders belong to the tenant where the Hub and theme are installed. Backend and Admin feature releases must be deployed before installing theme0.4.0.
+POS Hub uses the existing frontend Admin or Sales Agent session at `/{locale}/pos`. Choose a customer, company or walk-in buyer without impersonation. Catalog, stock, prices and orders belong to the tenant where the Hub and theme are installed. Backend and Admin feature releases must be deployed before installing theme 0.5.0.
 
 <Callout kind="info">Cash creates a real paid order. Card simulation creates a real unpaid order and never charges a card. Fiscalization provider integrations are not included yet.</Callout>
 
 ## Setup
 
 Install POS Hub with its required Storefront, Builder, Customer, Product, Order and Settings applications. Configure POS Settings, create a register with warehouse/currency/branch address, add devices, assign printer/drawer and enable operation. The installer provides editable58/80mm receipts in Storefront Builder Documents. Existing edited templates and selections survive updates.
+
+## Install on a tablet or phone
+
+Open the POS URL, sign in and choose **Install app** in the hamburger menu. Supported Android browsers show an installation dialog. On iPhone/iPad, follow **Share → Add to Home Screen** and enable **Open as Web App** when offered. The POS opens from its own icon. The install entry is hidden when running as an app or when installation can be detected; detection from an ordinary iOS browser tab is limited.
+
+The app keeps one identity per store domain across languages. If your session has expired, sign in again to return to the POS. Sales and printing require an internet connection. When offline, reopening the POS displays a connection notice; transactions are never saved for automatic later submission.
+
+## Tablet printer setup
+
+Open **Devices** in the POS menu for the selected register's connection guide and test receipt. Verify the exact printer interface and firmware before use.
+
+- **Wi-Fi/Ethernet:** use a compatible Epson Server Direct Print or Star CloudPRNT printer. Configure the HTTPS callback and device credentials shown in Admin in the printer settings. No additional tablet printing app is required. The printer needs internet access to collect its jobs.
+- **QZ print server:** QZ Tray runs on Windows, macOS or Linux. A tablet can connect to a trusted print computer on the local network. The optional **Secure print server address** on a device overrides the shared POS print-service setting; leave it empty to use that shared setting. Use a secure WSS host and port. A tablet's localhost address cannot reach another computer's printer.
+- **Star Bluetooth:** the Bluetooth-equipped TSP143III and mC-Print3 variants can use **Star webPRNT Browser Bluetooth**. Install the manufacturer browser, pair and select the printer there, then choose **Open POS in Star webPRNT Browser**. You may need to sign in again. The ordinary Home Screen web app cannot use this Bluetooth connection. Other model families require a supported connection adapter.
+
+A submitted job does not guarantee physical output. If a response is lost or printing status is unknown, inspect the printer before deliberately requesting a copy. Reopening the device guide does not resend such jobs. Physical hardware acceptance is still required.
 
 ## Access and buyers
 
@@ -38,6 +54,8 @@ Admin base: `/api/v1/apps/pos-hub`. Bearer authentication, Admin access and the 
 | POST | `/settings/reset`, `/settings/{group}/reset` | Reset settings |
 
 Storefront base: `/{locale}/pos/api`, existing frontend seller cookie/session and CSRF for writes. GET context/catalog/categories/directory/addresses/tickets; POST tickets/customers/companies; GET/PUT tickets/{uuid}; POST tickets/{uuid}/quote, complete, discard, recover, print; GET tickets/{uuid}/receipt. Quote accepts version/payment_kind; complete requires version/quote_hash/payment_kind and tendered for cash. GET catalog/categories/addresses require register_id and optional buyer_kind/buyer_id. Directory searches companies and customers with q, company and page. Print actions: POST devices/{id}/test or drawer and print-jobs/{uuid}/claim, sign, result. Job ownership and drawer permissions are enforced.
+
+App resources: GET `/_pos/manifest.webmanifest`, `/_pos/launch`, `/_pos/service-worker.js?locale=en-us` and the fixed `/_pos/assets/` app resources. These require an installed POS but no seller login; they contain no customer or transaction data.
 
 Device callbacks: HTTPS `/_pos/devices/{uuid}/cloudprnt` GET/POST/DELETE or `/epson` POST, device UUID/password authentication, job tokens and protocol acknowledgements. No frontend session or MCP credential is used by the printer.
 

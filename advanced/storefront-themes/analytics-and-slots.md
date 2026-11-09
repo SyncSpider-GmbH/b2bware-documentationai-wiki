@@ -193,3 +193,7 @@ The same authoring rules apply to these override files as to any other theme bla
 ## POS Hub extension slots
 
 `header.actions` is a generic header extension point. An installed POS Hub renders its authorized entry link there. The dedicated POS theme places `pos.workspace`; its markup and tenant API logic live in the Hub. Modules without an authorized seller render no POS entry.
+
+### POS application metadata
+
+Render `@storefrontSlot('pos.head')` in a POS layout's head and `pos.workspace` in its body. For an installed POS and an authorized seller, the optional head slot supplies app metadata and Home Screen icons. Installation does not enable offline sales; supported Bluetooth printing can require a manufacturer browser.

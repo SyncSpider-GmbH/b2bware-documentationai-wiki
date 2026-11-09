@@ -1,7 +1,9 @@
 openapi: 3.0.0
 info:
   title: PosHub Frontend Session API
-  description: Complete API collection for PosHub — generated from routes/api.php
+  description: >-
+    POS seller-session API, public installation resources and printer setup.
+    Sales and printing remain online-only.
   version: 1.0.0
 servers:
   - url: https://api.datahub.syncspider.com
@@ -15,6 +17,7 @@ security:
   - storefrontSession: []
 tags:
   - name: Frontend seller session
+  - name: App installation resources
 paths:
   /{locale}/pos/api/context:
     get:
@@ -23,7 +26,8 @@ paths:
       summary: POS context
       description: >-
         POS context; use existing authorized frontend seller cookie/session;
-        mutations require CSRF.
+        mutations require CSRF. Includes model-specific hardware_profiles,
+        tablet_transports and setup_guides.
       parameters:
         - name: Accept
           in: header
@@ -763,7 +767,9 @@ paths:
       summary: POS POST print-jobs/{uuid}/claim
       description: >-
         POS POST print-jobs/{uuid}/claim; use existing authorized frontend
-        seller cookie/session; mutations require CSRF.
+        seller cookie/session; mutations require CSRF. Returns transport plus qz
+        or webprnt server-authorized payload. Only queued local-transport jobs
+        can be claimed; do not redispatch after ambiguous results.
       requestBody:
         content:
           application/json:
@@ -897,3 +903,155 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /_pos/manifest.webmanifest:
+    get:
+      tags:
+      - App installation resources
+      security: []
+      parameters:
+      - name: locale
+        in: query
+        required: false
+        schema: &id002
+          type: string
+          pattern: ^[a-z]{2,3}(-[a-z0-9]{2,8})?$
+          example: en-us
+        description: Localized POS start/scope; the manifest app id is locale-independent.
+      responses:
+        '200':
+          description: Public app resource for a store with POS installed.
+          content:
+            application/manifest+json:
+              schema:
+                type: object
+                required:
+                - id
+                - name
+                - start_url
+                - scope
+                - display
+                - icons
+                properties:
+                  id:
+                    type: string
+                    example: /_pos/app
+                  name:
+                    type: string
+                    example: Store POS
+                  start_url:
+                    type: string
+                    example: /en-us/pos
+                  scope:
+                    type: string
+                    example: /
+                  display:
+                    type: string
+                    example: standalone
+                  icons:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        src:
+                          type: string
+                        sizes:
+                          type: string
+                        type:
+                          type: string
+                        purpose:
+                          type: string
+        '404': &id001
+          description: POS is not installed, resource is unavailable or the locale is
+            invalid.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /_pos/launch:
+    get:
+      tags:
+      - App installation resources
+      security: []
+      responses:
+        '302':
+          description: Redirect to the preferred localized POS page. No arbitrary query
+            parameters are forwarded.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                example: /en-us/pos
+        '404': *id001
+  /_pos/service-worker.js:
+    get:
+      tags:
+      - App installation resources
+      security: []
+      parameters:
+      - name: locale
+        in: query
+        required: true
+        schema: *id002
+        description: Localized POS start/scope; the manifest app id is locale-independent.
+      responses:
+        '200':
+          description: Public app resource for a store with POS installed.
+          content:
+            application/javascript:
+              schema:
+                type: string
+          headers:
+            Service-Worker-Allowed:
+              schema:
+                type: string
+                example: /en-us/pos
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+        '404': *id001
+  /_pos/assets/pos-platform.js:
+    get:
+      tags:
+      - App installation resources
+      security: []
+      responses:
+        '200':
+          description: Public app resource for a store with POS installed.
+          content:
+            application/javascript:
+              schema:
+                type: string
+        '404': *id001
+  /_pos/assets/icon-192.png:
+    get:
+      tags:
+      - App installation resources
+      security: []
+      responses:
+        '200':
+          description: Public app resource for a store with POS installed.
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '404': *id001
+  /_pos/assets/icon-512.png:
+    get:
+      tags:
+      - App installation resources
+      security: []
+      responses:
+        '200':
+          description: Public app resource for a store with POS installed.
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '404': *id001
