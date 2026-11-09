@@ -3,6 +3,15 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-09" description="Plan cards lead with orders, products, and media" tags={["feature", "auth"]}>
+
+## Pricing cards
+
+- `GET /apiv1/public/bundle-pricing/{bundleUuid}` still returns `plans[].limits`. Entries for Order Hub, Product Hub, and Media Hub come first, and only when that plan has a quota or a fee. Each one is an object with `type: metric`, a `template` such as `orders.included.monthly` or `orders.after`, and an en-US `text` fallback. Account caps (`users`, `entities`, `items`, `storage`) stay in the list afterwards as `key` and `value`.
+- The embed and the b2bware plan picker read those templates. A monthly order quota with an overage reads as the included amount, then the price per order after that.
+
+</Update>
+
 <Update label="2026-11-05" description="OrderHub checkout and Mollie payment settings" tags={["feature", "order-hub"]}>
 
 ## OrderHub — checkout numbering and Mollie currency fallback
