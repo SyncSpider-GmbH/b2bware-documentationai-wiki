@@ -102,10 +102,14 @@ Themes receive curated keys (default blades: `pages/__content-listing`, `pages/_
 
 | Key | When | Shape |
 |-----|------|--------|
-| `contentListing` | Listing route | `{ type: { slug, plural_label, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: "grid" \| "cards", category }` |
+| `contentListing` | Listing route | `{ type: { slug, plural_label, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: "grid" \| "cards", category, category_filters: [ { slug, label, field_code, parent } ] }` |
 | `contentEntry` | Detail route | `{ type: { … }, entry: { slug, fields: [ presented field ] } }` |
 
 Each presented field includes `code`, `label`, `picker_id`, `show_on_storefront`, `value`, `empty`, `display`, plus picker-specific keys (`html`, `excerpt`, `href`, `hex`, `media`, `items`, nested `fields` / `rows`). Complex and collection trees nest recursively. New complex / collection fields default to hidden on the default listing and detail; they still appear on `entry.fields` and `entry.fields_by_code.{code}` so a custom theme can render them with `partials/content-field-value`. Password and JSON field values are omitted from shop view data. Media images use `@storefrontImage` with width and height and open in a new tab; link and email fields are native `<a>` buttons. `listing_view` is `cards` when the URL has `?view=cards`, otherwise `grid`. The default listing is a horizontally scrollable data grid on desktop and a card list on phones, with a desktop toggle between the two. Compact rich text is truncated. Category slugs resolve to term names.
+
+## Category filters
+
+A category-picker field can define a taxonomy. The shop listing exposes those terms as `contentListing.category_filters` (`slug`, `label`, `field_code`, `parent`); duplicate slugs appear once. The default theme renders an **All** link and a link for every term. `?category={slug}` filters entries using the existing category query. Links keep the requested URL locale and the selected card view. Adding or renaming taxonomy terms takes effect on the next listing render, without changing theme code. Types without a category picker or with an empty taxonomy show no filter bar. Drafts and entries outside the visitor's audience remain hidden when a category is selected.
 
 ## Visibility
 

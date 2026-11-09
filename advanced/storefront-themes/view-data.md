@@ -168,7 +168,7 @@ Never fetch customer orders or account PII through `@fetch` — use these keys.
 | `$favoritesCount` | int | Badge-friendly count (use `count(...)`). |
 | `$isAgent` | bool | Agent role or impersonation; use `count($isAgent)`. |
 | `$rootCategories` | Collection | Navigable root categories with children. Footer and catalog export. Not the mega menu. **`name` / `description` are locale-overlaid** from ProductHub Translations (same as `$category->name`). |
-| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. Parent and child **`name`s are locale-overlaid** — render `{{ $category->name }}`; do not keep a theme-side English→locale map. |
+| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. Parent and child **`name`s are locale-overlaid** — render `$category->name` with a Blade escaped echo; do not keep a theme-side English→locale map. |
 | `$storefrontContentNav` | Collection | Content types the merchant asked to show next to Categories. Each item is `{ label, path, href }`. Empty when none are marked for shop navigation. |
 | `$favoriteIds` | array | Active list product ids; `[]` for guests. Prefer `collect($favoriteIds)->contains(...)`. |
 | `$cartRestrictedProductIds` | array | Product ids (parents and their variations) sold only through a module's own checkout, such as a subscription-only product. The cart refuses them server-side; hide their one-time price, quantity and add-to-cart, and link listing cards to the product page, where the module's slot offers the purchase. Check with `collect($cartRestrictedProductIds)->contains((int) $product->id)`. `[]` when no module restricts anything. |
@@ -535,7 +535,7 @@ When a routable **content type** matches the URL, the platform injects:
 
 | Key | When | Shape |
 |-----|------|--------|
-| `contentListing` | Listing route | `{ type: { slug, plural_label, listing_path, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: 'grid' \| 'cards', category: string \| null }` |
+| `contentListing` | Listing route | `{ type: { slug, plural_label, listing_path, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: 'grid' \| 'cards', category: string \| null, category_filters: [ { slug, label, field_code, parent } ] }` |
 | `contentEntry` | Detail route | `{ type: { … }, entry: { slug, fields: [ presented field ], fields_by_code } }` |
 
 Each **presented field** is:
@@ -566,6 +566,8 @@ data_get($contentEntry, 'entry.fields_by_code.specs')
 ```
 
 `fields` / `rows` nest the same presented shape, so a custom theme can walk complex → complex → collection without extra APIs. Include `partials/content-field-value` at any depth.
+
+**Category filter bar.** `contentListing.category_filters` is a flat list of taxonomy terms from the matched types' category pickers: `{ slug, label, field_code, parent }`. Duplicate slugs appear once, using the first matched term. An empty taxonomy or a type without a category picker yields no filters. Link with `?category={slug}`; the existing category query still filters published, audience-visible entries. The default `partials/content-category-filters.blade.php` keeps the current URL locale and `view=cards` when switching categories. New taxonomy terms appear on the next listing render without editing the theme.
 
 Render with `partials/content-field-value` (pass `compact` on the listing). Per picker:
 

@@ -98,6 +98,7 @@ Each blade file must either match one of the canonical paths below **or** be a c
 - `product-details.blade.php` &mdash; the whole product-page body as a single AJAX-refreshable section (`product-details`, §9.7) so the variant picker can re-render it server-side
 - `added-to-cart-modal.blade.php` &mdash; the added-to-cart confirmation `<dialog>`; included from `shop.blade.php`. Override for a drawer/toast, or omit the `@include` to suppress it (§9.7)
 - `content-field-value.blade.php` &mdash; per-picker value for content listing and detail, including nested complex / collection trees. Include with `field` (a presented field from `contentListing` / `contentEntry`) and `compact` on the grid or card. Hidden fields stay on `fields_by_code` for custom themes. See view-data.md § Content types.
+- `content-category-filters.blade.php` &mdash; taxonomy filter bar for content listings (`contentListing.category_filters` → `?category=`).
 
 > The default theme ships these canonical partials. **Uploaded themes may add their own
 > `partials/<slug>.blade.php`** (single lowercase-dash segment, no nested folders) to DRY out
