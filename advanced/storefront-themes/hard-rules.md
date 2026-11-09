@@ -123,7 +123,7 @@ Each blade file must either match one of the canonical paths below **or** be a c
 - `products.blade.php`, `product.blade.php`
 - `categories.blade.php`, `category.blade.php`
 - `cart.blade.php`, `checkout.blade.php`
-- `guest-order.blade.php` — order confirmation for guest checkouts; access protected by a signed URL so it is bookmarkable without login. Variables: `$order` (Orders model or null), `$orderId` (string), `$orderItems` (Collection), `$orderTotals` (array with keys `subtotal`, `shipping`, `discount`, `tax`, `grand_total`).
+- `guest-order.blade.php` — order confirmation for guest checkouts; access protected by a signed URL so it is bookmarkable without login. Variables: `$order` (Orders model or null), `$orderId` (string), `$orderItems` (Collection), `$orderTotals` (array with keys `subtotal`, `shipping`, `discount`, `tax`, `grand_total`, `prices_include_tax`). When prices include tax, line display prices and a non-zero shipping amount (including add-ons) are gross; tax and the grand total stay the stored order figures.
 - `login.blade.php`, `register.blade.php`, `logout.blade.php`
 - `forgot-password.blade.php`, `reset-password.blade.php`, `verify-email.blade.php`
 - `customer-selection.blade.php`, `favorites.blade.php`

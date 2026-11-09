@@ -173,7 +173,7 @@ Reference: [`partials/currency-switcher.blade.php`](partials/currency-switcher.b
 Use `@formatDate(...)` (or the `formatDate(...)` helper inside expressions) for **every** date or datetime rendered in a theme. Never Blade-echo `$order->created_at` directly — you'll leak a server-locale Carbon string.
 
 ```blade
-{{ formatDate($order->created_at) }}            {{-- locale-default short date --}}
+{{ formatDate($order->created_at) }}            {{-- shop locale: en-EN 04/06/2026, de-DE 04.06.2026, en-US 06/04/2026 --}}
 {{ formatDate($order->created_at, 'LL') }}      {{-- locale long date --}}
 {{ formatDate($order->created_at, 'YYYY-MM-DD') }}  {{-- explicit ISO date --}}
 ```
@@ -185,7 +185,7 @@ formatDate(mixed $value, ?string $format = null): string
 ```
 
 - `$value` accepts a Carbon instance, a `DateTimeInterface`, or any string Carbon can parse (`'2026-06-04T10:00:00Z'`, `'2026-06-04'`).
-- `$format` is an **`isoFormat` token string** (the moment.js / day.js syntax), not PHP `date()` syntax. When omitted, the platform uses `'L'` — the locale-default short date.
+- `$format` is an **`isoFormat` token string** (the moment.js / day.js syntax), not PHP `date()` syntax. When omitted, the date follows the shop locale (`en-EN` and other English shops except `en-US` use day/month, `de-DE` uses dots, `en-US` uses month/day). Passing `'L'` still uses the ICU short date.
 
 This matches what Shopify Liquid, Shopware 6, and Magento 2 do: a small set of locale-aware presets (`L`, `LL`, `LLL`, `LLLL`, `LT`, `LTS`) plus the option to override with an explicit token string when you need a fixed format like an ISO date.
 
