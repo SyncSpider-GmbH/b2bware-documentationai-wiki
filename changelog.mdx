@@ -13,6 +13,18 @@ description: Release history and version updates for the B2Bware DataHub platfor
 
 </Update>
 
+<Update label="2026-11-09" description="Plan usage on Manage plan" tags={["feature", "billing"]}>
+
+## Plan usage on Manage plan
+
+- Company admins can see hub usage against the subscription on Manage plan: orders created (this month), order volume per currency (this year), products (all time), media storage (all time), and managed AI tokens (this month).
+- Each row shows how much is used and the plan limit. A metric with no cap shows the amount used and no limit. A metric with an extra fee shows the price after the included amount.
+- Entities, Items, Storage, and Users stay under Other usage.
+- A usage bar turns warning from 90% of the limit and error once usage passes it. Status and billing period show as chips. The price line adds this month's metric extra on top of the subscription price.
+- Existing products and media appear after a one-time recount of what is already stored.
+
+</Update>
+
 <Update label="2026-11-05" description="OrderHub checkout and Mollie payment settings" tags={["feature", "order-hub"]}>
 
 ## OrderHub — checkout numbering and Mollie currency fallback
