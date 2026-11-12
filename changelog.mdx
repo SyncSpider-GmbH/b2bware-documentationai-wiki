@@ -9,7 +9,7 @@ description: Release history and version updates for the B2Bware DataHub platfor
 
 - A company that has not finished onboarding stays on the preparing screen at login until every Nexus app is installed at the published version.
 - Install status is `pending` when the account has no company. `installed` means the bundle is ready, or onboarding was already finished.
-- Loading a sample catalog while the bundle is not ready returns HTTP 409 and does not write products. See [SettingsHub](/hubs/settings-hub) and [StorefrontHub](/hubs/storefront-hub).
+- Loading a sample catalog returns HTTP 409 and does not write products when this instance has the Nexus bundle and that bundle is not installed and current. See [SettingsHub](/hubs/settings-hub) and [StorefrontHub](/hubs/storefront-hub).
 
 </Update>
 
