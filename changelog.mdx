@@ -3,6 +3,16 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-11" description="Onboarding waits for a current Nexus bundle" tags={["fix", "settings-hub", "storefront-hub"]}>
+
+## Onboarding waits until the bundle is current
+
+- A company that has not finished onboarding stays on the preparing screen at login until every Nexus app is installed at the published version.
+- Install status is `pending` when the account has no company. `installed` means the bundle is ready, or onboarding was already finished.
+- Loading a sample catalog while the bundle is not ready returns HTTP 409 and does not write products. See [SettingsHub](/hubs/settings-hub) and [StorefrontHub](/hubs/storefront-hub).
+
+</Update>
+
 <Update label="2026-11-09" description="Plan usage on Manage plan" tags={["feature", "billing"]}>
 
 ## Plan usage on Manage plan
