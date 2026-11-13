@@ -570,7 +570,7 @@ data_get($contentEntry, 'entry.fields_by_code.specs')
 
 `fields` / `rows` nest the same presented shape, so a custom theme can walk complex → complex → collection without extra APIs. Include `partials/content-field-value` at any depth.
 
-**Category filter bar.** `contentListing.category_filters` is a flat list of taxonomy terms from the matched types' category pickers: `{ slug, label, field_code, parent }`. Duplicate slugs appear once, using the first matched term. An empty taxonomy or a type without a category picker yields no filters. Link with `?category={slug}`; the existing category query still filters published, audience-visible entries. The default `partials/content-category-filters.blade.php` keeps the current URL locale and `view=cards` when switching categories. New taxonomy terms appear on the next listing render without editing the theme.
+**Category filter bar.** `contentListing.category_filters` is a flat list of taxonomy terms from the matched types' category pickers: `{ slug, label, field_code, parent }`. Duplicate slugs appear once, using the first matched term. An empty taxonomy, a type without a category picker, or a category picker hidden from the storefront (`show_on_storefront` off) yields no filters from that field. Link with `?category={slug}`; the existing category query still filters published, audience-visible entries. The default `partials/content-category-filters.blade.php` keeps the current URL locale and `view=cards` when switching categories, and marks the active link with `aria-current="page"`. New taxonomy terms appear on the next listing render without editing the theme.
 
 Render with `partials/content-field-value` (pass `compact` on the listing). Per picker:
 

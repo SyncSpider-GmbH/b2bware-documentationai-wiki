@@ -9,7 +9,7 @@ keys, canonical surface, tokens). It is not the platform-wide release log. Dates
 
 ## 2026-11-09 — Content listing category filters
 
-- `contentListing.category_filters` exposes `{ slug, label, field_code, parent }` from category-picker taxonomies. The default `partials/content-category-filters.blade.php` renders category links while preserving locale and card view; no picker or an empty taxonomy renders no filter bar. See `view-data.md` § Content types.
+- `contentListing.category_filters` exposes `{ slug, label, field_code, parent }` from category-picker taxonomies shown on the storefront. A picker with `show_on_storefront` off is omitted. The default `partials/content-category-filters.blade.php` renders category links, marks the active link with `aria-current="page"`, and preserves locale and card view; no picker or an empty taxonomy renders no filter bar. See `view-data.md` § Content types.
 
 ## 2026-10-30 — Nested content fields for custom themes
 

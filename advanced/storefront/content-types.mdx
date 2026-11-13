@@ -109,7 +109,7 @@ Each presented field includes `code`, `label`, `picker_id`, `show_on_storefront`
 
 ## Category filters
 
-A category-picker field can define a taxonomy. The shop listing exposes those terms as `contentListing.category_filters` (`slug`, `label`, `field_code`, `parent`); duplicate slugs appear once. The default theme renders an **All** link and a link for every term. `?category={slug}` filters entries using the existing category query. Links keep the requested URL locale and the selected card view. Adding or renaming taxonomy terms takes effect on the next listing render, without changing theme code. Types without a category picker or with an empty taxonomy show no filter bar. Drafts and entries outside the visitor's audience remain hidden when a category is selected.
+A category-picker field can define a taxonomy. The shop listing exposes those terms as `contentListing.category_filters` (`slug`, `label`, `field_code`, `parent`); duplicate slugs appear once. A picker hidden from the storefront (`show_on_storefront` off) is omitted. The default theme renders an **All** link and a link for every remaining term, and marks the active link with `aria-current="page"`. `?category={slug}` filters entries using the existing category query. Links keep the requested URL locale and the selected card view. Adding or renaming taxonomy terms takes effect on the next listing render, without changing theme code. Types without a category picker or with an empty taxonomy show no filter bar. Drafts and entries outside the visitor's audience remain hidden when a category is selected.
 
 ## Visibility
 
