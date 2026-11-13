@@ -96,6 +96,8 @@ Like Shopify's `shop` object, `$store` carries both store **identity** and store
 | `catalog_export_enabled`   | bool   | `false`     | Opt-in module (`catalog_export.enabled`): renders the account "Catalog export" page/nav item and enables the tokenized public share link for a customer's stored export. |
 | `quick_order_enabled`      | bool   | `false`     | Opt-in Quick Order (SKU autocomplete + CSV bulk add) account feature. |
 | `mcp_enabled`              | bool   | `false`     | Opt-in AI assistant access (MCP): customers may connect an assistant that acts with their own storefront permissions. |
+| `assistant_enabled`        | bool   | `false`     | The in-shop assistant is on (AI Hub enabled and configured, and "Enable Storefront Assistant" is on). Every assistant route 404s when this is false. |
+| `assistant`                | array  | see contract | `{endpoint, guest_allowed, greeting, name, max_input_chars}` for the chat widget. Full SSE contract: `packages/Apps/AiHub/docs/storefront-assistant.md`. |
 | `variation_display_mode`   | string | `table`     | How a configurable product's variants are presented: `table` or `dropdown`. |
 | `branch_display_mode`      | string | `children`  | Default layout for parent categories with children: `children` (subcategory grid), `products` (descendant-aware listing), or `both`. Per-category override may change the resolved `$branchDisplayMode` on a category page. |
 | `category_ui_type`         | string | `list`      | Header category navigation: `list` (a link to the categories index) or `mega_menu` (a panel of the depth window). Anything else, including a missing value, is `list`. |
@@ -122,6 +124,7 @@ One row per tenant-toggleable feature from the Features admin page (plus `quick_
 | Enable coupon code input                 | `coupons_enabled`                                       | `true`    | Full — a coupon-apply POST is rejected server-side when disabled.                                         | Only render the coupon form when true — mirror `partials/cart-discounts.blade.php` and `partials/checkout-summary.blade.php`. |
 | Allow custom delivery date               | `delivery_date_enabled`                                 | `true`    | Full — the delivery-date POST is rejected server-side when disabled.                                      | Only render the delivery-date picker when true — mirror `partials/cart-line-items.blade.php`. |
 | Enable favorites                         | `favorites_enabled`                                     | `true`    | Full — every favorites route 404s when disabled.                                                          | Hide every favorites entry point when false — mirror `components/product-card.blade.php`, `partials/header.blade.php`, `partials/footer.blade.php` and `partials/account-nav.blade.php`. |
+| Enable Storefront Assistant             | `assistant_enabled` (+ `$store['assistant']`)           | `false`   | Full — every `/{locale}/assistant` route 404s when AI Hub or the setting is off.                          | Render a chat widget only when `$store['assistant_enabled']` is true. Endpoint, SSE events and confirm-to-cart payloads are in `packages/Apps/AiHub/docs/storefront-assistant.md`. |
 | Enable reorder                           | `reorder_enabled`                                       | `true`    | Full — the reorder route 404s when disabled.                                                              | Only render Re-order on a completed order when true — mirror `pages/account/order.blade.php` and `pages/account/orders.blade.php` (see *Reorder entry-point pattern* below). |
 | Enable catalog export                    | `catalog_export_enabled`                                | `false`   | Full — the export page and public feed both 404 when disabled.                                            | Only render the account nav item, export page and preview/fields partials when true — mirror `partials/account-nav.blade.php` and `pages/account/catalog-export.blade.php`. |
 | Allow search engines to index            | `indexable`                                              | `true`    | Automatic — platform-rendered.                                                                             | Nothing to do — keep `@storefrontSeo` in every layout; never hardcode your own robots meta tag. |
@@ -168,10 +171,11 @@ Never fetch customer orders or account PII through `@fetch` — use these keys.
 | `$favoritesCount` | int | Badge-friendly count (use `count(...)`). |
 | `$isAgent` | bool | Agent role or impersonation; use `count($isAgent)`. |
 | `$rootCategories` | Collection | Navigable root categories with children. Footer and catalog export. Not the mega menu. **`name` / `description` are locale-overlaid** from ProductHub Translations (same as `$category->name`). |
-| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. Parent and child **`name`s are locale-overlaid** — render `{{ $category->name }}`; do not keep a theme-side English→locale map. |
+| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. Parent and child **`name`s are locale-overlaid** — render with a Blade escaped echo of `$category->name`; do not keep a theme-side English→locale map. |
 | `$storefrontContentNav` | Collection | Content types the merchant asked to show next to Categories. Each item is `{ label, path, href }`. Empty when none are marked for shop navigation. |
 | `$favoriteIds` | array | Active list product ids; `[]` for guests. Prefer `collect($favoriteIds)->contains(...)`. |
 | `$cartRestrictedProductIds` | array | Product ids (parents and their variations) sold only through a module's own checkout, such as a subscription-only product. The cart refuses them server-side; hide their one-time price, quantity and add-to-cart, and link listing cards to the product page, where the module's slot offers the purchase. Check with `collect($cartRestrictedProductIds)->contains((int) $product->id)`. `[]` when no module restricts anything. |
+| `$configurationRequiredProductIds` | array | Product ids that cannot be added without choosing options (for example a required engraving text from Individual Options). Listing cards and quick add must link to the product page with **Choose options** instead of adding directly; the product page's `product.purchase.fields` slot collects the options. Check with `collect($configurationRequiredProductIds)->contains((int) $product->id)`. `[]` when no module requires options. |
 | `$canAccessAdmin` / `$adminUrl` | bool / string\|null | Admin hand-off; use `count(...)`. |
 | `$favoritesLists` | array | Lists + `active_list_id`; eager on the favorites page. |
 | `$cartLines` | array | Theme-ready cart line rows (see cart-line-items). |
@@ -534,7 +538,7 @@ When a routable **content type** matches the URL, the platform injects:
 
 | Key | When | Shape |
 |-----|------|--------|
-| `contentListing` | Listing route | `{ type: { slug, plural_label, listing_path, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: 'grid' \| 'cards', category: string \| null }` |
+| `contentListing` | Listing route | `{ type: { slug, plural_label, listing_path, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: 'grid' \| 'cards', category: string \| null, category_filters: [ { slug, label, field_code, parent } ] }` |
 | `contentEntry` | Detail route | `{ type: { … }, entry: { slug, fields: [ presented field ], fields_by_code } }` |
 
 Each **presented field** is:
@@ -565,6 +569,8 @@ data_get($contentEntry, 'entry.fields_by_code.specs')
 ```
 
 `fields` / `rows` nest the same presented shape, so a custom theme can walk complex → complex → collection without extra APIs. Include `partials/content-field-value` at any depth.
+
+**Category filter bar.** `contentListing.category_filters` is a flat list of taxonomy terms from the matched types' category pickers: `{ slug, label, field_code, parent }`. Duplicate slugs appear once, using the first matched term. An empty taxonomy, a type without a category picker, or a category picker hidden from the storefront (`show_on_storefront` off) yields no filters from that field. Link with `?category={slug}`; the existing category query still filters published, audience-visible entries. The default `partials/content-category-filters.blade.php` keeps the current URL locale and `view=cards` when switching categories, and marks the active link with `aria-current="page"`. New taxonomy terms appear on the next listing render without editing the theme.
 
 Render with `partials/content-field-value` (pass `compact` on the listing). Per picker:
 

@@ -3,6 +3,38 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-11" description="Onboarding waits for a current Nexus bundle" tags={["fix", "settings-hub", "storefront-hub"]}>
+
+## Onboarding waits until the bundle is current
+
+- A company that has not finished onboarding stays on the preparing screen at login until every Nexus app is installed at the published version.
+- Install status is `pending` when the account has no company. `installed` means the bundle is ready, or onboarding was already finished.
+- Loading a sample catalog returns HTTP 409 and does not write products when this instance has the Nexus bundle and that bundle is not installed and current. See [SettingsHub](/hubs/settings-hub) and [StorefrontHub](/hubs/storefront-hub).
+
+</Update>
+
+<Update label="2026-11-11" description="AiHub storefront assistant settings" tags={["feature", "ai-hub", "storefront"]}>
+
+## AiHub — storefront assistant settings
+
+- New **`general`** keys for the customer-facing shop assistant: `storefront_assistant_guest_allowed`, `storefront_assistant_name`, `storefront_assistant_greeting`, `storefront_assistant_instruction`, and `storefront_assistant_daily_token_budget`.
+- `storefront_assistant_enabled` remains off by default. When on (and AI Hub is enabled and configured), StorefrontHub exposes same-origin `/{locale}/assistant/*` routes; otherwise they 404. Platform override: `AIHUB_STOREFRONT_ASSIST_ENABLED`.
+- Basket changes still require an explicit visitor confirm. See [AiHub Settings](/hubs/ai-hub#settings).
+
+</Update>
+
+<Update label="2026-11-09" description="Plan usage on Manage plan" tags={["feature", "billing"]}>
+
+## Plan usage on Manage plan
+
+- Company admins can see hub usage against the subscription on Manage plan: orders created (this month), order volume per currency (this year), products (all time), media storage (all time), and managed AI tokens (this month).
+- Each row shows how much is used and the plan limit. A metric with no cap shows the amount used and no limit. A metric with an extra fee shows the price after the included amount.
+- Entities, Items, Storage, and Users stay under Other usage.
+- A usage bar turns warning from 90% of the limit and error once usage passes it. Status and billing period show as chips. The price line adds this month's metric extra on top of the subscription price.
+- Existing products and media appear after a one-time recount of what is already stored.
+
+</Update>
+
 <Update label="2026-11-09" description="Password reset events and invitation emails" tags={["feature", "auth", "notification-hub"]}>
 
 ## AuthHub — password reset events and configurable code validity
@@ -13,6 +45,14 @@ description: Release history and version updates for the B2Bware DataHub platfor
 - **Delivery fallback** — when the event path creates no notification, the code still goes out through the `admin_customer_password_invitation` or `forgot_password` type, or as a plain email.
 - **Rollout** — custom roles do not get `auth-hub.password-reset.manage` automatically. Grant it to every role that should see the Security tab button, otherwise the request returns `403`.
 - **Settings** — new group `password_reset` with `customer_expiration_hours` (default 1) and `admin_expiration_hours` (default 72), whole hours from 1 to 720. See [AuthHub Settings](/hubs/auth-hub#settings).
+
+</Update>
+
+<Update label="2026-11-09" description="Dynamic content category filters" tags={["feature", "storefront", "storefront-builder"]}>
+
+## Content listing category filters
+
+- Category-picker taxonomies now provide the shop's category filter links through `contentListing.category_filters`, without hard-coded theme terms. Pickers hidden from the storefront are omitted. The default theme keeps the requested locale and card view when switching categories, marks the active link, and hides the bar when no taxonomy is configured. See [Content types](/advanced/storefront/content-types) and the theme [view-data contract](/advanced/storefront-themes/view-data).
 
 </Update>
 
