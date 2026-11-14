@@ -390,3 +390,12 @@ Once connected, try these prompts with your AI assistant:
 4. Restart the application after saving the config
 
 </Expandable>
+
+
+## Manage integrations with MCP
+
+Use `list_integration_connectors` to discover connectors and `get_integration_connector` to see a connector's entity blueprints and decisions. Each Integration Hub tool requires an `account_id` from `list_accounts`. The same draft and settings are available in B2Bware Admin.
+
+For a new file export, create a draft with `create_integration`, then apply its outbound setup with `apply_integration_blueprint`. Inspect or update mappings and filters before calling `activate_integration`. Use `run_integration_entity_sync` for a manual run and `get_integration_file_export` for file status and download locations. `read_integration_file_export` reads a protected file in chunks with the same permissions as Admin.
+
+Use connector code `file_feed` for a configurable CSV or `google_shopping` for the Google Shopping profile. Google Shopping publishes CSV and TSV; the public URL only changes when you revoke it.
