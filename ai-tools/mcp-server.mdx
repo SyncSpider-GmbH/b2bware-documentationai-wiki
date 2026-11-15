@@ -106,9 +106,15 @@ Use `list_hub_settings` to see the installed hubs and available actions for the 
 | `list_notifications`, `get_notification`, `create_notification`, `send_notification` | NotificationHub |
 | `list_notification_types`, `get_notification_stats` | Types and monitoring |
 | `get_notification_hub_settings`, `update_notification_hub_settings` | Read and edit notification channels, email branding and general settings |
+| `test_notification_channel` | Check a saved channel configuration using the Admin probe |
+| `list_notification_types`, `get_notification_type`, `create_notification_type`, `update_notification_type`, `delete_notification_type` | Manage notification types by slug, including channels, activation and role targeting |
+| `get_default_notification_template`, `get_notification_template_variables`, `validate_notification_template`, `preview_notification_email`, `update_notification_template` | Discover, validate, preview and update notification templates |
+| `list_notification_preferences`, `get_notification_preferences`, `upsert_notification_preferences`, `reset_notification_preferences` | Read or change a customer's channel, frequency, quiet hours and timezone overrides |
 | `list_license_keys`, `get_license_key`, `generate_license_keys` | LicenseHub |
 | `validate_license_key`, `activate_license_key` | Key lifecycle |
 | `upload_media`, `list_media`, `get_media`, `set_primary_media` | MediaHub |
+
+Send a customer number or a customer email when managing recipient preferences. Use the notification type's slug to address one preference. Reset removes the override so the type defaults apply again. Keep the original slugs for built-in or event-linked notification types. Deactivate types with history to retain their notifications and preferences. The channel test uses saved settings and works without receiving any credentials as arguments.
 
   </Tab>
   <Tab title="TaxHub">
