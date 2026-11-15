@@ -41,6 +41,8 @@ Identify a type by slug (`downloads`). Identify an entry by its public `slug` wh
 
 Create and update send field values as **top-level keys** matching `fields_json.code`. System keys: `slug`, `status` (`draft` \| `published` \| `scheduled`), `scheduled_at`, `published_at`, `audience`, `seo_title`, `i18n`. Publishing or scheduling requires a slug.
 
+Content type, entry and translation writes may return HTTP 409 while another content mutation is running in the same workspace. Retry the request after the other write finishes.
+
 <Tabs>
   <Tab title="cURL">
 
