@@ -87,6 +87,7 @@ The tables show common tools. In the hosted catalogue, the available tools depen
 |------|-------------|
 | `list_locales`, `list_countries`, `list_currencies` | Reference data |
 | `list_settings_config`, `get_settings_config` | Platform config |
+| `get_store_exchange_rates`, `refresh_store_exchange_rates` | Read exchange rates for the current workspace and queue a provider refresh for automatically managed rates |
 | `list_global_translation_keys`, `list_global_translations` | Discover storefront and app text keys and list saved overrides by locale |
 | `upsert_global_translations`, `delete_global_translations` | Merge or remove selected overrides using their source text keys |
 | `list_hub_settings`, `get_hub_settings`, `update_hub_settings`, `reset_hub_settings` | Find configurable hubs and manage settings groups with their Admin permissions |
@@ -113,6 +114,7 @@ Use `list_hub_settings` to see the installed hubs and available actions for the 
 | `list_license_keys`, `get_license_key`, `generate_license_keys` | LicenseHub |
 | `validate_license_key`, `activate_license_key` | Key lifecycle |
 | `upload_media`, `list_media`, `get_media`, `set_primary_media` | MediaHub |
+| `delete_media` | Delete a workspace media asset using the ID returned by `list_media` |
 
 Send a customer number or a customer email when managing recipient preferences. Use the notification type's slug to address one preference. Reset removes the override so the type defaults apply again. Keep the original slugs for built-in or event-linked notification types. Deactivate types with history to retain their notifications and preferences. The channel test uses saved settings and works without receiving any credentials as arguments.
 
@@ -140,6 +142,51 @@ Remove dependent tax rules and change any configured defaults before deleting a 
 | `reindex_search_hub` | Start a rebuild for the enabled store and monitor it with `get_search_hub_status` |
 
 Use the group's schema to discover settings. Pass product SKUs in `curation.overrides[].pinned` and `curation.overrides[].hidden`. Pass attribute codes in `hubs.product_fields`; discover them with `list_attributes`. The editable settings cover store search. Cluster administration is managed outside MCP.
+
+  </Tab>
+  <Tab title="Inventory and Procurement">
+
+| Tool family | Description |
+|------|-------------|
+| `list_warehouses`, `get_warehouse`, `list_product_stock` | Find warehouses and read stock by product SKU, including reserved and sellable quantities |
+| `list_stock_movements`, `get_stock_movement`, `record_stock_adjustment` | Inspect the stock movement ledger and record a signed quantity adjustment for a SKU and warehouse |
+| `list_suppliers`, `get_supplier`, `create_supplier`, `update_supplier`, `delete_supplier` | Manage suppliers by supplier number |
+| `list_purchase_orders`, `get_purchase_order`, `create_purchase_order`, `update_purchase_order`, `delete_purchase_order` | Manage purchase orders by order number and address suppliers by supplier number |
+| `approve_purchase_order`, `send_purchase_order`, `mark_purchase_order_received` | Change a purchase order's status using the Admin workflow |
+| `list_goods_receipts`, `get_goods_receipt`, `create_goods_receipt`, `update_goods_receipt` | Save receipts with a receipt number and purchase order number. To post, use a sent purchase order, a warehouse and items matched by SKU or purchase order line ID. |
+
+For a stock adjustment, pass a unique `idempotency_key` and reuse it if you retry the same request. A warehouse name is sufficient when it is unique. Use the ID returned by `list_warehouses` when several warehouses share a name. Stock adjustments record changes in the movement ledger. Product stock queries read ProductHub stock quantities.
+
+  </Tab>
+  <Tab title="Invoices and Accounting">
+
+| Tool family | Description |
+|------|-------------|
+| `list_invoices`, `get_invoice`, `create_invoice`, `update_invoice`, `delete_invoice` | Manage invoice drafts using an invoice number and the recipient's customer number or email |
+| `send_invoice`, `generate_invoice_pdf`, `record_invoice_payment` | Issue and send an invoice, generate the configured PDF, or book a payment using a unique payment reference |
+| `get_invoice_dunning`, `pause_invoice_dunning`, `resume_invoice_dunning` | Inspect or change reminders for one invoice |
+| `list_credit_notes`, `get_credit_note`, `create_credit_note`, `update_credit_note`, `delete_credit_note` | Manage credit note drafts by credit note number |
+| `issue_credit_note`, `generate_credit_note_pdf`, `refund_credit_note` | Issue a credit note, generate its PDF, or send a refund through the configured payment workflow |
+| `list_bank_accounts`, `list_bank_statements`, `list_bank_transactions`, `list_reconciliations` | Inspect statement and transaction records and their reconciliation history |
+| `get_bank_reconciliation_suggestions`, `match_bank_transaction`, `classify_bank_transaction`, `unmatch_bank_reconciliation` | Review suggestions or match and classify a transaction. Use its listed ID and the target document number. |
+
+Follow the document status returned by the tools. An invoice payment requires a stable `payment_uuid` so retries refer to the same payment. Match one open document per bank transaction. Read `invoice_payment_posted` on an invoice match to confirm the ledger entry. Removing a bank reconciliation link does not reverse a booked invoice payment. If the workspace automatically refunds issued credit notes, issue also requires refund permission.
+
+  </Tab>
+  <Tab title="Loyalty and B2B Access">
+
+| Tool family | Description |
+|------|-------------|
+| `list_loyalty_programs`, `get_loyalty_program`, `create_loyalty_program`, `update_loyalty_program`, `delete_loyalty_program` | Manage loyalty programs by name |
+| `list_loyalty_wallets`, `get_loyalty_wallet`, `enroll_loyalty_customer`, `enroll_loyalty_company`, `revoke_loyalty_wallet` | Inspect wallets and manage program enrollment |
+| `adjust_loyalty_wallet`, `list_loyalty_ledger_entries`, `get_loyalty_ledger_entry`, `reverse_loyalty_ledger_entry` | Review or correct point and credit movements. Reuse the same `idempotency_key` for retries of a wallet adjustment. |
+| `list_loyalty_rewards`, `get_loyalty_reward`, `create_loyalty_reward`, `update_loyalty_reward`, `delete_loyalty_reward` | Manage program rewards and their availability |
+| `list_roles`, `list_role_permissions`, `get_role`, `create_role`, `update_role`, `delete_role`, `assign_customer_role` | Manage workspace roles by code and assign them using a customer's email |
+| `get_product_restriction`, `upsert_product_restriction`, `delete_product_restriction` | Manage product visibility by SKU for all customers or selected owners |
+| `list_category_assignments`, `upsert_category_assignment`, `delete_category_assignment` | Manage access to a category by its slug for a customer, company or customer group |
+| `list_punchout_buyers`, `get_punchout_buyer`, `list_punchout_sessions`, `get_punchout_session` | Inspect PunchOut buyer configurations and session status. Credentials are omitted. |
+
+Use the customer email, company number or customer group name when selecting an access owner. List tools return the numeric references used for individual wallets, ledger entries, rewards and PunchOut sessions.
 
   </Tab>
   <Tab title="Subscriptions" icon="repeat">
