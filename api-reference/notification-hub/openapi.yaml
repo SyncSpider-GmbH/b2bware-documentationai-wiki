@@ -1470,6 +1470,17 @@ paths:
           schema:
             type: string
           required: true
+        - name: form_key
+          in: query
+          description: Scope storefront form variables to a form in the current tenant. Requires form view permission.
+          schema:
+            type: string
+        - name: audience
+          in: query
+          description: Submitter scope excludes the admin submission link.
+          schema:
+            type: string
+            enum: [admin, submitter]
       responses:
         '200':
           description: Successful response
