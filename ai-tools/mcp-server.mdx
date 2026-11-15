@@ -123,8 +123,12 @@ Signed-in operators need `subscription-hub.subscriptions.view` to read subscript
 | `list_content_field_types`, `add_content_type_field`, `update_content_type_field`, `remove_content_type_field` | Discover field types and options, and edit fields by code. Relations accept public SKUs or slugs. |
 | `list_content_entries`, `get_content_entry`, `create_content_entry`, `update_content_entry`, `publish_content_entry`, `delete_content_entry` | Entries by `content_type_slug` + `entry_slug`. Pass field values as `fields.{code}` |
 | `get_page_builder_schema`, `list_builder_versions`, `snapshot_page`, `snapshot_document`, `publish_builder_version`, `revert_builder_version` | Builder versions |
+| `list_url_rewrites`, `get_url_rewrite`, `create_url_rewrite`, `update_url_rewrite`, `delete_url_rewrite` | Storefront URL rewrites keyed by public request path |
+| `generate_missing_seo_paths` | Fill missing storefront paths for products, categories and pages while preserving existing paths |
 
 Check `list_accounts.hubs` for `storefront-builder-hub`. Signed-in operators need the corresponding `storefront-builder-hub.content-types.*` and `storefront-builder-hub.content-entries.*` permissions. Call `get_content_type` before writing entries, or `create_content_type` to define a new type. A type with entries or a field with stored values requires `force: true` to remove, and the tool reports the count, including trash. Forced removal follows the Builder's existing behavior and preserves historical storage. To schedule an entry, pass an ISO-8601 `scheduled_at` timestamp with a timezone offset or `Z`. See [Content types](/advanced/storefront/content-types).
+
+URL rewrites require `storefront-hub` and its URL Rewrites feature. Read them with `storefront-hub.url-rewrites.view` and manage them with `storefront-hub.url-rewrites.manage`. Pass paths such as `products/old-slug` without the host or locale. Custom rules support 301 and 302 redirects. System-generated rules can be listed, read and deleted.
 
   </Tab>
 </Tabs>
