@@ -1303,6 +1303,43 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/notification-hub/settings/email_branding/frame/{part}:
+    patch:
+      tags:
+        - Settings
+      summary: Update email header or footer defaults
+      description: Patches the submitted fields in Notification Hub Email Branding. Requires notification-hub.settings.update.
+      parameters:
+        - name: part
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [header, footer]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [values]
+              properties:
+                values:
+                  type: object
+                  description: The fields of the selected part to update.
+            example:
+              values:
+                show_header_title: true
+                default_header_title: Example store
+      responses:
+        '200':
+          description: Updated header and footer field schemas and values.
+          content:
+            application/json: {}
+        '403':
+          description: Missing Notification Hub settings update permission.
+        '422':
+          description: Invalid values for the selected part.
   /api/v1/apps/notification-hub/settings/{group}/test:
     post:
       tags:

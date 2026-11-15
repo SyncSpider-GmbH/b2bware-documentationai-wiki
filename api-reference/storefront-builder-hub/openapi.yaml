@@ -175,6 +175,7 @@ tags:
   - name: Slots
   - name: Theme Editor
   - name: Theme Slots
+  - name: Notification Email Designs
 paths:
   /api/v1/apps/storefront-builder-hub/blocks:
     get:
@@ -443,6 +444,7 @@ paths:
       tags:
         - Builder
       summary: Hubs
+      description: Lists installed hubs and their binding roots. Authorized Customer Hub customer and company roots carry standalone_email_only and are resolved only for standalone email designs.
       responses:
         '200':
           description: Successful response
@@ -969,11 +971,306 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/notification-email-designs/{id}:
+    get:
+      tags:
+        - Notification Email Designs
+      summary: Get design and original
+      description: >-
+        Get the localized original, compatible starter, versions, active version
+        and variable catalog, plus layout_defaults and frame_defaults. The visual_subject field resolves translation markers for editing. Requires Notification Types view permission.
+      parameters:
+        - name: locale
+          in: query
+          schema:
+            type: string
+          description: Optional template language.
+          example: en-us
+        - name: form_key
+          in: query
+          schema:
+            type: string
+            maxLength: 64
+          description: Optional form whose fields should appear in the variable catalog.
+        - name: audience
+          in: query
+          schema:
+            type: string
+            enum: [admin, submitter]
+          description: Optional form delivery audience for the variable catalog.
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Notification Email Designs
+      summary: Save, publish or restore design
+      description: >-
+        Use action draft or publish with an email document and subject. Use
+        action original with the locale to restore the original template.
+        Publication and restoration require the additional publish notification
+        email design permission.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_key:
+                  type: string
+                  maxLength: 64
+                  description: Optional form to use when resolving form variables for preview.
+                audience:
+                  type: string
+                  enum: [admin, submitter]
+                  description: Optional form delivery audience for sample data.
+              example:
+                locale: en-us
+                form_key: contact-form
+                audience: submitter
+                subject: Form received
+                preheader: Thank you for contacting us
+                content_json:
+                  version: 1
+                  children:
+                    - type: section
+                      props: {}
+                      children:
+                        - type: row
+                          props: {}
+                          children:
+                            - type: column
+                              props: {}
+                              children:
+                                - type: mj-text
+                                  props:
+                                    html: <p>Thank you for writing to us.</p>
+                                  children: []
+                action: draft
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/notification-email-designs/{id}/preview:
+    post:
+      tags:
+        - Notification Email Designs
+      summary: Preview design or original
+      description: >-
+        Render unsaved email content with synthetic data. Send original=true
+        plus the locale for the original HTML or system template.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_key:
+                  type: string
+                  maxLength: 64
+                  description: Optional form to use when resolving form variables for preview.
+                audience:
+                  type: string
+                  enum: [admin, submitter]
+                  description: Optional form delivery audience for sample data.
+              example:
+                locale: en-us
+                form_key: contact-form
+                audience: submitter
+                subject: Form received
+                preheader: Thank you for contacting us
+                content_json:
+                  version: 1
+                  children:
+                    - type: section
+                      props: {}
+                      children:
+                        - type: row
+                          props: {}
+                          children:
+                            - type: column
+                              props: {}
+                              children:
+                                - type: mj-text
+                                  props:
+                                    html: <p>Thank you for writing to us.</p>
+                                  children: []
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/notification-email-designs/{id}/send-test:
+    post:
+      tags:
+        - Notification Email Designs
+      summary: Send one test email
+      description: >-
+        Send a single synthetic preview to a test address through Notification
+        Hub. Requires dedicated test-send permission.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_key:
+                  type: string
+                  maxLength: 64
+                  description: Optional form to use when resolving form variables for preview.
+                audience:
+                  type: string
+                  enum: [admin, submitter]
+                  description: Optional form delivery audience for sample data.
+              example:
+                locale: en-us
+                form_key: contact-form
+                audience: submitter
+                subject: Form received
+                preheader: Thank you for contacting us
+                content_json:
+                  version: 1
+                  children:
+                    - type: section
+                      props: {}
+                      children:
+                        - type: row
+                          props: {}
+                          children:
+                            - type: column
+                              props: {}
+                              children:
+                                - type: mj-text
+                                  props:
+                                    html: <p>Thank you for writing to us.</p>
+                                  children: []
+                recipient: qa@example.test
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/emails/layout-defaults:
+    get:
+      tags:
+        - Emails
+      summary: Get email width defaults
+      description: Returns content widths in pixels and the tenant header and footer fields in frame_defaults. Each part can include the current library template. Missing Tablet or Mobile widths inherit the next wider device.
+      responses:
+        '200':
+          description: Configured email widths
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [desktop]
+                properties:
+                  desktop:
+                    type: integer
+                    minimum: 240
+                    maximum: 1200
+                  tablet:
+                    type: integer
+                    minimum: 240
+                    maximum: 1200
+                  mobile:
+                    type: integer
+                    minimum: 240
+                    maximum: 1200
+                  frame_defaults:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        schema:
+                          type: object
+                        values:
+                          type: object
+                        fallback_title:
+                          type: string
+                        template:
+                          type: object
+                          properties:
+                            id: { type: string }
+                            name: { type: string }
+                            section_json: { type: object }
+  /api/v1/apps/storefront-builder-hub/emails/frame-defaults/{part}:
+    put:
+      tags: [Emails]
+      summary: Choose the tenant email frame template
+      description: References a tenant library header or footer with static email widgets. Set template_id to null to restore the existing branding fields. Requires Notification Hub settings update and Section Library view permissions.
+      parameters:
+        - name: part
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [header, footer]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [template_id]
+              properties:
+                template_id:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Updated header and footer defaults in data
+        '403':
+          description: Permission denied
+        '422':
+          description: Template is unavailable or unsuitable for a shared default
   /api/v1/apps/storefront-builder-hub/emails/preview:
     post:
       tags:
         - Emails
       summary: Preview
+      description: Renders a standalone design with sample recipient first_name, last_name and email fields if the design has no explicit recipient source.
       requestBody:
         content:
           application/json:
@@ -990,12 +1287,13 @@ paths:
         '200':
           description: Successful response
           content:
-            application/json: {}
+            text/html: {}
   /api/v1/apps/storefront-builder-hub/emails/send-test:
     post:
       tags:
         - Emails
       summary: Send Test
+      description: Sends a standalone draft to one address. The built-in recipient uses this address and the names of a matching tenant customer when the sender can view the record.
       requestBody:
         content:
           application/json:
@@ -1017,13 +1315,22 @@ paths:
     post:
       tags:
         - Emails
-      summary: Send
+      summary: Send test of a saved email design
+      description: Send through Notification Hub to exactly one recipient. The built-in recipient uses this address and the names of a matching tenant customer when the sender can view the record.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example: {}
+              required: [recipients]
+              properties:
+                recipients:
+                  type: array
+                  minItems: 1
+                  maxItems: 1
+                  items:
+                    type: string
+                    format: email
       parameters:
         - name: Content-Type
           in: header
@@ -1550,14 +1857,15 @@ paths:
       summary: Index
       description: >-
         Lists library metadata for the current tenant and platform. The optional
-        kind filter accepts section (including older entries without a kind) or
-        document_group.
+        kind filter accepts section (including older entries without a kind),
+        document_group, email_header, email_footer, or email_section.
       parameters:
         - name: kind
           in: query
           schema:
             type: string
-          description: Filter by section or document_group. Omit for both kinds.
+            enum: [section, document_group, email_header, email_footer, email_section]
+          description: Filter by entry kind. Omit for all kinds.
           example: section
       responses:
         '200':
@@ -1569,8 +1877,11 @@ paths:
         - Library Sections
       summary: Store
       description: >-
-        Save one web section node or one printable group node in section_json.
-        The server determines kind from the root. For a document group that uses
+        Save one web section, printable group, or email section in section_json.
+        The server determines kind from the root. Email frames have tenant scope
+        and a section root with props.emailFramePart set to header or footer.
+        Email content sections have tenant scope and props.emailSection set to true.
+        For a document group that uses
         the destination dataset, send dataset_root and dataset_render_mode (each
         or once).
       requestBody:
@@ -1651,6 +1962,31 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/library-sections/{id}/email-preview:
+    get:
+      tags:
+        - Library Sections
+      summary: Preview Email Template
+      description: Renders a tenant email section for library viewers without loading bound records.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Compiled email template preview
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [html]
+                properties:
+                  html:
+                    type: string
+        '404':
+          description: Email template not found
   /api/v1/apps/storefront-builder-hub/library-sections/{id}/thumbnail:
     post:
       tags:
