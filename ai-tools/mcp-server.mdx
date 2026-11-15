@@ -5,9 +5,13 @@ description: Connect AI assistants directly to your live DataHub data using the 
 
 ## B2Bware MCP Server
 
-The B2Bware MCP Server is a hosted remote service that connects AI assistants to your live DataHub using the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). No local installation is required: configure your API key and interact with products, customers, orders, carts, checkout, and tax through natural language.
+The B2Bware MCP Server is a hosted remote service that connects AI assistants to your live DataHub using the [Model Context Protocol (MCP)](https://modelcontextprotocol.io).
 
-**Server URL:** `https://mcp.b2bware.com/sse`
+### Connect with OAuth
+
+Add `https://mcp.b2bware.com/mcp` as a remote MCP server in your client and complete the B2Bware sign-in and authorization flow. Call `list_accounts` to find an authorized workspace, then pass its `account_id` to workspace tools.
+
+Use this connection for global translations, hub settings, TaxHub management, SearchHub, and Storefront Builder authoring. The API-key examples below describe the older tool catalogue.
 
 <Callout kind="info" title="What is MCP?">
 The Model Context Protocol (MCP) is an open standard that lets AI assistants call external tools and access data sources. With the B2Bware MCP Server connected, your assistant can browse the product catalog, search customers, manage carts, preview and complete checkout, calculate tax, and create or update orders — all in conversation.
@@ -15,7 +19,7 @@ The Model Context Protocol (MCP) is an open standard that lets AI assistants cal
 
 ## Available Tools
 
-The MCP Server exposes **184 tools** and **4 workflow prompts** (v1.17.0) for server-to-server admin, integration, and operator analytics. Auth is **Bearer API key only** — no storefront `installation-key` or guest session headers. Order responses include a synthetic `order_number`; status `"processing"` is normalized from the API’s internal spelling.
+The tables show common tools. In the hosted catalogue, the available tools depend on the connected workspace, its installed hubs, and the operator's permissions.
 
 <Tabs>
   <Tab title="Core" icon="box">
@@ -83,11 +87,16 @@ The MCP Server exposes **184 tools** and **4 workflow prompts** (v1.17.0) for se
 |------|-------------|
 | `list_locales`, `list_countries`, `list_currencies` | Reference data |
 | `list_settings_config`, `get_settings_config` | Platform config |
+| `list_global_translation_keys`, `list_global_translations` | Discover storefront and app text keys and list saved overrides by locale |
+| `upsert_global_translations`, `delete_global_translations` | Merge or remove selected overrides using their source text keys |
+| `list_hub_settings`, `get_hub_settings`, `update_hub_settings`, `reset_hub_settings` | Find configurable hubs and manage settings groups with their Admin permissions |
 | `clear_app_cache` | Ops — `installation_key` as URL path param only |
 | `list_automation_flows`, `get_automation_flow`, `create_automation_flow` | AutomationHub |
 | `list_available_automation_triggers`, `list_available_automation_actions` | Flow design |
 | `list_flow_runs`, `get_flow_run` | Run monitoring |
 | `list_dashboard_widgets`, `get_dashboard_layout` | Dashboard read-only |
+
+Use `list_hub_settings` to see the installed hubs and available actions for the selected account. Read a group's schema before patching it. Omitted fields keep their values and stored credentials are omitted from responses. Use the hub settings tools to access NotificationHub, SearchHub, and TaxHub settings. Use `list_locales` to select the locale for global text overrides.
 
   </Tab>
   <Tab title="Notify & License" icon="bell">
@@ -96,9 +105,35 @@ The MCP Server exposes **184 tools** and **4 workflow prompts** (v1.17.0) for se
 |------|-------------|
 | `list_notifications`, `get_notification`, `create_notification`, `send_notification` | NotificationHub |
 | `list_notification_types`, `get_notification_stats` | Types and monitoring |
+| `get_notification_hub_settings`, `update_notification_hub_settings` | Read and edit notification channels, email branding and general settings |
 | `list_license_keys`, `get_license_key`, `generate_license_keys` | LicenseHub |
 | `validate_license_key`, `activate_license_key` | Key lifecycle |
 | `upload_media`, `list_media`, `get_media`, `set_primary_media` | MediaHub |
+
+  </Tab>
+  <Tab title="TaxHub">
+
+| Tool | Description |
+|------|-------------|
+| `get_tax_hub_settings`, `update_tax_hub_settings` | Tax settings, including calculation, product pricing and VAT |
+| `list_tax_classes`, `list_tax_jurisdictions`, `list_tax_rates`, `list_tax_rules` | Discover tax records and their numeric IDs. Each resource has corresponding read, create, update and delete tools. |
+| `list_tax_rule_conditions`, `add_tax_rule_condition`, `update_tax_rule_condition`, `delete_tax_rule_condition` | Manage the conditions for a tax rule |
+| `list_tax_import_regions`, `import_tax_region`, `refresh_tax_rates` | Discover, import and refresh regional tax data |
+| `calculate_tax` | Preview tax for proposed line items |
+
+Remove dependent tax rules and change any configured defaults before deleting a rate, class or jurisdiction. Remove a rule's conditions before deleting the rule. `refresh_tax_rates` queues a refresh from the configured providers when auto-refresh is enabled. Check `last_refresh_at` in the `import` settings group afterward.
+
+  </Tab>
+  <Tab title="SearchHub">
+
+| Tool | Description |
+|------|-------------|
+| `get_search_hub_settings`, `update_search_hub_settings` | Read and edit the store's search settings, including indexed languages and hubs, typo tolerance, ranking, synonyms, pinned and hidden products, and facets |
+| `get_search_hub_health`, `get_search_hub_status` | Check engine health, index counts and rebuild progress |
+| `search_hub_query` | Test product or customer search with the corresponding catalog permission |
+| `reindex_search_hub` | Start a rebuild for the enabled store and monitor it with `get_search_hub_status` |
+
+Use the group's schema to discover settings. Pass product SKUs in `curation.overrides[].pinned` and `curation.overrides[].hidden`. Pass attribute codes in `hubs.product_fields`; discover them with `list_attributes`. The editable settings cover store search. Cluster administration is managed outside MCP.
 
   </Tab>
   <Tab title="Subscriptions" icon="repeat">
@@ -132,7 +167,7 @@ Signed-in operators need `storefront-builder-hub.content-types.view` and `storef
 The MCP server exposes **tools** (live DataHub calls). **Skills** are separate Markdown guides that teach your assistant API rules, filters, validation, and integration patterns. For the best results, use both:
 
 <Callout kind="tip" title="Recommended setup">
-1. Connect this MCP server (Bearer API key) for live data and admin actions.
+1. Connect the hosted MCP server with OAuth for live data and admin actions.
 2. Install companion skills — see [Download AI Skill](/ai-tools/download-skill).
 3. Copy the **b2bware-mcp** skill from the [b2bware-mcp](https://github.com/syncspider/b2bware-mcp) repository into `~/.cursor/skills/b2bware-mcp/` (tool usage, checkout flows, attribute patterns).
 </Callout>
@@ -159,7 +194,7 @@ Clients that support **MCP prompts** can fetch curated playbooks via `prompts/li
 
 Optional arguments personalize context (e.g. `checkout_safe_flow` with `customer_id`, `cart_id`). Cursor **skills** remain recommended for day-to-day use; prompts help Claude Desktop and other MCP clients without skill files.
 
-## Getting Your API Key
+## API-key setup for the older catalogue
 
 <Steps>
   <Step title="Log in to B2Bware" icon="log-in">
@@ -169,11 +204,11 @@ Optional arguments personalize context (e.g. `checkout_safe_flow` with `customer
     Go to **Settings → API → API Keys**.
   </Step>
   <Step title="Create or copy your API key" icon="key">
-    Create a new API key or copy an existing one. This key works for both the REST API and the MCP Server.
+    Create a new API key or copy an existing one for your API-key integrations.
   </Step>
 </Steps>
 
-## Authentication Methods
+## API-key authentication examples
 
 <Tabs>
   <Tab title="Header-Based (Recommended)" icon="shield">
@@ -203,7 +238,7 @@ Use URL parameters only when custom headers are not supported by your client.
   </Tab>
 </Tabs>
 
-## Client Configuration
+## API-key client examples
 
 <Tabs>
   <Tab title="Cursor" icon="code">
@@ -341,7 +376,7 @@ Leave the OAuth fields empty when adding this as an MCP integration in Claude.ai
   </Tab>
 </Tabs>
 
-## Security
+## Security for API-key integrations
 
 <Callout kind="alert" title="Connection Isolation">
 Every connection is fully isolated by your API key. The server stores no keys — they only live in memory for the duration of the active session and are discarded immediately on disconnect.
@@ -373,7 +408,15 @@ Once connected, try these prompts with your AI assistant:
 
 ## Troubleshooting
 
-<Expandable title="Server not connecting" default-open="false">
+<Expandable title="Hosted OAuth connection or tools unavailable" default-open="false">
+
+1. Check that the client uses `https://mcp.b2bware.com/mcp` and complete the sign-in flow again if prompted.
+2. Run `list_accounts` and check that your workspace is linked. Use its `account_id` for workspace tools.
+3. Check that the required hub is installed for the workspace and that your B2Bware role grants access.
+
+</Expandable>
+
+<Expandable title="Older API-key client cannot connect over SSE" default-open="false">
 
 1. Verify your API key is correct (test it with a direct API call first)
 2. Check the server status at [mcp.b2bware.com](https://mcp.b2bware.com)
@@ -382,7 +425,7 @@ Once connected, try these prompts with your AI assistant:
 
 </Expandable>
 
-<Expandable title="Tools not appearing" default-open="false">
+<Expandable title="Tools missing in an older API-key client" default-open="false">
 
 1. Check that the config file is in the correct location for your tool
 2. Verify the JSON syntax is valid (no trailing commas, correct quotes)
