@@ -354,7 +354,10 @@ paths:
           application/json:
             schema:
               type: object
-              example: {}
+              properties:
+                exclude_from_feeds:
+                  type: boolean
+                  description: Omit this category branch from the category data used by exports.
       parameters:
         - name: Content-Type
           in: header
@@ -362,7 +365,7 @@ paths:
             type: string
           example: application/json
       responses:
-        '200':
+        '201':
           description: Successful response
           content:
             application/json: {}
@@ -401,7 +404,10 @@ paths:
           application/json:
             schema:
               type: object
-              example: {}
+              properties:
+                exclude_from_feeds:
+                  type: boolean
+                  description: Omit this category branch from the category data used by exports.
       parameters:
         - name: Content-Type
           in: header
