@@ -171,7 +171,7 @@ Never fetch customer orders or account PII through `@fetch` — use these keys.
 | `$favoritesCount` | int | Badge-friendly count (use `count(...)`). |
 | `$isAgent` | bool | Agent role or impersonation; use `count($isAgent)`. |
 | `$rootCategories` | Collection | Navigable root categories with children. Footer and catalog export. Not the mega menu. **`name` / `description` are locale-overlaid** from ProductHub Translations (same as `$category->name`). |
-| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. Parent and child **`name`s are locale-overlaid** — render with a Blade escaped echo of `$category->name`; do not keep a theme-side English→locale map. |
+| `$megaMenuCategories` | Collection | Header mega-menu rows for `category_ui_type === 'mega_menu'`: parents at `mega_menu_depth_start`, each with `children` at the next depth, and `menu_path` (full slug path). Empty in list mode. Parent and child **`name`s are locale-overlaid** — render `$category->name` with a Blade escaped echo; do not keep a theme-side English→locale map. |
 | `$storefrontContentNav` | Collection | Content types the merchant asked to show next to Categories. Each item is `{ label, path, href }`. Empty when none are marked for shop navigation. |
 | `$favoriteIds` | array | Active list product ids; `[]` for guests. Prefer `collect($favoriteIds)->contains(...)`. |
 | `$cartRestrictedProductIds` | array | Product ids (parents and their variations) sold only through a module's own checkout, such as a subscription-only product. The cart refuses them server-side; hide their one-time price, quantity and add-to-cart, and link listing cards to the product page, where the module's slot offers the purchase. Check with `collect($cartRestrictedProductIds)->contains((int) $product->id)`. `[]` when no module restricts anything. |
@@ -185,7 +185,7 @@ Never fetch customer orders or account PII through `@fetch` — use these keys.
 | `$companyRequiredFields` | array&lt;string,bool&gt; | Company field required map; eager on register. |
 | `$catalogExportSummary` | array\|null | Safe export readiness fields (no raw token). |
 | `$apiKeysCount` | int | API key count for badges. |
-| `$priceViews` | array | Catalog/favorites listings: `[product_id => tax-split view-model]`. **Lazy** — resolved only when Blade touches it (the listing controller offers products; it does not hit a price provider up front). Empty when the page has no products or prices are hidden. Product detail still passes `$priceView` / `$crossSellPriceViews` eagerly because variant rows embed them. |
+| `$priceViews` | array | Catalog/favorites listings: `[product_id => tax-split view-model]`. **Lazy** — resolved only when Blade touches it (the listing controller offers products; it does not hit a price provider up front). Empty when the page has no products or prices are hidden. A **configurable parent** gets a platform-computed **variant price range** view-model (`is_range` + `max_excl` / `max_incl` alongside the cheapest `current_*`; see Configurable products), so the card shows a real `min – max` span instead of its €0 placeholder. Product detail still passes `$priceView` / `$crossSellPriceViews` eagerly because variant rows embed them. |
 | `$pricingRows` | array | Vendor-neutral per-customer extras `[product_id => row]` from an OrderHub row provider (ERP addons). Keys: `unit_price`, `list_price`, `discount_label`, `price_unit`, `sales_lot_size`, `is_stock_item`, `package_metrics`, `quantity_unit`, `skipped`. **Always `[]` when no addon is installed.** Lazy. Themes must not name a vendor; guard extra columns with `count($pricingRows)` / `data_get`. Full row contract + example: see § Per-customer pricing below. |
 
 **Home page:** an uploaded theme may add `pages/home.blade.php` (`/{locale}/home`).
@@ -223,15 +223,19 @@ Pass the component a `priceView` view-model:
 ])
 ```
 
-The view-model carries `current_excl`, `current_incl`, `compare_excl`, `compare_incl` and `has_tax`. Where it comes from:
+The view-model carries `current_excl`, `current_incl`, `compare_excl`, `compare_incl`, `has_tax`, and — for a configurable parent — either `is_range` + `max_excl` / `max_incl` (a priced variant range) or `price_missing` (no priced variant). Where it comes from:
 
 | Context | Source |
 | ------- | ------ |
 | Catalog (products / category / favorites) | `$priceViews` — a `[product_id => view-model]` map; look up by id. |
-| Product page | `$priceView` (the active variant) + `$crossSellPriceViews` (one per cross-sell card). |
+| Product page | `$priceView` (the selected variant, or the parent's variant range / `price_missing` when none is selected) + `$crossSellPriceViews` (one per cross-sell card). |
 | Cart lines | each `$cartLines` row already carries `unit_price_excl/incl`, `original_price_excl/incl`, `line_total_excl/incl`, `tax_rate`, `has_tax`. |
 
 **Availability rule (important):** an "excl. VAT" / "incl. VAT" label is shown **only** when the item actually carries tax (`has_tax` — TaxHub resolved a non-zero rate). With no tax, net === gross and the price renders once, unqualified — never invent a VAT figure you don't have. A theme passing only `amount` (no `priceView`) gets exactly this single-figure behaviour, so existing price calls keep working unchanged.
+
+**Variant price ranges (`is_range`).** A configurable parent's view-model carries `is_range` plus `max_excl` / `max_incl` next to the cheapest `current_*`. When `is_range` is true `components/price.blade.php` renders the span as **`min – max`** (e.g. `€10.00 – €20.00`, both bounds in the active net/gross mode, VAT label kept); when every variant shares one price it renders that single figure. The platform computes both bounds from the variants — the theme must never load a parent's variants or calculate the range itself. "Request quote" ($store['zero_price_as_quote']) still shows only when the cheapest figure is itself ≤ 0, i.e. the cheapest variant is genuinely €0 — a parent's €0 placeholder alone never triggers it.
+
+**Missing variant price (`price_missing`).** When a configurable parent has **no** priced public variant, its view-model is just `{ price_missing: true }` (no `current_*`). `components/price.blade.php` renders **"Request quote"** when the tenant opts in (`zero_price_as_quote`), otherwise a neutral **"Unknown price"** notice — so the parent's €0 placeholder is never displayed as a real figure. Such a parent is never purchasable directly (add-to-cart is refused and routes to variant selection), so this is a display-only state. A simple product with no price set at all uses the same marker.
 
 ### Per-customer pricing — prices are server-authoritative
 
@@ -317,6 +321,7 @@ A **configurable** product has child **variants** (e.g. per Size / Colour). The 
 - **Listings hide variants.** The products and category pages list root products only (the catalog applies `exclude_child_products`), so a configurable product appears once and its counts stay truthful.
 - **A variant's own URL redirects to its parent with `?variant=<id>`.** Opening `/{locale}/products/<variant-slug-or-id>` 302-redirects to the parent product page **and keeps `?variant=<child id>`**, so table mode lands on the dedicated variant view (see below). Links stay canonical — variants are never standalone catalog pages.
 - **Listing cards link to the product page, never add directly.** A listing card can't choose a specific variant, so a configurable product renders a **"Choose options"** link to its parent product page (where the variant picker / bulk-variant table lives) instead of an add-to-cart control. This applies to every catalog surface — grid and list cards, favorites and cross-sells — via `components/add-to-cart-button.blade.php` and the `product-card` list row, keyed off `data_get($product, 'product_type') === 'configurable'`. Simple products keep their normal add-to-cart (the list row keeps its quantity stepper). This is the canonical pattern uploaded themes should follow.
+- **Listings show a variant price range, computed by the platform.** A configurable parent stores a €0 placeholder price, but its `$priceViews` entry — and the product page's `$priceView` when no variant is selected — is built from its **purchasable variants** (per-customer price, tax split): the cheapest fills `current_*`, the dearest fills `max_excl` / `max_incl`, and `is_range` is set when they differ. The card then reads `€min – €max` (or a single figure when all variants match) — never `€0 / Request quote`. When no variant is priced the entry is `{ price_missing: true }` and the card reads **"Request quote"** (if that tenant option is on) or **"Unknown price"** instead. The theme renders that view-model as-is; it must **not** load variants or compute the range itself. "Request quote" appears only when the cheapest variant is genuinely €0.
 
 How the parent product page presents its variants follows the tenant flag **`$store['variation_display_mode']`** (`'table'` default | `'dropdown'`). The default theme implements both; a custom theme can read the data below and build anything (a swatch grid, a matrix, …).
 
@@ -570,7 +575,7 @@ data_get($contentEntry, 'entry.fields_by_code.specs')
 
 `fields` / `rows` nest the same presented shape, so a custom theme can walk complex → complex → collection without extra APIs. Include `partials/content-field-value` at any depth.
 
-**Category filter bar.** `contentListing.category_filters` is a flat list of taxonomy terms from the matched types' category pickers: `{ slug, label, field_code, parent }`. Duplicate slugs appear once, using the first matched term. An empty taxonomy, a type without a category picker, or a category picker hidden from the storefront (`show_on_storefront` off) yields no filters from that field. Link with `?category={slug}`; the existing category query still filters published, audience-visible entries. The default `partials/content-category-filters.blade.php` keeps the current URL locale and `view=cards` when switching categories, and marks the active link with `aria-current="page"`. New taxonomy terms appear on the next listing render without editing the theme.
+**Category filter bar.** `contentListing.category_filters` lists every term from category-picker taxonomies on the matched types (`slug`, `label`, `field_code`, `parent`); duplicate slugs use the first matched term. Types without a category picker, with an empty taxonomy, or with the category picker hidden from the storefront (`show_on_storefront` off) yield no filters from that field. Link with `?category={slug}` (the same query the platform already filters on). The list grows when the merchant edits the taxonomy — do not hard-code terms in the theme. Default theme: `partials/content-category-filters.blade.php`, which preserves the requested URL locale and `view=cards` and marks the active link with `aria-current="page"`. Published-status and audience checks remain unchanged.
 
 Render with `partials/content-field-value` (pass `compact` on the listing). Per picker:
 
