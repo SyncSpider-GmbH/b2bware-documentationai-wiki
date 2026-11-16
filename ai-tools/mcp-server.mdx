@@ -251,6 +251,8 @@ Optional arguments personalize context (e.g. `checkout_safe_flow` with `customer
 
 Enable MediaHub for the account before publishing a File Feed or Google Shopping export. A successful full run publishes the configured formats together. Use `get_integration_file_export` to retrieve the download links and `read_integration_file_export` for protected files. See [File feed and Response Relay](/user-guide/integrations/file-feed-and-relay).
 
+For uploaded sources, call `upload_integration_file_sample` with an account that has MediaHub enabled and permission to upload file feed samples. Keep the returned `storage_disk` and `file_path` together. The returned `sample_contents` is a preview.
+
 ## API-key setup for the older catalogue
 
 <Steps>
