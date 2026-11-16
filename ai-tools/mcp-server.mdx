@@ -119,10 +119,16 @@ Signed-in operators need `subscription-hub.subscriptions.view` to read subscript
 | `list_pages`, `get_page`, `create_page`, `update_page`, `delete_page` | Pages by `url_key` |
 | `list_documents`, `get_document`, `create_document`, `update_document`, `delete_document` | Documents by title |
 | `list_content_types`, `get_content_type` | Content types by slug, including field codes |
+| `create_content_type`, `update_content_type`, `delete_content_type` | Manage types by slug. Create requires an `idempotency_key`. Updates return a warning when public URLs or the type slug change. |
+| `list_content_field_types`, `add_content_type_field`, `update_content_type_field`, `remove_content_type_field` | Discover field types and options, and edit fields by code. Relations accept public SKUs or slugs. |
 | `list_content_entries`, `get_content_entry`, `create_content_entry`, `update_content_entry`, `publish_content_entry`, `delete_content_entry` | Entries by `content_type_slug` + `entry_slug`. Pass field values as `fields.{code}` |
 | `get_page_builder_schema`, `list_builder_versions`, `snapshot_page`, `snapshot_document`, `publish_builder_version`, `revert_builder_version` | Builder versions |
+| `list_url_rewrites`, `get_url_rewrite`, `create_url_rewrite`, `update_url_rewrite`, `delete_url_rewrite` | Storefront URL rewrites keyed by public request path |
+| `generate_missing_seo_paths` | Fill missing storefront paths for products, categories and pages while preserving existing paths |
 
-Signed-in operators need `storefront-builder-hub.content-types.view` and `storefront-builder-hub.content-entries.*`. Call `get_content_type` before a write. See [Content types](/advanced/storefront/content-types).
+Check `list_accounts.hubs` for `storefront-builder-hub`. Signed-in operators need the corresponding `storefront-builder-hub.content-types.*` and `storefront-builder-hub.content-entries.*` permissions. Call `get_content_type` before writing entries, or `create_content_type` to define a new type. A type with entries or a field with stored values requires `force: true` to remove, and the tool reports the count, including trash. Forced removal follows the Builder's existing behavior and preserves historical storage. To schedule an entry, pass an ISO-8601 `scheduled_at` timestamp with a timezone offset or `Z`. See [Content types](/advanced/storefront/content-types).
+
+URL rewrites require `storefront-hub` and its URL Rewrites feature. Read them with `storefront-hub.url-rewrites.view` and manage them with `storefront-hub.url-rewrites.manage`. Pass paths such as `products/old-slug` without the host or locale. Custom rules support 301 and 302 redirects. System-generated rules can be listed, read and deleted.
 
   </Tab>
 </Tabs>
@@ -390,3 +396,12 @@ Once connected, try these prompts with your AI assistant:
 4. Restart the application after saving the config
 
 </Expandable>
+
+
+## Manage integrations with MCP
+
+Use `list_integration_connectors` to discover connectors and `get_integration_connector` to see a connector's entity blueprints and decisions. Each Integration Hub tool requires an `account_id` from `list_accounts`. The same draft and settings are available in B2Bware Admin.
+
+For a new file export, create a draft with `create_integration`, then apply its outbound setup with `apply_integration_blueprint`. Inspect or update mappings and filters before calling `activate_integration`. Use `run_integration_entity_sync` for a manual run and `get_integration_file_export` for file status and download locations. `read_integration_file_export` reads a protected file in chunks with the same permissions as Admin.
+
+Use connector code `file_feed` for a configurable CSV or `google_shopping` for the Google Shopping profile. Google Shopping publishes CSV and TSV; the public URL only changes when you revoke it.

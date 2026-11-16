@@ -20,7 +20,17 @@ Records carried by a feed still land in the entity hubs — see [How products wo
 
 ## File feed
 
-File-feed integrations import from profiles (CSV, XLSX, XML, and related formats) instead of (or alongside) live API catalog connectors.
+Choose **File Feed** to import a source file or export a CSV. Existing File Feed integrations keep their import setup. In a new integration, choose the direction before selecting the source or destination.
+
+- **Import** accepts a file source and an import profile, such as CSV, XLSX, or XML.
+- **Export** writes products, customers, companies, or orders. Choose the entity, the CSV columns, and the schedule. Use a protected download for internal files. Only a product export can use a public feed URL.
+- **Google Shopping** has its own entry in the connector gallery. It starts with an outbound product profile and lets you change the field mappings. Enter the target country and confirm which product attribute provides the brand. Use the TSV URL in Merchant Center's scheduled file fetch. See [Google's text feed requirements](https://support.google.com/merchants/answer/14998273?hl=en).
+
+### Export files
+
+Open **Integration detail → Sync Runs**, then select an export run to see its status and download links. A scheduled run publishes a full snapshot, including a header-only file when no products match. Tests, cancelled runs, failed runs, and partial runs leave the published file unchanged.
+
+The public URL stays the same across successful runs. Revoking it immediately invalidates the current URL. The next successful public export creates a new URL. Protected downloads require access to the Integration Hub file and to the exported entity.
 
 ### File runs
 
