@@ -247,6 +247,10 @@ Clients that support **MCP prompts** can fetch curated playbooks via `prompts/li
 
 Optional arguments personalize context (e.g. `checkout_safe_flow` with `customer_id`, `cart_id`). Cursor **skills** remain recommended for day-to-day use; prompts help Claude Desktop and other MCP clients without skill files.
 
+## Integration Hub export requirements
+
+Enable MediaHub for the account before publishing a File Feed or Google Shopping export. A successful full run publishes the configured formats together. Use `get_integration_file_export` to retrieve the download links and `read_integration_file_export` for protected files. See [File feed and Response Relay](/user-guide/integrations/file-feed-and-relay).
+
 ## API-key setup for the older catalogue
 
 <Steps>
