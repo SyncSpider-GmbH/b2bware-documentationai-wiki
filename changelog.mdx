@@ -3,6 +3,15 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-16" description="Deploy-friendly admin updates" tags={["feature", "settings-hub"]}>
+
+## Admin app version and smoother deploys
+
+- Deploys keep previous frontend bundles on the server for a retention window so open admin sessions can keep working until you refresh.
+- On **Settings → Account → Profile** (b2bware) and **Account → Profile** (DataHub), users see the current build time and can **Check again** for a newer frontend build, then **Update** to reload.
+
+</Update>
+
 <Update label="2026-11-11" description="Onboarding waits for a current Nexus bundle" tags={["fix", "settings-hub", "storefront-hub"]}>
 
 ## Onboarding waits until the bundle is current
@@ -32,6 +41,36 @@ description: Release history and version updates for the B2Bware DataHub platfor
 - Entities, Items, Storage, and Users stay under Other usage.
 - A usage bar turns warning from 90% of the limit and error once usage passes it. Status and billing period show as chips. The price line adds this month's metric extra on top of the subscription price.
 - Existing products and media appear after a one-time recount of what is already stored.
+
+</Update>
+
+<Update label="2026-11-09" description="Password reset events and invitation emails" tags={["feature", "auth", "notification-hub"]}>
+
+## AuthHub — password reset events and configurable code validity
+
+- **Admin invitation** — `POST /admin/customer/{customerId}/send-password-reset` (permission `auth-hub.password-reset.manage`) sends set/reset password instructions to a customer. The **Send Password Reset Email** button on the customer's Security tab uses it.
+- **Events** — password resets fire `authhub.password_reset.requested_by_customer` or `authhub.password_reset.requested_by_admin` in EventHub, with `initiated_via` set to `storefront` or `admin`. Webhook payloads never contain the reset code or link.
+- **Separate emails** — NotificationHub binds `forgot_password` to the storefront event and the new `admin_customer_password_invitation` type to the admin event, so each can be worded on its own. The `forgot_password` email now shows the real expiry time instead of a fixed one hour.
+- **Delivery fallback** — when the event path creates no notification, the code still goes out through the `admin_customer_password_invitation` or `forgot_password` type, or as a plain email.
+- **Rollout** — custom roles do not get `auth-hub.password-reset.manage` automatically. Grant it to every role that should see the Security tab button, otherwise the request returns `403`.
+- **Settings** — new group `password_reset` with `customer_expiration_hours` (default 1) and `admin_expiration_hours` (default 72), whole hours from 1 to 720. See [AuthHub Settings](/hubs/auth-hub#settings).
+
+</Update>
+
+<Update label="2026-11-09" description="Dynamic content category filters" tags={["feature", "storefront", "storefront-builder"]}>
+
+## Content listing category filters
+
+- Category-picker taxonomies now provide the shop's category filter links through `contentListing.category_filters`, without hard-coded theme terms. Pickers hidden from the storefront are omitted. The default theme keeps the requested locale and card view when switching categories, marks the active link, and hides the bar when no taxonomy is configured. See [Content types](/advanced/storefront/content-types) and the theme [view-data contract](/advanced/storefront-themes/view-data).
+
+</Update>
+
+<Update label="2026-11-09" description="Plan cards lead with orders, products, and media" tags={["feature", "auth"]}>
+
+## Pricing cards
+
+- `GET /apiv1/public/bundle-pricing/{bundleUuid}` still returns `plans[].limits`. Entries for Order Hub, Product Hub, and Media Hub come first, and only when that plan has a quota or a fee. Each one is an object with `type: metric`, a `template` such as `orders.included.monthly` or `orders.after`, and an en-US `text` fallback. Account caps (`users`, `entities`, `items`, `storage`) stay in the list afterwards as `key` and `value`.
+- The embed and the b2bware plan picker read those templates. A monthly order quota with an overage reads as the included amount, then the price per order after that.
 
 </Update>
 
