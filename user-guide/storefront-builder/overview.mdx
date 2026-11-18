@@ -13,7 +13,8 @@ description: How Storefront Builder Hub authors live Pages, Documents, and Theme
 | **Documents** | Print/PDF templates; queued PDF export → Media Hub attachment on generated PDF rows |
 | **Theme Pages** | Theme / slot-oriented pages edited for the live storefront |
 | **Blocks / versions / fonts** (backend) | Reusable blocks, version snapshots, font library — support the builder; not every entity has its own Demo sidebar child today |
-| **Soon children** | Section Library, Emails, Form Submissions — listed but **disabled** in Admin |
+| **Forms** | Reusable field definitions and a dedicated inbox for each form |
+| **Soon children** | Emails |
 
 **Mental model:** Storefront Builder authors **structured content documents**. Storefront Hub / themes **render** published pages and slots. Media Hub may hold **generated PDF bytes**. It is **not** a separate “Content Hub” product in the Admin sidebar, and it is **not** social publishing.
 
@@ -28,9 +29,10 @@ Storefront Builder Hub is **optional** (`storefront-builder-hub`). The group app
 | **Pages** | **Live** — document |
 | **Documents** | **Live** — document |
 | **Theme Pages** | **Live** — document |
-| **Section Library** | **Soon** — mention only; no how-to |
+| **Section Library** | Save and reuse web sections and PDF groups |
 | **Emails** | **Soon** — mention only; no how-to |
-| **Form Submissions** | **Soon** — mention only; no how-to |
+| **Forms** | Create, publish, duplicate and archive reusable web forms |
+| **Form Submissions** | Review and export incoming submissions by form |
 
 **Not the same as (do not conflate):**
 
@@ -68,7 +70,7 @@ Author in Storefront Builder (Pages / Documents / Theme Pages)
 - PDF rows move through queue states (`queued` → `processing` → `completed` | `failed`; cancellable in flight).
 - Owner-facing PDF errors are generic with a reference code; deep stack traces stay in platform logs.
 - Shop-readable APIs resolve **published** pages/blocks; Admin CRUD needs admin access + hub permissions.
-- Email MJML compile and form-submission tables may exist in the package, but Admin children for Emails / Form Submissions / Section Library are **Soon** — do not teach them as live UI.
+- The Form widget belongs in Pages and Theme Pages. Its fields and the default confirmation are governed by the selected reusable form.
 
 ## How to use Storefront Builder
 
@@ -76,9 +78,24 @@ Author in Storefront Builder (Pages / Documents / Theme Pages)
 2. Start with **Pages** for storefront content the shop should resolve; set status / access / SEO intentionally before expecting public render.
 3. Use **Theme Pages** when the job is theme/slot content rather than a freestanding CMS page.
 4. Use **Documents** when the job is printable/PDF output; after queue, verify the generated file (Media-backed) rather than assuming “Save = PDF ready”.
-5. Treat **Soon** badges as unavailable — do not open disabled routes as supported workflows.
-6. Coordinate with **Store Setup** (shop URL, appearance, features) and Storefront Hub Themes when themes are installed — Builder does not replace tenant store setup.
-7. For buyer-facing transactional email, check **Notifications** types/channels — not the Soon Emails child.
+5. Create and publish a form under **Forms**, select it in the **Form** widget, and publish the page. Test it in the live storefront, then open **Form Submissions** and select the form. Global links update everywhere when a new definition is published. Local copies can be edited in the widget and still share the same inbox.
+
+   Drag fields onto the form grid and use the handles or **Properties** to set their width and position. Set the column and row gaps in **Properties**, or use **Extra space above (px)** for one field. The palette includes email, phone, dropdown, date, number and file upload. Download private files from the submission details. Select **Mobile** to preview the stack. Fields also stack automatically in narrow storefront columns. To arrange a local copy, select **Edit form layout** in the widget.
+
+   Under **After submission**, choose the thank-you page, a clean form reload, or a redirect. Open **Thank-you page** to lay out your confirmation using the Builder. Enable notifications in the form settings and open the chosen template in **Notification Hub**.
+6. Treat **Soon** badges as unavailable — do not open disabled routes as supported workflows.
+7. Coordinate with **Store Setup** (shop URL, appearance, features) and Storefront Hub Themes when themes are installed — Builder does not replace tenant store setup.
+8. For buyer-facing transactional email, check **Notifications** types/channels — not the Soon Emails child.
+
+### Product and category collections
+
+Add **Product Card** or **Category Card**, open **Properties → Configure widget → Selection**, and choose the corresponding collection. Use **Manual** to search by name, add several records, and rearrange their order. Choose **By rules** to combine categories, attributes and values with **All rules** or **Any rule**. Dates, numeric ranges, and product stock or base catalog prices are available where applicable.
+
+In **Layout**, choose **Grid** or **Carousel**. Each layout supports up to six cards per device and adapts to the available width. The Carousel has optional arrows, pagination dots, and looping navigation. **Maximum results** controls how many matches are available to either layout. **Random** draws from matching visible records. **Reshuffle preview** refreshes the editor sample. The published sample normally rotates every 15 minutes.
+
+In **Image & card**, choose whether to show the whole image, fill the frame by cropping, use the original size or smaller, or stretch it. Set the aspect ratio, focal point, zoom, and background, and choose which card details to show. Check Desktop, Tablet, and Mobile in the live preview. **Apply** updates the widget in the editor. Save the page to persist the changes.
+
+In **Styling**, pick a card part from **Format card element** or click it in the live preview. Text parts can use **Paragraph** or **Heading 1–6** from the Builder typography. The choice changes appearance while keeping the existing heading hierarchy. Element settings and scoped CSS can override the format. Use **Properties** on the canvas for the widget’s padding, margin, and placement.
 
 ## Dependencies
 
