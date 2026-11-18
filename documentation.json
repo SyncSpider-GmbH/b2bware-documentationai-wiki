@@ -1196,6 +1196,11 @@
                     "title": "MCP Server",
                     "path": "ai-tools/mcp-server",
                     "icon": "server"
+                  },
+                  {
+                    "title": "Design storefront pages",
+                    "path": "ai-tools/storefront-builder",
+                    "icon": "paintbrush"
                   }
                 ]
               },
