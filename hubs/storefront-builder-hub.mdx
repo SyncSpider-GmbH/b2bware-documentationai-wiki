@@ -59,6 +59,55 @@ The stored file name comes from **App Settings → PDF exports**. The default is
 | DELETE | `/generated-pdfs/{id}` | Delete an export and its stored file |
 
   </Tab>
+  <Tab title="Catalog collections" icon="list">
+
+Product Card and Category Card widgets in Pages and Theme Pages support manual collections and rule-based selection. Configure the selected records or rules, result limit, order, and responsive grid separately. Use the current tenant's category and attribute pickers to build rules.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/builder/catalog/{kind}/fields` | List rule fields and available operators for `product` or `category` |
+| GET | `/builder/catalog/{kind}/attributes/{attribute}/options` | Search and resolve allowed attribute values with `search`, `ids[]`, `page`, and `per_page` |
+| POST | `/builder/catalog/{kind}/preview` | Render an admin preview using the current storefront catalog visibility |
+
+Send `collection` with `mode: rules`, optional `rules`, `limit` (1–20), and `sort`. Pass `showTitle: false` to hide card headings while keeping the link labels. The response contains `html`. Invalid or unavailable rules return `422`. Set `reshuffle: true` to preview a fresh random selection. Storefront results respect catalog access and price visibility.
+
+  </Tab>
+  <Tab title="Forms" icon="list">
+
+Create and publish a named form under **Storefront Builder → Forms**. Add the **Form** widget in Pages or Theme Pages and select it in Properties. Global links use the current published form. Local copies keep their settings and still send to the original inbox. Each form has its own inbox as soon as it is created. Archiving disables submissions and preserves the history.
+
+Arrange fields on the shared Builder canvas and set their widths and gaps in **Properties**. Below 480 px of available form width the fields stack in visual order. Wide layouts reduce the horizontal gap if the columns need more room. You can open the same canvas for a local copy with **Edit form layout**.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/forms` | List tenant form definitions |
+| POST | `/forms` | Create a form definition |
+| GET | `/forms/{key}` | Read a form definition by its stable key |
+| GET | `/forms/notification-recipients` | Find team members for internal notifications |
+| PUT | `/forms/{key}` | Edit, publish, or archive a form |
+| GET | `/form-submissions/inboxes` | List named inboxes, including empty ones |
+| GET | `/form-submissions/inboxes/{key}` | Read one inbox name and status |
+| GET | `/form-submissions` | List submissions, optionally scoped by `form` |
+| GET | `/form-submissions/export` | Export submissions as CSV, optionally scoped by `form` |
+| GET | `/form-submissions/{id}` | Read one submission |
+| GET | `/form-submissions/{id}/attachments/{attachment}` | Download a private attachment with submission view permission |
+| PUT | `/form-submissions/{id}` | Change submission status |
+| DELETE | `/form-submissions/{id}` | Delete one submission |
+
+Forms and submissions have separate admin permissions. The public storefront validates submitted values using the published placement. Builder and theme previews display the form without accepting submissions. File upload fields accept JPEG, PNG, WebP and PDF according to the field settings. Each field accepts one file and the total submission upload is limited to 5 MiB. Authorized admins can download uploads from the submission details.
+
+Under **After submission**, show a thank-you page with text answers, reload the blank form with its success message, or redirect to a storefront page or HTTP(S) URL. Edit the thank-you layout in its Builder tab. It replaces the submitted widget and shows answers only in the submitting browser session. The **Notifications** settings control the internal email and the submitter confirmation independently.
+
+- **Internal notification** can use the template's recipients, team roles, selected team members or a fixed address. The standard template links to the specific submission in the admin. Opening it requires submission access. Notification Hub also requires that access to display form answers and submitter addresses. Notification records are available through the permission-checked Notification Hub, and are excluded from generic Builder data sources.
+- **Confirmation to submitter** uses the logged-in account address first and the selected E-mail field for guests. **Always use the selected email field** explicitly chooses the submitted address. If no address is available, the confirmation is skipped.
+- **Include answers in the email** starts off for both deliveries. Choose all answer fields or specific fields. File uploads are available to authorized users from **Form Submissions**.
+- **Open in Notification Hub** opens the chosen template with the form and audience selected for variables and preview. The **Form field variables** list uses the same stable field codes. Both emails can use the same template or different templates. Existing forms retain their internal notification and can opt in to the confirmation.
+
+Platform Assist can explain the managed form workflow, including global and local placements, completion, and email configuration. In **Auth Hub → CAPTCHA**, select **Storefront content forms** to apply the tenant's configured challenge to published form submissions.
+
+The optional `definition_json.layout` defines `columnGap`, `rowGap` (0–64 px each), and a `placements` object with one entry per field code. A placement contains `row` (1–30), `column` and `width` (1–12), and optional `offsetTop` (0–64 px on wide layouts). Form fields fit the twelve-column grid and cannot overlap. Definitions without a layout remain single-column.
+
+  </Tab>
   <Tab title="Library Sections" icon="layout">
 
 | Method | Endpoint | Description |
@@ -101,12 +150,16 @@ Every export reports one of the following statuses:
 
 ## Reusable section library
 
-The section library stores one detached builder `section` node plus the data sources that section references. Saved sections belong to the current installation. Curated read-only sections provided by the platform can appear alongside your own.
+The section library stores detached builder nodes and the data sources they reference. Web sections, PDF groups, and email headers and footers use the same library. Curated read-only platform sections can appear alongside your own web sections.
 
 - Saved records carry the current `installation_key`.
 - Platform-provided sections are read-only: they can be inserted, but not edited or deleted.
 - Inserting a section creates a detached copy; later library edits do not change pages that already use it.
 - Thumbnail generation is asynchronous and writes the resulting image through MediaHub.
+- Custom email headers and footers use the same layouts and widgets as the message body. Each part appears on the email canvas with **Save as template** and **From library**. Insertion copies the layout for this email and checks its variable compatibility. Email templates belong to the tenant and their previews render on demand within the admin.
+- Email body sections use **Section actions → Save section to library**. Find them again through **Add section → From library**. Compatible variables and referenced sources are retained in the copy. **Preview** shows the compiled email in the editor with device width controls.
+- In the email canvas, **Header & footer → Tenant default → Choose library template** creates a live tenant reference to a saved header or footer with static email widgets. Emails using that default read the latest template for their preview and delivery. An email that uses its own section or hides the part keeps its own choice. Updating the content of an active default also requires the Notification Hub settings update permission.
+- Select an image in the email canvas and set width, alignment, alt text, and link in Properties. The resize handle also adjusts its width. Images keep their proportions at narrow widths and use the shared Media Library.
 
 Library records are bounded to 256 KiB, 200 nodes, and 10 data sources.
 
@@ -150,6 +203,35 @@ For filter syntax and operators, see [Filtering](/core-concepts/filtering).
 </Expandable>
 
 <Callout kind="info">
+### Product Card
+
+Pages and Theme Pages can show a selected public product or the current product
+from the theme context. The storefront resolves the link and the visitor's
+visible price. The canvas uses a product sample and marks where the price
+appears. **Show SKU** and **Show EAN** are off by default and can be enabled
+independently. Fixed selections belong to the store that owns the product.
+
+The theme editor's slot fragment accepts an optional storefront `locale`, such
+as `en-GB`, for localized text, links and price formatting.
+
+### Category Card
+
+Pages and Theme Pages can link to a selected category. On a category Theme
+Page, choose **Current category** to show the category being browsed. The name
+always appears, and the image and description have separate switches. The
+storefront only renders categories that the current visitor can access.
+
+### Gallery and widget appearance
+
+Double-click a Gallery to add several public images from the Media Library.
+Choose **Grid**, **Square tiles**, or **Featured mosaic** in Properties.
+These layouts work in Pages, Theme Pages and Documents.
+
+Open **Configure widget → Styling** to format a card part or the whole widget.
+Choose **Paragraph** or a heading format for individual text parts. Expand
+**Custom CSS** to enter declarations scoped to the selected part or the whole widget. AiHub knows the supported properties and element names.
+PDF supports whole-widget declarations. MJML has separate styling controls.
+
 The complete endpoint catalog — including blocks, emails, fonts, form submissions, product views, slots, and the in-place theme editor — is available under **API Reference → StorefrontBuilderHub**.
 </Callout>
 
@@ -167,3 +249,18 @@ Example: `{name}-catalogue-{yyyyMMddHHmmss}-{id}` → `price-list-catalogue-2026
 
 </Expandable>
 
+
+
+## Email Builder
+
+From **Notifications → Notification Types**, select an email-enabled type and choose **Open in Email Builder**. Preview the existing template or create a visual draft from a compatible custom template. Publish the design for the selected language when it is ready. **Restore original** switches that language back to its existing notification template. Notification Hub keeps the existing recipients, sender settings and delivery channel. Use **Storefront Builder → Emails** to create standalone designs.
+
+In the editor, **Add section** offers one to three columns and two-column layouts with a wider left or right side. Select **Section** to adjust the width or review how the columns stack on phones. Desktop and tablet share the same proportions. In a text widget, use **Insert variable** or type **/** while writing to open the searchable list of variables for that notification.
+
+Edit text directly on the canvas with the floating formatting toolbar. Type **/** to open its searchable field menu. Press **Enter** or click a field to insert it where you are typing. In a standalone email, **Email recipient** provides first name, last name and email address without setting up a data source. Preview shows Alex Morgan and `alex.morgan@example.test`. Test emails use the destination address and fill the names when the sender can view the matching customer record. Double-click an image to open the shared Media Library.
+
+For a standalone email, **Data sources → Add source** offers **Customer Hub · Customer** and **Customer Hub · Company** when you have the corresponding Customer Hub read permissions. Shop operators can select their own company. With **Single record**, search for and choose one record. With **List of records**, select the hub source and optionally limit the number of items. The dialog suggests an editable name. The fields appear in the **/** menu. A list field in text shows the first item. Test delivery takes a single recipient.
+
+Use **Email width** to override the default maximum content width at each device size. Configure defaults under **Settings → Apps → Notification Hub → Email Branding**. Add product and category cards with the existing catalog pickers. Collections stack vertically, and product links open the storefront for current customer pricing.
+
+Open **Header & footer** to select **Tenant default**, **Custom for this email**, or **Hidden** independently for each part. Custom values are saved with the design. Use the **Show header and footer on canvas** switch to display the parts while editing and **Preview** to see the compiled email. **Edit tenant default** saves changes to Notification Hub and requires its settings update permission.
