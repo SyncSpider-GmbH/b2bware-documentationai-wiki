@@ -3,6 +3,20 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-18" description="BMD final discount export" tags={["fix", "integration-hub"]}>
+
+BMD Orders can export saved checkout cart discounts as a final percentage on
+the ORDER header. The new `cart_discount_export_mode` decision defaults to
+`line_amount`; choose `header_percentage` after configuring excluded articles
+as **Ohne Rabatt** in BMD article-master field 87. Set the companion
+`cart_discount_header_percentage` to the rate agreed with BMD (for example `2`);
+its default is empty, and no rate is inferred from rounded amounts. Original prices remain
+unchanged, and automatic line discounts are omitted to avoid applying the
+discount twice. Inconsistent snapshots or amounts that cannot be represented
+exactly stop the export before upload.
+
+</Update>
+
 <Update label="2026-11-16" description="Deploy-friendly admin updates" tags={["feature", "settings-hub"]}>
 
 ## Admin app version and smoother deploys
