@@ -121,3 +121,5 @@ Optional query `lang` selects the card language when that language is configured
 | `signup_base_url` | Where "Get started" opens signup for this bundle |
 | `languages` | Locales available for the card copy |
 | `default_language` | Locale used when `lang` is omitted or unknown |
+
+`plans[].limits` lists commerce allowances before account caps. An allowance is present only when the plan stores a quota or a fee for it. Order, product, and media lines use `type: metric` plus a `template` (`orders.included.monthly`, `orders.after`, and the same shape for products and media). `text` is the English fallback. Account caps stay as `{ "key": "users", "value": 100 }`. The card copy for each `template` comes from `translations`.

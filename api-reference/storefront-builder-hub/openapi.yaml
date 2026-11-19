@@ -8,6 +8,151 @@ info:
 servers:
   - url: https://api.datahub.syncspider.com
 components:
+  schemas:
+    StorefrontFormAfterSubmit:
+      type: object
+      required: [mode]
+      properties:
+        mode:
+          type: string
+          enum: [thank_you, reload, redirect]
+          default: thank_you
+        target:
+          type: string
+          nullable: true
+          maxLength: 2048
+          description: Required in redirect mode. A same-origin storefront path or an absolute HTTP(S) URL.
+        target_kind:
+          type: string
+          enum: [url, page]
+          default: url
+          description: Page destinations use the submitting visitor's language.
+        content_json:
+          type: object
+          nullable: true
+          description: Builder grid document with static thank-you content.
+    StorefrontFormWrite:
+      type: object
+      required: [name, status, definition_json]
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        status:
+          type: string
+          enum: [draft, published, archived]
+        definition_json:
+          type: object
+          required: [submit_label, fields]
+          properties:
+            submit_label:
+              type: string
+              maxLength: 120
+            success_message:
+              type: string
+              maxLength: 500
+              nullable: true
+            fields:
+              type: array
+              maxItems: 30
+              items:
+                type: object
+                required: [code, label, picker_id, required]
+                properties:
+                  code:
+                    type: string
+                    maxLength: 64
+                    pattern: '^[a-z][a-z0-9_]*$'
+                  label:
+                    type: string
+                    maxLength: 160
+                  picker_id:
+                    type: string
+                    enum: [text, text-email, text-rich, text-tel, options, date, number, media]
+                  required:
+                    type: boolean
+                  config:
+                    type: object
+            layout:
+              type: object
+              required: [columnGap, rowGap, placements]
+              properties:
+                columnGap: { type: integer, minimum: 0, maximum: 64 }
+                rowGap: { type: integer, minimum: 0, maximum: 64 }
+                placements:
+                  type: object
+                  additionalProperties:
+                    type: object
+                    required: [row, column, width]
+                    properties:
+                      row: { type: integer, minimum: 1, maximum: 30 }
+                      column: { type: integer, minimum: 1, maximum: 12 }
+                      width: { type: integer, minimum: 1, maximum: 12 }
+                      offsetTop: { type: integer, minimum: 0, maximum: 64 }
+            after_submit:
+              $ref: '#/components/schemas/StorefrontFormAfterSubmit'
+            notification:
+              $ref: '#/components/schemas/StorefrontFormNotification'
+    StorefrontFormNotification:
+      type: object
+      description: Admin and submitter are independent. Existing flat enabled/type_slug representation controls the internal notification.
+      properties:
+        enabled:
+          type: boolean
+          description: Legacy internal notification switch.
+        type_slug:
+          type: string
+          nullable: true
+        admin:
+          allOf:
+            - $ref: '#/components/schemas/StorefrontFormNotificationDelivery'
+            - type: object
+              properties:
+                recipient_mode:
+                  type: string
+                  enum: [template, roles, users, email]
+                  default: template
+                role_codes:
+                  type: array
+                  items: {type: string}
+                user_ids:
+                  type: array
+                  items: {type: integer}
+                email:
+                  type: string
+                  nullable: true
+                  format: email
+        submitter:
+          allOf:
+            - $ref: '#/components/schemas/StorefrontFormNotificationDelivery'
+            - type: object
+              properties:
+                recipient_mode:
+                  type: string
+                  enum: [account_first, field]
+                  default: account_first
+                email_field:
+                  type: string
+                  nullable: true
+                  description: Stable code of a form E-mail field.
+    StorefrontFormNotificationDelivery:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+        type_slug:
+          type: string
+          nullable: true
+          description: Null selects the default for this delivery.
+        include:
+          type: string
+          enum: [none, selected, all]
+          default: none
+        fields:
+          type: array
+          items: {type: string}
+          description: Answer field codes released in selected mode.
   securitySchemes:
     bearerAuth:
       type: http
@@ -20,6 +165,7 @@ tags:
   - name: Documents
   - name: Emails
   - name: Fonts
+  - name: Forms
   - name: Form Submissions
   - name: Generated Pdfs
   - name: Library Sections
@@ -29,6 +175,8 @@ tags:
   - name: Slots
   - name: Theme Editor
   - name: Theme Slots
+  - name: Notification Email Designs
+  - name: Content relationships
 paths:
   /api/v1/apps/storefront-builder-hub/blocks:
     get:
@@ -154,6 +302,114 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/builder/catalog/{kind}/fields:
+    get:
+      tags:
+        - Builder
+      summary: Catalog rule fields
+      description: List valid product or category rule fields, types and operators.
+      parameters:
+        - name: kind
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/builder/catalog/{kind}/attributes/{attribute}/options:
+    get:
+      tags:
+        - Builder
+      summary: Catalog attribute options
+      description: Search or resolve storefront-filterable attribute options.
+      parameters:
+        - name: kind
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: attribute
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/builder/catalog/{kind}/preview:
+    post:
+      tags:
+        - Builder
+      summary: Catalog rule preview
+      description: >-
+        Return HTML for valid catalog rules. Optional boolean showTitle defaults
+        to true. Invalid rule references return 422.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [collection]
+              properties:
+                collection:
+                  type: object
+                  required: [mode]
+                  properties:
+                    mode:
+                      type: string
+                      enum: [rules]
+                    sort:
+                      type: string
+                      enum: [newest, oldest, name_asc, name_desc, random, price_asc, price_desc]
+                    limit:
+                      type: integer
+                      minimum: 1
+                      maximum: 20
+                    rules:
+                      type: object
+                locale:
+                  type: string
+                  maxLength: 16
+                reshuffle:
+                  type: boolean
+                widgetKey:
+                  type: string
+                  maxLength: 100
+                showTitle:
+                  type: boolean
+                  default: true
+              example:
+                collection:
+                  mode: rules
+                  limit: 8
+                  sort: random
+                  rules:
+                    match: all
+                    children: []
+                locale: en-US
+                reshuffle: false
+                showTitle: false
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: kind
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/builder/canvas-styles:
     get:
       tags:
@@ -189,6 +445,7 @@ paths:
       tags:
         - Builder
       summary: Hubs
+      description: Lists installed hubs and their binding roots. Authorized Customer Hub customer and company roots carry standalone_email_only and are resolved only for standalone email designs.
       responses:
         '200':
           description: Successful response
@@ -322,12 +579,16 @@ paths:
       tags:
         - Builder
       summary: Diagnostics
+      description: ' For related content, supply a related_target containing source and id. The target must be readable in this installation. The result uses storefront visibility.'
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example: {}
+              example:
+                related_target:
+                  source: storefront_page
+                  id: 1
       parameters:
         - name: Content-Type
           in: header
@@ -344,12 +605,20 @@ paths:
       tags:
         - Builder
       summary: Preview
+      description: >-
+        Page mode renders Product Card and Category Card. Document mode rejects
+        Category Card and fixed web sections with HTTP 422. For related content,
+        supply a related_target containing source and id. The target must be
+        readable in this installation. The result uses storefront visibility.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example: {}
+              example:
+                related_target:
+                  source: storefront_page
+                  id: 1
       parameters:
         - name: Content-Type
           in: header
@@ -366,6 +635,9 @@ paths:
       tags:
         - Builder
       summary: Create Token
+      description: >-
+        Creates a document preview token. Category Card and fixed web sections
+        are rejected with HTTP 422.
       requestBody:
         content:
           application/json:
@@ -709,11 +981,306 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/notification-email-designs/{id}:
+    get:
+      tags:
+        - Notification Email Designs
+      summary: Get design and original
+      description: >-
+        Get the localized original, compatible starter, versions, active version
+        and variable catalog, plus layout_defaults and frame_defaults. The visual_subject field resolves translation markers for editing. Requires Notification Types view permission.
+      parameters:
+        - name: locale
+          in: query
+          schema:
+            type: string
+          description: Optional template language.
+          example: en-us
+        - name: form_key
+          in: query
+          schema:
+            type: string
+            maxLength: 64
+          description: Optional form whose fields should appear in the variable catalog.
+        - name: audience
+          in: query
+          schema:
+            type: string
+            enum: [admin, submitter]
+          description: Optional form delivery audience for the variable catalog.
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Notification Email Designs
+      summary: Save, publish or restore design
+      description: >-
+        Use action draft or publish with an email document and subject. Use
+        action original with the locale to restore the original template.
+        Publication and restoration require the additional publish notification
+        email design permission.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_key:
+                  type: string
+                  maxLength: 64
+                  description: Optional form to use when resolving form variables for preview.
+                audience:
+                  type: string
+                  enum: [admin, submitter]
+                  description: Optional form delivery audience for sample data.
+              example:
+                locale: en-us
+                form_key: contact-form
+                audience: submitter
+                subject: Form received
+                preheader: Thank you for contacting us
+                content_json:
+                  version: 1
+                  children:
+                    - type: section
+                      props: {}
+                      children:
+                        - type: row
+                          props: {}
+                          children:
+                            - type: column
+                              props: {}
+                              children:
+                                - type: mj-text
+                                  props:
+                                    html: <p>Thank you for writing to us.</p>
+                                  children: []
+                action: draft
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/notification-email-designs/{id}/preview:
+    post:
+      tags:
+        - Notification Email Designs
+      summary: Preview design or original
+      description: >-
+        Render unsaved email content with synthetic data. Send original=true
+        plus the locale for the original HTML or system template.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_key:
+                  type: string
+                  maxLength: 64
+                  description: Optional form to use when resolving form variables for preview.
+                audience:
+                  type: string
+                  enum: [admin, submitter]
+                  description: Optional form delivery audience for sample data.
+              example:
+                locale: en-us
+                form_key: contact-form
+                audience: submitter
+                subject: Form received
+                preheader: Thank you for contacting us
+                content_json:
+                  version: 1
+                  children:
+                    - type: section
+                      props: {}
+                      children:
+                        - type: row
+                          props: {}
+                          children:
+                            - type: column
+                              props: {}
+                              children:
+                                - type: mj-text
+                                  props:
+                                    html: <p>Thank you for writing to us.</p>
+                                  children: []
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/notification-email-designs/{id}/send-test:
+    post:
+      tags:
+        - Notification Email Designs
+      summary: Send one test email
+      description: >-
+        Send a single synthetic preview to a test address through Notification
+        Hub. Requires dedicated test-send permission.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_key:
+                  type: string
+                  maxLength: 64
+                  description: Optional form to use when resolving form variables for preview.
+                audience:
+                  type: string
+                  enum: [admin, submitter]
+                  description: Optional form delivery audience for sample data.
+              example:
+                locale: en-us
+                form_key: contact-form
+                audience: submitter
+                subject: Form received
+                preheader: Thank you for contacting us
+                content_json:
+                  version: 1
+                  children:
+                    - type: section
+                      props: {}
+                      children:
+                        - type: row
+                          props: {}
+                          children:
+                            - type: column
+                              props: {}
+                              children:
+                                - type: mj-text
+                                  props:
+                                    html: <p>Thank you for writing to us.</p>
+                                  children: []
+                recipient: qa@example.test
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/emails/layout-defaults:
+    get:
+      tags:
+        - Emails
+      summary: Get email width defaults
+      description: Returns content widths in pixels and the tenant header and footer fields in frame_defaults. Each part can include the current library template. Missing Tablet or Mobile widths inherit the next wider device.
+      responses:
+        '200':
+          description: Configured email widths
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [desktop]
+                properties:
+                  desktop:
+                    type: integer
+                    minimum: 240
+                    maximum: 1200
+                  tablet:
+                    type: integer
+                    minimum: 240
+                    maximum: 1200
+                  mobile:
+                    type: integer
+                    minimum: 240
+                    maximum: 1200
+                  frame_defaults:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        schema:
+                          type: object
+                        values:
+                          type: object
+                        fallback_title:
+                          type: string
+                        template:
+                          type: object
+                          properties:
+                            id: { type: string }
+                            name: { type: string }
+                            section_json: { type: object }
+  /api/v1/apps/storefront-builder-hub/emails/frame-defaults/{part}:
+    put:
+      tags: [Emails]
+      summary: Choose the tenant email frame template
+      description: References a tenant library header or footer with static email widgets. Set template_id to null to restore the existing branding fields. Requires Notification Hub settings update and Section Library view permissions.
+      parameters:
+        - name: part
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [header, footer]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [template_id]
+              properties:
+                template_id:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Updated header and footer defaults in data
+        '403':
+          description: Permission denied
+        '422':
+          description: Template is unavailable or unsuitable for a shared default
   /api/v1/apps/storefront-builder-hub/emails/preview:
     post:
       tags:
         - Emails
       summary: Preview
+      description: Renders a standalone design with sample recipient first_name, last_name and email fields if the design has no explicit recipient source.
       requestBody:
         content:
           application/json:
@@ -730,12 +1297,13 @@ paths:
         '200':
           description: Successful response
           content:
-            application/json: {}
+            text/html: {}
   /api/v1/apps/storefront-builder-hub/emails/send-test:
     post:
       tags:
         - Emails
       summary: Send Test
+      description: Sends a standalone draft to one address. The built-in recipient uses this address and the names of a matching tenant customer when the sender can view the record.
       requestBody:
         content:
           application/json:
@@ -757,13 +1325,22 @@ paths:
     post:
       tags:
         - Emails
-      summary: Send
+      summary: Send test of a saved email design
+      description: Send through Notification Hub to exactly one recipient. The built-in recipient uses this address and the names of a matching tenant customer when the sender can view the record.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example: {}
+              required: [recipients]
+              properties:
+                recipients:
+                  type: array
+                  minItems: 1
+                  maxItems: 1
+                  items:
+                    type: string
+                    format: email
       parameters:
         - name: Content-Type
           in: header
@@ -837,11 +1414,262 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/forms:
+    get:
+      tags:
+        - Forms
+      summary: List forms
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200 }
+        - name: 'filter[form_key]'
+          in: query
+          description: Filter by stable form key using the common filter format. Name and status filters use the same format.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Forms
+      summary: Create form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StorefrontFormWrite'
+            example:
+              name: Contact
+              status: published
+              definition_json:
+                submit_label: Send
+                success_message: Thank you
+                after_submit:
+                  mode: thank_you
+                notification:
+                  admin:
+                    enabled: true
+                    include: none
+                  submitter:
+                    enabled: true
+                    recipient_mode: account_first
+                    email_field: email
+                    include: none
+                fields:
+                  - code: name
+                    label: Name
+                    picker_id: text
+                    required: true
+                  - code: email
+                    label: Email
+                    picker_id: text-email
+                    required: true
+                layout:
+                  columnGap: 16
+                  rowGap: 12
+                  placements:
+                    name:
+                      row: 1
+                      column: 1
+                      width: 6
+                    email:
+                      row: 1
+                      column: 7
+                      width: 6
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '201':
+          description: Form created
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/forms/notification-recipients:
+    get:
+      tags: [Forms]
+      summary: Find team recipients for an internal form email
+      parameters:
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 100}
+        - name: ids[]
+          in: query
+          description: Keep previously selected tenant members in the result.
+          schema:
+            type: array
+            maxItems: 20
+            items: {type: integer}
+      responses:
+        '200':
+          description: Matches in the current tenant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        name: {type: string}
+                        email: {type: string}
+        '403':
+          description: Missing form view permission
+        '422':
+          description: Invalid search or selected IDs
+  /api/v1/apps/storefront-builder-hub/forms/{key}:
+    get:
+      tags:
+        - Forms
+      summary: Read form
+      parameters:
+        - name: key
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Forms
+      summary: Update, publish or archive form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StorefrontFormWrite'
+            example:
+              name: Contact
+              status: published
+              definition_json:
+                submit_label: Send
+                success_message: Thank you
+                after_submit:
+                  mode: thank_you
+                notification:
+                  admin:
+                    enabled: true
+                    include: none
+                  submitter:
+                    enabled: true
+                    recipient_mode: account_first
+                    email_field: email
+                    include: none
+                fields:
+                  - code: name
+                    label: Name
+                    picker_id: text
+                    required: true
+                  - code: email
+                    label: Email
+                    picker_id: text-email
+                    required: true
+                layout:
+                  columnGap: 16
+                  rowGap: 12
+                  placements:
+                    name:
+                      row: 1
+                      column: 1
+                      width: 6
+                    email:
+                      row: 1
+                      column: 7
+                      width: 6
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: key
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/form-submissions/{id}/attachments/{attachment}:
+    get:
+      tags:
+        - Form Submissions
+      summary: Download private attachment
+      description: >-
+        Requires submission view permission. The attachment ID comes from the
+        field value stored in the submission.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: attachment
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/form-submissions/inboxes:
+    get:
+      tags:
+        - Form Submissions
+      summary: List named inboxes
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/form-submissions/inboxes/{key}:
+    get:
+      tags:
+        - Form Submissions
+      summary: Read named inbox
+      parameters:
+        - name: key
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/form-submissions:
     get:
       tags:
         - Form Submissions
       summary: Index
+      parameters:
+        - name: form
+          in: query
+          schema:
+            type: string
+          description: Restrict to this exact form key.
       responses:
         '200':
           description: Successful response
@@ -852,6 +1680,12 @@ paths:
       tags:
         - Form Submissions
       summary: Export
+      parameters:
+        - name: form
+          in: query
+          schema:
+            type: string
+          description: Restrict to this exact form key.
       responses:
         '200':
           description: Successful response
@@ -868,11 +1702,18 @@ paths:
           schema:
             type: string
           required: true
+        - name: form
+          in: query
+          description: If provided, the submission must belong to this stable form key.
+          schema:
+            type: string
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '404':
+          description: Submission missing or belongs to another form
     put:
       tags:
         - Form Submissions
@@ -919,6 +1760,27 @@ paths:
       tags:
         - Generated Pdfs
       summary: Index
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Generated Pdfs
+      summary: Store
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
       responses:
         '200':
           description: Successful response
@@ -971,11 +1833,50 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/generated-pdfs/{id}/cancel:
+    post:
+      tags:
+        - Generated Pdfs
+      summary: Cancel
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/library-sections:
     get:
       tags:
         - Library Sections
       summary: Index
+      description: >-
+        Lists library metadata for the current tenant and platform. The optional
+        kind filter accepts section (including older entries without a kind),
+        document_group, email_header, email_footer, or email_section.
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [section, document_group, email_header, email_footer, email_section]
+          description: Filter by entry kind. Omit for all kinds.
+          example: section
       responses:
         '200':
           description: Successful response
@@ -985,6 +1886,14 @@ paths:
       tags:
         - Library Sections
       summary: Store
+      description: >-
+        Save one web section, printable group, or email section in section_json.
+        The server determines kind from the root. Email frames have tenant scope
+        and a section root with props.emailFramePart set to header or footer.
+        Email content sections have tenant scope and props.emailSection set to true.
+        For a document group that uses
+        the destination dataset, send dataset_root and dataset_render_mode (each
+        or once).
       requestBody:
         content:
           application/json:
@@ -1022,6 +1931,10 @@ paths:
       tags:
         - Library Sections
       summary: Update
+      description: >-
+        Update entry metadata or content. Keep the saved kind. For printable
+        groups, dataset_root and dataset_render_mode can be set or cleared
+        together.
       requestBody:
         content:
           application/json:
@@ -1059,17 +1972,69 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/library-sections/{id}/email-preview:
+    get:
+      tags:
+        - Library Sections
+      summary: Preview Email Template
+      description: Renders a tenant email section for library viewers without loading bound records.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Compiled email template preview
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [html]
+                properties:
+                  html:
+                    type: string
+        '404':
+          description: Email template not found
   /api/v1/apps/storefront-builder-hub/library-sections/{id}/thumbnail:
     post:
       tags:
         - Library Sections
       summary: Regenerate Thumbnail
+      description: Switch back to an automatic thumbnail and queue a new render.
       requestBody:
         content:
           application/json:
             schema:
               type: object
               example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/library-sections/{id}/thumbnail/upload:
+    post:
+      tags:
+        - Library Sections
+      summary: Upload Thumbnail
+      description: >-
+        Upload a PNG, JPEG or WebP thumbnail up to 4 MB. Returns the section
+        with thumbnail_is_custom true. Layout edits retain the custom thumbnail.
+      requestBody:
+        content: {}
       parameters:
         - name: Content-Type
           in: header
@@ -1254,7 +2219,7 @@ paths:
       summary: Index
       responses:
         '200':
-          description: Schema, saved values, and defaults
+          description: Successful response
           content:
             application/json: {}
     post:
@@ -1266,9 +2231,7 @@ paths:
           application/json:
             schema:
               type: object
-              example:
-                pdf:
-                  filename_template: '{name}-{yyyyMMddHHmmss}-{id}'
+              example: {}
       parameters:
         - name: Content-Type
           in: header
@@ -1285,16 +2248,6 @@ paths:
       tags:
         - Settings
       summary: Get Groups List
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json: {}
-  /api/v1/apps/storefront-builder-hub/settings/reset:
-    post:
-      tags:
-        - Settings
-      summary: Reset
       responses:
         '200':
           description: Successful response
@@ -1320,24 +2273,45 @@ paths:
       tags:
         - Settings
       summary: Update
-      parameters:
-        - name: group
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example:
-                filename_template: '{name}-catalogue-{yyyyMMddHHmmss}-{id}'
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: group
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/settings/reset:
+    post:
+      tags:
+        - Settings
+      summary: Reset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
       responses:
         '200':
           description: Successful response
@@ -1348,7 +2322,18 @@ paths:
       tags:
         - Settings
       summary: Reset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
       parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
         - name: group
           in: path
           schema:
@@ -1484,12 +2469,20 @@ paths:
       tags:
         - Theme Editor
       summary: Slot Fragment
+      description: ' For related content, supply a related_target containing source and id. The target must be readable in this installation. The result uses storefront visibility.'
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example: {}
+              example:
+                content_json:
+                  layout: grid
+                  children: []
+                locale: en-GB
+                related_target:
+                  source: product
+                  id: 1
       parameters:
         - name: Content-Type
           in: header
@@ -1506,6 +2499,674 @@ paths:
       tags:
         - Theme Slots
       summary: Manifest
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/relation-sources:
+    get:
+      tags:
+        - Content relationships
+      summary: Get relationship sources
+      description: Installed target providers the Admin actor can view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types:
+    get:
+      tags:
+        - Content relationships
+      summary: Filter content types by linked target type
+      description: >-
+        Filters readable content types by a visible registered source before
+        pagination. Send a JSON array of equality conditions with value set to a
+        registered source code. Supports the content types search parameter. Set
+        include_entry_counts=1 to include permission-scoped counts of active
+        entries.
+      parameters:
+        - name: filter[linked_target_type]
+          in: query
+          schema:
+            type: string
+          example: '[{"condition":"=","value":"product","operator":"AND"}]'
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '1'
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+          example: '25'
+        - name: include_entry_counts
+          in: query
+          schema:
+            type: integer
+          example: '1'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Content relationships
+      summary: Create content type
+      description: >-
+        Creates a Content Type and returns the initial field schema revision. A
+        relationship can omit code and label on creation. Existing codes and
+        custom labels stay stable. In each relationship config, use
+        unique_target to allow only one active entry per target,
+        admin_display=compact|full, and inline_edit for record-panel editing.
+        Separate nullable edit_role_ids, link_role_ids and unlink_role_ids
+        provide optional restrictions. Null inherits normal permission, an empty
+        list is Desk-only, and a populated list is limited to the chosen tenant
+        roles plus Desk.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                singular_label: Guide
+                plural_label: Product guides
+                slug: product-guides
+                fields_json: []
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '201':
+          description: "Created"
+          content:
+            application/json:
+              example: {"id": 1, "slug": "product-guides", "fields_json": [], "fields_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}:
+    get:
+      tags:
+        - Content relationships
+      summary: Get content type
+      description: Returns the readable Content Type and its current field schema revision.
+      parameters:
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"id": 1, "slug": "product-guides", "fields_json": [], "fields_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+        '404':
+          description: "Not Found"
+          content:
+            application/json:
+              example: {"message": "Content type not found"}
+    put:
+      tags:
+        - Content relationships
+      summary: Update content type
+      description: >-
+        When updating fields, send fields_revision from the previous response. A
+        stale revision returns 409. Older integrations may omit the revision. A
+        relationship can omit code and label on creation. Existing codes and
+        custom labels stay stable. In each relationship config, use
+        unique_target to allow only one active entry per target,
+        admin_display=compact|full, and inline_edit for record-panel editing.
+        Separate nullable edit_role_ids, link_role_ids and unlink_role_ids
+        provide optional restrictions. Null inherits normal permission, an empty
+        list is Desk-only, and a populated list is limited to the chosen tenant
+        roles plus Desk.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                fields_revision: >-
+                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                fields_json: []
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"id": 1, "slug": "product-guides", "fields_json": [], "fields_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+        '409':
+          description: "Conflict"
+          content:
+            application/json:
+              example: {"message": "The fields changed in another editor. Reload this content type and retry."}
+        '422':
+          description: "Unprocessable Entity"
+          content:
+            application/json:
+              example: {"message": "The content type settings are invalid."}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/relationships/{field}/options:
+    get:
+      tags:
+        - Content relationships
+      summary: Search related record options
+      description: Searches actual record labels in the configured source and tenant.
+      parameters:
+        - name: source
+          in: query
+          schema:
+            type: string
+          example: customer
+        - name: q
+          in: query
+          schema:
+            type: string
+          example: Example
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '1'
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: field
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/relationships/{field}/options/resolve:
+    post:
+      tags:
+        - Content relationships
+      summary: Resolve related record labels
+      description: Returns current labels for permitted source/ID pairs.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                targets:
+                  - source: customer
+                    id: 42
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: field
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/related-content/{source}/{recordId}:
+    get:
+      tags:
+        - Content relationships
+      summary: List related content for a record
+      description: >-
+        With no type, list eligible Content Types and use their next ID as
+        after. With a type ID or slug, list linked entries and use their next
+        cursor as before. Entries can be searched by title or slug using q and
+        filtered by supplying both the category field code and configured
+        category slug. For type discovery, q searches type labels. Related
+        entries include scoped structured details and capabilities. Required
+        relationships cannot be left empty.
+      parameters:
+        - name: after
+          in: query
+          schema:
+            type: integer
+          example: '0'
+        - name: type
+          in: query
+          schema:
+            type: integer
+          example: '1'
+        - name: before
+          in: query
+          schema:
+            type: string
+          example: 64cae4a66bf894c4e3c12074
+        - name: q
+          in: query
+          schema:
+            type: string
+          example: Guide
+        - name: category_field
+          in: query
+          schema:
+            type: string
+          example: topic
+        - name: category
+          in: query
+          schema:
+            type: string
+          example: setup
+        - name: source
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: recordId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/related-content/{source}/{recordId}/link-options:
+    get:
+      tags:
+        - Content relationships
+      summary: Search entries eligible to link
+      description: >-
+        Finds entries of the selected Content Type and relationship field by
+        title or slug. The target source and entry update permission are
+        required. The selected relationship must have capacity for this record.
+        Set include_unavailable=1 to keep readable unavailable matches with
+        unavailable_reason: already_linked, target_in_use, relationship_full, or
+        restricted.
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+          example: product-guides
+        - name: field
+          in: query
+          schema:
+            type: string
+          example: related_product
+        - name: q
+          in: query
+          schema:
+            type: string
+          example: Guide
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '1'
+        - name: include_unavailable
+          in: query
+          schema:
+            type: integer
+          example: '1'
+        - name: source
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: recordId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/related-content/{source}/{recordId}/link:
+    post:
+      tags:
+        - Content relationships
+      summary: Link an existing content entry
+      description: >-
+        Adds this record to the selected relationship. A repeat of the same
+        assignment returns success. Existing targets remain in place. An
+        occupied single-record field or a full list returns 409.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                type: product-guides
+                field: related_product
+                entry: 64cae4a66bf894c4e3c12074
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: source
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: recordId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"id": "64cae4a66bf894c4e3c12074", "linked": true}
+        '409':
+          description: "Conflict"
+          content:
+            application/json:
+              example: {"message": "This relationship has no free slots. Review its linked records in the entry editor."}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/entry-slug-suggestion:
+    post:
+      tags:
+        - Content relationships
+      summary: Suggest new entry slug
+      description: >-
+        Returns the editable proposed slug for the configured source field, or
+        null.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                value: A guide for customers
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{contentTypeId}/entry-authors:
+    get:
+      tags:
+        - Content relationships
+      summary: Search eligible staff authors
+      description: Returns the signed-in author and eligible team members for the type.
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          example: Example
+        - name: contentTypeId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-builder-hub/related-content/{source}/{recordId}/unlink:
+    post:
+      tags:
+        - Content relationships
+      summary: Unlink a related content entry
+      description: >-
+        Removes an optional association if the actor has unlink access. Required
+        fields retain at least one target.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                type: product-guides
+                field: related_product
+                entry: 64cae4a66bf894c4e3c12074
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: source
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: recordId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"id": "64cae4a66bf894c4e3c12074", "linked": false}
+        '403':
+          description: "Forbidden"
+          content:
+            application/json:
+              example: {"message": "You cannot change this relationship."}
+        '404':
+          description: "Not Found"
+          content:
+            application/json:
+              example: {"message": "The entry or relationship was not found."}
+        '422':
+          description: "Unprocessable Entity"
+          content:
+            application/json:
+              example: {"message": "Choose a valid value for this relationship."}
+  /api/v1/apps/storefront-builder-hub/related-content/{source}/{recordId}/replace:
+    post:
+      tags:
+        - Content relationships
+      summary: Change a content entry assignment
+      description: >-
+        Atomically replaces this exact assignment. Requires assignment access,
+        target visibility, and capacity. Separate unlink access applies to net
+        removal.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                type: product-guides
+                field: related_product
+                entry: 64cae4a66bf894c4e3c12074
+                replacement:
+                  source: product
+                  id: 43
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: source
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: recordId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"id": "64cae4a66bf894c4e3c12074", "linked": false}
+        '403':
+          description: "Forbidden"
+          content:
+            application/json:
+              example: {"message": "You cannot change this relationship."}
+        '404':
+          description: "Not Found"
+          content:
+            application/json:
+              example: {"message": "The entry or relationship was not found."}
+        '409':
+          description: "Conflict"
+          content:
+            application/json:
+              example: {"message": "Choose a different record."}
+        '422':
+          description: "Unprocessable Entity"
+          content:
+            application/json:
+              example: {"message": "Choose a valid value for this relationship."}
+  /api/v1/apps/storefront-builder-hub/related-content/{source}/{recordId}/entry:
+    patch:
+      tags:
+        - Content relationships
+      summary: Edit an entry from a related record
+      description: >-
+        Applies allowed editable fields for the current association. Use mode
+        inline to enforce the configured inline-edit setting, or lightbox for
+        standard editor access. Link changes use link, replace or unlink
+        instead.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                type: product-guides
+                field: related_product
+                entry: 64cae4a66bf894c4e3c12074
+                mode: inline
+                values:
+                  title: Updated guide
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: source
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: recordId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"id": "64cae4a66bf894c4e3c12074", "updated_at": "2026-11-17T19:10:00Z", "details": [{"code": "title", "label": "Title", "picker_id": "text", "value": "Updated guide", "editable": true}]}
+        '403':
+          description: "Forbidden"
+          content:
+            application/json:
+              example: {"message": "You cannot change this relationship."}
+        '404':
+          description: "Not Found"
+          content:
+            application/json:
+              example: {"message": "The entry or relationship was not found."}
+        '422':
+          description: "Unprocessable Entity"
+          content:
+            application/json:
+              example: {"message": "Choose a valid value for this relationship."}
+  /api/v1/apps/storefront-builder-hub/content-entries:
+    get:
+      tags:
+        - Content relationships
+      summary: Browse content entries
+      description: >-
+        List active entries across the types visible to the actor. Optional type
+        (slug or id), search (title, slug, permitted linked name), status,
+        trashed, sort, page and per_page. The display title, display
+        description, type and authorized linked labels are additive.
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+          example: product-guides
+        - name: search
+          in: query
+          schema:
+            type: string
+          example: Guide
+        - name: status
+          in: query
+          schema:
+            type: string
+          example: draft
+        - name: trashed
+          in: query
+          schema:
+            type: integer
+          example: '0'
+        - name: sort
+          in: query
+          schema:
+            type: string
+          example: '-_updated_at'
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '1'
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+          example: '25'
       responses:
         '200':
           description: Successful response
