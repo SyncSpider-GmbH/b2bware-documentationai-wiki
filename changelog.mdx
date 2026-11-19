@@ -17,6 +17,15 @@ exactly stop the export before upload.
 
 </Update>
 
+<Update label="2026-11-18" description="Signup campaign fields" tags={["feature", "auth"]}>
+
+## Signup campaign fields
+
+- `POST /apiv1/public/signup` accepts optional `attribution` (`utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `fbclid`, `li_fat_id`), `language`, and `timezone`.
+- Unknown attribution keys are dropped. Values that are too long are cut. A missing or invalid value does not reject the signup. See [Self-service signup](/authentication/self-service-signup).
+
+</Update>
+
 <Update label="2026-11-16" description="Deploy-friendly admin updates" tags={["feature", "settings-hub"]}>
 
 ## Admin app version and smoother deploys
