@@ -3,6 +3,15 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-19" description="Bulk portal invitation" tags={["feature", "auth-hub", "customer-hub"]}>
+
+## AuthHub — bulk portal invitation
+
+- `POST /admin/customers/send-password-reset` sends portal set-password invitations to up to 100 customers and returns `sent` / `skipped` summaries.
+- The Customers admin **Bulk Edit** dialog can turn on **Send portal invitation** for the selected rows. See [AuthHub](/hubs/auth-hub).
+
+</Update>
+
 <Update label="2026-11-18" description="BMD final discount export" tags={["fix", "integration-hub"]}>
 
 BMD Orders can export saved checkout cart discounts as a final percentage on
