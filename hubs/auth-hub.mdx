@@ -36,7 +36,8 @@ When CAPTCHA is enabled (see **Settings**), the protected endpoints expect a cha
 |---|---|---|---|
 | POST | `/forgot-password` | `auth:api` | Send a password-reset email. The code is valid for the storefront duration from the `password_reset` settings. |
 | POST | `/{installationKey}/reset-password` | installation key | Complete a password reset using the token from the email. |
-| POST | `/admin/customer/{customerId}/send-password-reset` | admin (`auth-hub.password-reset.manage`) | Send set/reset password instructions to a customer, for example as an account invitation. The code is valid for the admin duration from the `password_reset` settings. `404` for an unknown customer, `422` when the customer has no email or is a guest. Rate limited 10/min. Custom roles need `auth-hub.password-reset.manage` granted explicitly. |
+| POST | `/admin/customer/{customerId}/send-password-reset` | admin (`auth-hub.password-reset.manage`) | Send a portal invitation so a customer can set a password. The code is valid for the admin duration from the `password_reset` settings. `404` for an unknown customer, `422` when the customer has no email or is a guest. Rate limited 10/min. Custom roles need `auth-hub.password-reset.manage` granted explicitly. |
+| POST | `/admin/customers/send-password-reset` | admin (`auth-hub.password-reset.manage`) | Bulk portal invitation. Body: `{ "customer_ids": [1, 2, …] }` (1–100 ids). Returns `sent`, `skipped` (with reasons), `sent_count`, and `skipped_count`. Continues past per-customer failures. Rate limited 30/min. |
 | POST | `/send-verification-email` | `auth:api` | (Re)send the address-verification email. |
 | POST | `/{installationKey}/verify-email` | installation key | Mark the email as verified using the token from the email. |
 

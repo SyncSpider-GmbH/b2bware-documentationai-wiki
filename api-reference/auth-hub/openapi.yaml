@@ -990,6 +990,55 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/auth-hub/admin/customers/send-password-reset:
+    post:
+      tags:
+        - 'Admin: Password reset (admin auth)'
+      summary: Bulk Send Portal Invitation (admin)
+      description: >-
+        Bulk portal invitation for up to 100 customer ids. Same delivery as the
+        single admin send-password-reset endpoint. Returns sent/skipped
+        summaries and continues past per-customer failures. Errors: 403 (missing
+        permission), 422 (invalid body), 429 (rate limited, 30/min).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_ids
+              properties:
+                customer_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: integer
+            example:
+              customer_ids:
+                - 42
+                - 43
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{apiToken}}
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/auth-hub/settings/groups/list:
     get:
       tags:
