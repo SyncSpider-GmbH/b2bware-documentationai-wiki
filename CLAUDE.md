@@ -43,7 +43,7 @@ The default API domain is `api.datahub.syncspider.com`.
 | AccountingHub | `accounting-hub` | Bank accounts, reconciliation |
 | ProcurementHub | `procurement-hub` | Suppliers, POs, bills |
 
-Modules (same URL pattern): `customer-sku-module`, `customer-product-permission-module`, `customer-category-permission-module`, `transactions-module`, `stock-movements-module`, `dtone-hub`, `a1-top-up-module`, `mesonic-dataflow-real-time-pricing`.
+Modules (same URL pattern): `customer-sku-module`, `box-pricing-module`, `customer-product-permission-module`, `customer-category-permission-module`, `transactions-module`, `stock-movements-module`, `dtone-hub`, `a1-top-up-module`, `mesonic-dataflow-real-time-pricing`.
 
 ## Authentication
 
