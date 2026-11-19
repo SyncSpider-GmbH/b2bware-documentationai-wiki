@@ -3,6 +3,15 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-18" description="Signup campaign fields" tags={["feature", "auth"]}>
+
+## Signup campaign fields
+
+- `POST /apiv1/public/signup` accepts optional `attribution` (`utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `fbclid`, `li_fat_id`), `language`, and `timezone`.
+- Unknown attribution keys are dropped. Values that are too long are cut. A missing or invalid value does not reject the signup. See [Self-service signup](/authentication/self-service-signup).
+
+</Update>
+
 <Update label="2026-11-11" description="Onboarding waits for a current Nexus bundle" tags={["fix", "settings-hub", "storefront-hub"]}>
 
 ## Onboarding waits until the bundle is current
