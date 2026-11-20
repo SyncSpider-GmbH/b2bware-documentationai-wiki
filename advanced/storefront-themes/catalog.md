@@ -43,6 +43,7 @@ Each attribute `$facets` row (`kind=attribute`, or a missing `kind`):
 | `$activeFilters`      | array           | Applied-filter chips (see below). Empty when nothing is applied, and empty on a category page that is not showing products. |
 | `$pagination`         | array           | `['current_page', 'per_page', 'total', 'last_page']` convenience mirror of the paginator.               |
 | `$catalogAttributes`  | array           | **Always present** `[product_id => [{code, name, value, is_url, is_html, is_multiline}, …]]` map of each listed product's visible attributes — for a B2B attribute / spec table. Look up by `(string) $product->id` and pick the columns you want by `code`. Card-grid themes simply ignore it. |
+| `$catalogIncoming`    | array           | Incoming stock rows by product ID on product and category listings. Same visibility rules and `{quantity, date, undated}` shape as `$stockInfo['incoming']` on the [product detail page](view-data.md#stockinfo-product--pdp). No entry means there are no rows to display. Keep incoming separate from physical stock. |
 
 `category.blade.php` additionally receives:
 

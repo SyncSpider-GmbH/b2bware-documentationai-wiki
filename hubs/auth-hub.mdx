@@ -34,10 +34,20 @@ When CAPTCHA is enabled (see **Settings**), the protected endpoints expect a cha
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| POST | `/forgot-password` | `auth:api` | Send a password-reset email. |
+| POST | `/forgot-password` | `auth:api` | Send a password-reset email. The code is valid for the storefront duration from the `password_reset` settings. |
 | POST | `/{installationKey}/reset-password` | installation key | Complete a password reset using the token from the email. |
+| POST | `/admin/customer/{customerId}/send-password-reset` | admin (`auth-hub.password-reset.manage`) | Send a portal invitation so a customer can set a password. The code is valid for the admin duration from the `password_reset` settings. `404` for an unknown customer, `422` when the customer has no email or is a guest. Rate limited 10/min. Custom roles need `auth-hub.password-reset.manage` granted explicitly. |
+| POST | `/admin/customers/send-password-reset` | admin (`auth-hub.password-reset.manage`) | Bulk portal invitation. Body: `{ "customer_ids": [1, 2, …] }` (1–100 ids). Returns `sent`, `skipped` (with reasons), `sent_count`, and `skipped_count`. Continues past per-customer failures. Rate limited 30/min. |
 | POST | `/send-verification-email` | `auth:api` | (Re)send the address-verification email. |
 | POST | `/{installationKey}/verify-email` | installation key | Mark the email as verified using the token from the email. |
+
+<Callout kind="info">
+Every password reset request fires an [EventHub](/hubs/event-hub) event: `authhub.password_reset.requested_by_customer` (storefront forgot password) or `authhub.password_reset.requested_by_admin` (admin endpoint above). Webhook payloads carry `customer_id`, `email`, `expires_at`, `initiated_via` (`storefront` or `admin`) and, for admin requests, `triggered_by_user_id`. The reset code and link are never part of a webhook payload.
+
+In [NotificationHub](/hubs/notification-hub) the `forgot_password` type is bound to the storefront event and the `admin_customer_password_invitation` type to the admin event, so each email can have its own subject and content. Both templates can use the `reset_code`, `reset_url`, `expires_at` (formatted with the tenant date settings) and `initiated_via` variables.
+
+If the event path creates no notification (the event dispatcher is off, no active type is bound, or the bound type resolves no recipient), AuthHub still sends the code through the `admin_customer_password_invitation` or `forgot_password` type, or as a plain email when neither type is active.
+</Callout>
 
   </Tab>
   <Tab title="Impersonation" icon="user-secret">
@@ -88,6 +98,17 @@ Protects the public endpoints against bot traffic. Admin: **Settings → Configu
 Both keys come from your own provider account. Leaving either empty keeps the feature inert even with the switch on, and the storefront renders the widget without any theme change — see [Forms](/advanced/storefront-themes/forms).
 </Callout>
 
+### Password reset (`password_reset`)
+
+How long a password reset code stays valid. Admin: **Settings → Configuration → AuthHub**.
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `customer_expiration_hours` | integer | `1` | Validity in hours of a code the customer requests with **Forgot password** on the storefront. |
+| `admin_expiration_hours` | integer | `72` | Validity in hours of a code sent by an admin from the customer's **Security** tab. Set it longer when you use these emails as account invitations. |
+
+Both values must be whole hours between `1` and `720` (30 days); anything else is rejected with `422`. A new code replaces the customer's previous unused code.
+
   </Tab>
   <Tab title="Account deletion" icon="user-xmark">
 
@@ -111,7 +132,7 @@ The `deletion_request` payload contains `id`, `status` (`awaiting_confirmation` 
 
 ## App Settings
 
-AuthHub exposes the **`captcha`** group via the Settings endpoints above (Admin: **Settings → Configuration → AuthHub**, or `/admin/settings/apps/auth-hub`). See also [Hub Settings](/core-concepts/hub-settings).
+AuthHub exposes the **`captcha`** and **`password_reset`** groups via the Settings endpoints above (Admin: **Settings → Configuration → AuthHub**, or `/admin/settings/apps/auth-hub`). See also [Hub Settings](/core-concepts/hub-settings).
 
 `GET /api/v1/apps/auth-hub/captcha-config` returns `enabled`, `provider`, `site_key`, `script_url`, `token_input`, and `protected_forms`. The secret key and `score_threshold` are never part of that payload. For v3, `script_url` includes `render={siteKey}` and headless clients must call Google's execute API with an action equal to the form key with hyphens replaced by underscores (e.g. `forgot-password` → `forgot_password`), then send the token as `g-recaptcha-response`, `captcha_token`, or `X-Captcha-Token`.
 

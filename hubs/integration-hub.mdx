@@ -3,6 +3,8 @@ title: IntegrationHub
 description: Bidirectional sync framework — connectors, mappings, sync jobs, file feeds, Response Relay, and embed sessions.
 ---
 
+Content Types, Content Entries and revisions use application-managed storage. Use Storefront Builder's Content API for those records. IntegrationHub discovery, mapping, inspection and sync exclude application-managed Content storage in both Admin and hosted embed.
+
 ## Overview
 
 IntegrationHub connects DataHub to external platforms (WooCommerce, Shopify, Walmart, FTP file feeds, and more). Operators configure integrations in the B2Bware admin (or an [embedded iframe](/help-center/guides/embed-integration-hub)); workers on the `integration-sync` queue import and export data through field mappings and blueprints.
@@ -105,6 +107,35 @@ When embed is enabled, a public token (`ihpub_…`) and signing secret (`ihsec_�
 | `signing_secret` | text (masked on GET) | auto when enabled | Partner JWT signing secret (`ihsec_…`). |
 
 </Expandable>
+
+### BMD ORDER discount settings
+
+Configure these decisions on the BMD integration's **Orders** entity.
+
+| Decision | Type | Default | Behavior |
+|---|---|---|---|
+| `cart_discount_export_mode` | select: `line_amount`, `header_percentage` | `line_amount` | Export saved checkout cart discounts as amounts per eligible line, or as one final discount percentage in the ORDER header. |
+| `cart_discount_header_percentage` | number, greater than 0 and at most 100; at most two decimals | empty | Required for discounted orders in header mode. Enter the percentage agreed with BMD, for example `2`. The export validates it against every saved amount and the total; it never infers a rate from rounded amounts. |
+
+Header mode preserves original unit prices and omits automatic line discounts,
+so the discount is applied once. It uses saved checkout amounts and does not
+recalculate old orders with current pricing rules. Explicit mapped header
+discounts keep precedence; orders without saved checkout discounts keep their
+existing behavior.
+
+<Callout kind="alert">
+Before selecting `header_percentage`, set BMD article-master field 87 (VK
+discount indicator) to **Ohne Rabatt** for every article excluded from the shop
+cart discount. NTCS uses those master-data flags to exclude articles from the
+header discount; the XML does not contain per-line exclusion overrides.
+</Callout>
+
+The saved order total must match the saved line amounts. The export stops
+before upload if product, price or quantity changed, a line has another mapped
+discount, or the configured percentage cannot reproduce all amounts and the
+total exactly. Quantities and prices must survive the XML's two-decimal
+serialization. Use `line_amount` for unsupported combinations. Check the first
+NTCS import and its printed documents after enabling header mode.
 
 ### Connectors and OAuth
 

@@ -23,8 +23,13 @@ Signup is open when the published public B2Bware bundle has at least one public 
 | `password` | yes | At least 6 characters |
 | `name` | yes | The account owner's name |
 | `organization_name` | yes | Must be unique |
+| `attribution` | no | Campaign data. An object with any of `utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `fbclid`, `li_fat_id`. Unknown keys are dropped. A value longer than 255 characters is cut. A missing value, or a value that is not an object, is ignored |
+| `language` | no | Browser or page language. A value longer than 16 characters is cut. A value that is not text is ignored |
+| `timezone` | no | Visitor timezone. A value longer than 64 characters is cut. A value that is not text is ignored |
 | `plan_id` | no | A public plan on the chosen bundle. When omitted, the lowest monthly plan with trial days on that bundle is used |
 | `bundle_uuid` | no | A published public bundle. When omitted, the default B2Bware bundle is used. A `plan_id` must belong to that bundle |
+
+`attribution`, `language`, and `timezone` never reject a signup. A bad or oversized value is ignored, and the account is still created.
 
 There are at most 10 create attempts per IP address per hour. The public routes are also limited to 60 requests per minute.
 
@@ -116,3 +121,5 @@ Optional query `lang` selects the card language when that language is configured
 | `signup_base_url` | Where "Get started" opens signup for this bundle |
 | `languages` | Locales available for the card copy |
 | `default_language` | Locale used when `lang` is omitted or unknown |
+
+`plans[].limits` lists commerce allowances before account caps. An allowance is present only when the plan stores a quota or a fee for it. Order, product, and media lines use `type: metric` plus a `template` (`orders.included.monthly`, `orders.after`, and the same shape for products and media). `text` is the English fallback. Account caps stay as `{ "key": "users", "value": 100 }`. The card copy for each `template` comes from `translations`.

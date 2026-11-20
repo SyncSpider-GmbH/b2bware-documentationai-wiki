@@ -2578,3 +2578,83 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/integration-hub/file-exports/{id}:
+    get:
+      operationId: getFileExport
+      tags: [File Feed]
+      summary: Read file export status and available download locations
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: Sync run status, row count, download locations, and public access status
+        '403':
+          description: File Feed or entity read permission is missing
+        '404':
+          description: The export run does not exist in this workspace
+  /api/v1/apps/integration-hub/file-exports/{id}/download/{format}:
+    get:
+      operationId: downloadFileExport
+      tags: [File Feed]
+      summary: Download a file from a completed export
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: format, in: path, required: true, schema: {type: string, enum: [csv, tsv]}}
+      responses:
+        '200':
+          description: The requested file
+          content:
+            text/csv:
+              schema: {type: string, format: binary}
+            text/tab-separated-values:
+              schema: {type: string, format: binary}
+        '403':
+          description: File Feed or entity read permission is missing
+        '404':
+          description: The requested export file is unavailable
+  /api/v1/apps/integration-hub/entities/{id}/file-export/revoke:
+    post:
+      operationId: revokePublicFileExport
+      tags: [File Feed]
+      summary: Revoke public file export URLs for an entity
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: Any existing token was revoked
+        '403':
+          description: Integration entity update permission is missing
+        '404':
+          description: The entity does not exist in this workspace
+  /integration-feeds/{token}/{format}:
+    get:
+      operationId: fetchPublishedProductFeed
+      tags: [File Feed]
+      security: []
+      summary: Fetch the latest published product file
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+        - {name: format, in: path, required: true, schema: {type: string, enum: [csv, tsv]}}
+      responses:
+        '200':
+          description: The active public product file
+        '404':
+          description: No public file is available at this location
+  /api/v1/apps/integration-hub/file-exports/{id}/read/{format}:
+    get:
+      operationId: readFileExportChunk
+      tags: [File Feed]
+      summary: Read up to 32 KB of a protected file as base64
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: format, in: path, required: true, schema: {type: string, enum: [csv, tsv]}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0}}
+      responses:
+        '200':
+          description: Base64 bytes, file size, and next offset if more bytes are available
+        '403':
+          description: File Feed or entity read permission is missing
+        '404':
+          description: The requested export file is unavailable
+        '416':
+          description: The offset is past the end of the file

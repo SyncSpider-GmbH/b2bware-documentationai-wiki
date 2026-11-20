@@ -3,6 +3,73 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-19" description="Box Pricing module" tags={["feature", "box-pricing-module", "product-hub"]}>
+
+## Box Pricing module
+
+- Optional installable module for pack / box quantity pricing with blended cart unit prices.
+- App Settings groups: `pricing` (enable, price entry mode, rounding) and `display` (PDP, list, cart, order overview).
+- See [Box Pricing module](/hubs/box-pricing-module).
+
+</Update>
+
+<Update label="2026-11-19" description="Bulk portal invitation" tags={["feature", "auth-hub", "customer-hub"]}>
+
+## AuthHub — bulk portal invitation
+
+- `POST /admin/customers/send-password-reset` sends portal set-password invitations to up to 100 customers and returns `sent` / `skipped` summaries.
+- The Customers admin **Bulk Edit** dialog can turn on **Send portal invitation** for the selected rows. See [AuthHub](/hubs/auth-hub).
+
+</Update>
+
+<Update label="2026-11-18" description="BMD final discount export" tags={["fix", "integration-hub"]}>
+
+BMD Orders can export saved checkout cart discounts as a final percentage on
+the ORDER header. The new `cart_discount_export_mode` decision defaults to
+`line_amount`; choose `header_percentage` after configuring excluded articles
+as **Ohne Rabatt** in BMD article-master field 87. Set the companion
+`cart_discount_header_percentage` to the rate agreed with BMD (for example `2`);
+its default is empty, and no rate is inferred from rounded amounts. Original prices remain
+unchanged, and automatic line discounts are omitted to avoid applying the
+discount twice. Inconsistent snapshots or amounts that cannot be represented
+exactly stop the export before upload.
+
+</Update>
+
+<Update label="2026-11-18" description="Signup campaign fields" tags={["feature", "auth"]}>
+
+## Signup campaign fields
+
+- `POST /apiv1/public/signup` accepts optional `attribution` (`utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `fbclid`, `li_fat_id`), `language`, and `timezone`.
+- Unknown attribution keys are dropped. Values that are too long are cut. A missing or invalid value does not reject the signup. See [Self-service signup](/authentication/self-service-signup).
+
+</Update>
+
+<Update label="2026-11-16" description="Deploy-friendly admin updates" tags={["feature", "settings-hub"]}>
+
+## Admin app version and smoother deploys
+
+- Deploys keep previous frontend bundles on the server for a retention window so open admin sessions can keep working until you refresh.
+- On **Settings → Account → Profile** (b2bware) and **Account → Profile** (DataHub), users see the current build time and can **Check again** for a newer frontend build, then **Update** to reload.
+
+</Update>
+
+<Update label="2026-11-15" description="Email Builder for notification templates" tags={["feature", "storefront"]}>
+
+Open an existing notification email in Email Builder. Preview the original, edit a compatible visual draft, and publish it per language. Test emails use the configured Notification Hub email channel.
+
+Edit canvas text with the shared formatting toolbar and slash command for variables. Use **Email width** for device-specific overrides. The new Email Branding settings `email_width_desktop`, `email_width_tablet` and `email_width_mobile` set the tenant defaults. Product and category cards use the existing catalog selection.
+
+Select reusable Section Library headers and footers as live tenant defaults in the Email Builder. Set image width, alignment and link in Properties or resize an image in the canvas.
+
+</Update>
+
+<Update label="2026-11-15" description="Storefront form notifications" tags={["feature", "storefront"]}>
+
+Storefront forms can send separate internal and submitter emails. Choose their recipients, templates and included answers in the Form Builder. Notification Hub templates can use form field variables, and internal notifications can link to the submission inbox record.
+
+</Update>
+
 <Update label="2026-11-11" description="Onboarding waits for a current Nexus bundle" tags={["fix", "settings-hub", "storefront-hub"]}>
 
 ## Onboarding waits until the bundle is current
@@ -32,6 +99,36 @@ description: Release history and version updates for the B2Bware DataHub platfor
 - Entities, Items, Storage, and Users stay under Other usage.
 - A usage bar turns warning from 90% of the limit and error once usage passes it. Status and billing period show as chips. The price line adds this month's metric extra on top of the subscription price.
 - Existing products and media appear after a one-time recount of what is already stored.
+
+</Update>
+
+<Update label="2026-11-09" description="Password reset events and invitation emails" tags={["feature", "auth", "notification-hub"]}>
+
+## AuthHub — password reset events and configurable code validity
+
+- **Admin invitation** — `POST /admin/customer/{customerId}/send-password-reset` (permission `auth-hub.password-reset.manage`) sends set/reset password instructions to a customer. The **Send Password Reset Email** button on the customer's Security tab uses it.
+- **Events** — password resets fire `authhub.password_reset.requested_by_customer` or `authhub.password_reset.requested_by_admin` in EventHub, with `initiated_via` set to `storefront` or `admin`. Webhook payloads never contain the reset code or link.
+- **Separate emails** — NotificationHub binds `forgot_password` to the storefront event and the new `admin_customer_password_invitation` type to the admin event, so each can be worded on its own. The `forgot_password` email now shows the real expiry time instead of a fixed one hour.
+- **Delivery fallback** — when the event path creates no notification, the code still goes out through the `admin_customer_password_invitation` or `forgot_password` type, or as a plain email.
+- **Rollout** — custom roles do not get `auth-hub.password-reset.manage` automatically. Grant it to every role that should see the Security tab button, otherwise the request returns `403`.
+- **Settings** — new group `password_reset` with `customer_expiration_hours` (default 1) and `admin_expiration_hours` (default 72), whole hours from 1 to 720. See [AuthHub Settings](/hubs/auth-hub#settings).
+
+</Update>
+
+<Update label="2026-11-09" description="Dynamic content category filters" tags={["feature", "storefront", "storefront-builder"]}>
+
+## Content listing category filters
+
+- Category-picker taxonomies now provide the shop's category filter links through `contentListing.category_filters`, without hard-coded theme terms. Pickers hidden from the storefront are omitted. The default theme keeps the requested locale and card view when switching categories, marks the active link, and hides the bar when no taxonomy is configured. See [Content types](/advanced/storefront/content-types) and the theme [view-data contract](/advanced/storefront-themes/view-data).
+
+</Update>
+
+<Update label="2026-11-09" description="Plan cards lead with orders, products, and media" tags={["feature", "auth"]}>
+
+## Pricing cards
+
+- `GET /apiv1/public/bundle-pricing/{bundleUuid}` still returns `plans[].limits`. Entries for Order Hub, Product Hub, and Media Hub come first, and only when that plan has a quota or a fee. Each one is an object with `type: metric`, a `template` such as `orders.included.monthly` or `orders.after`, and an en-US `text` fallback. Account caps (`users`, `entities`, `items`, `storage`) stay in the list afterwards as `key` and `value`.
+- The embed and the b2bware plan picker read those templates. A monthly order quota with an overage reads as the included amount, then the price per order after that.
 
 </Update>
 
