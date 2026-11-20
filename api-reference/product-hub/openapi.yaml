@@ -355,9 +355,13 @@ paths:
             schema:
               type: object
               properties:
+                name:
+                  type: string
+                  minLength: 1
                 exclude_from_feeds:
                   type: boolean
                   description: Omit this category branch from the category data used by exports.
+              required: [name]
       parameters:
         - name: Content-Type
           in: header

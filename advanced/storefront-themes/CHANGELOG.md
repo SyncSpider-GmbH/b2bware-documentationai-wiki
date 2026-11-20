@@ -7,6 +7,10 @@
 This file tracks changes to the **theme authoring contract** (directives, form types, `$store`
 keys, canonical surface, tokens). It is not the platform-wide release log. Dates are UTC.
 
+## 2026-11-09 — Content listing category filters
+
+- `contentListing.category_filters` exposes `{ slug, label, field_code, parent }` from category-picker taxonomies shown on the storefront. A picker with `show_on_storefront` off is omitted. The default `partials/content-category-filters.blade.php` renders category links, marks the active link with `aria-current="page"`, and preserves locale and card view; no picker or an empty taxonomy renders no filter bar. See `view-data.md` § Content types.
+
 ## 2026-10-30 — Nested content fields for custom themes
 
 - **Canonical surface.** `pages/__content-listing.blade.php` and `pages/__content-detail.blade.php` are fixed pages. Canonical partials: `partials/content-field-value.blade.php` (any depth) and `partials/content-listing-cell.blade.php`. Do not use `@php` or `request(` on these files. See `hard-rules.md`.

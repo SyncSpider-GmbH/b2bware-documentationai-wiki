@@ -51,6 +51,8 @@ For the complete list of ProductHub filters (e.g. `anchor_category_id`, `exclude
 | GET | `/categories/by-path/find` | Find category by URL path/slug |
 | POST | `/categories/update/depths` | Recalculate category tree depths |
 
+Create and update accept `exclude_from_feeds` as a boolean. Google Shopping omits this category and its descendants from category data such as `product_type`; the flag does not remove the products themselves from the feed.
+
   </Tab>
   <Tab title="Stock" icon="package">
 
