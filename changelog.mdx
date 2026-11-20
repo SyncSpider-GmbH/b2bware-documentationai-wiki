@@ -3,6 +3,16 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-20" description="Account deletion scheduler" tags={["fix", "auth-hub"]}>
+
+## AuthHub — account deletion scheduler
+
+- Soft-delete after the grace period runs via the daily `auth-hub:execute-account-deletions` job (04:00). The job is registered when the app finishes booting so it appears on `schedule:list` / `schedule:run`.
+- Until that job soft-deletes the customer, login during the grace period still works so the customer can cancel. After soft-delete, login fails.
+- See [AuthHub](/hubs/auth-hub).
+
+</Update>
+
 <Update label="2026-11-19" description="Box Pricing module" tags={["feature", "box-pricing-module", "product-hub"]}>
 
 ## Box Pricing module

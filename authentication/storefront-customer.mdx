@@ -33,7 +33,7 @@ All endpoints below are under the prefix `/api/v1/apps/auth-hub`.
 | `GET` | `/impersonate/customers` | sales agent token | Sales agent: list customers eligible for impersonation |
 | `GET` | `/me/deletion` | `installation-key` + `x-auth-token` | Current account-deletion request status |
 | `POST` | `/me/deletion` | `installation-key` + `x-auth-token` | Start account deletion (requires `current_password`) |
-| `POST` | `/me/deletion/confirm` | `installation-key` + `x-auth-token` | Confirm deletion with the emailed 6-digit code |
+| `POST` | `/me/deletion/confirm` | `installation-key` + `x-auth-token` | Confirm deletion with the emailed 6-digit code (schedules soft-delete after the grace period; daily `auth-hub:execute-account-deletions` performs it) |
 | `DELETE` | `/me/deletion` | `installation-key` + `x-auth-token` | Cancel the pending or scheduled deletion |
 
 ## Login

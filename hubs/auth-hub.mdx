@@ -112,7 +112,7 @@ Both values must be whole hours between `1` and `720` (30 days); anything else i
   </Tab>
   <Tab title="Account deletion" icon="user-xmark">
 
-GDPR self-service deletion: the customer re-authenticates with their password, confirms with an emailed 6-digit code, and the account is soft-deleted after a grace period (default 14 days). Confirming also revokes every other active session.
+GDPR self-service deletion: the customer re-authenticates with their password, confirms with an emailed 6-digit code, and the account is soft-deleted after a grace period (default 14 days). Confirming also revokes every other active session. Soft-delete itself runs via the daily Artisan job `auth-hub:execute-account-deletions` (04:00). Until that job runs, the customer can still sign in and cancel. After soft-delete, login fails and no new token is issued.
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
@@ -124,7 +124,7 @@ GDPR self-service deletion: the customer re-authenticates with their password, c
 | DELETE | `/admin/customer/{customerId}/deletion-request` | admin (`auth-hub.account-deletion.manage`) | Cancel the request on the customer's behalf. |
 
 <Callout kind="info">
-The `deletion_request` payload contains `id`, `status` (`awaiting_confirmation` or `scheduled`), `requested_at`, `expires_at`, `confirmed_at`, `scheduled_for`, and `grace_days`. Every transition (code sent, scheduled, cancelled, executed) triggers a NotificationHub email to the customer.
+The `deletion_request` payload contains `id`, `status` (`awaiting_confirmation` or `scheduled`), `requested_at`, `expires_at`, `confirmed_at`, `scheduled_for`, and `grace_days`. Every transition (code sent, scheduled, cancelled, executed) triggers a NotificationHub email to the customer. After deploy, the daily soft-delete job must be active on the platform schedule.
 </Callout>
 
   </Tab>
