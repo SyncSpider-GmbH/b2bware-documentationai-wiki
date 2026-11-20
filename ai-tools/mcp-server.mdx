@@ -5,9 +5,13 @@ description: Connect AI assistants directly to your live DataHub data using the 
 
 ## B2Bware MCP Server
 
-The B2Bware MCP Server is a hosted remote service that connects AI assistants to your live DataHub using the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). No local installation is required: configure your API key and interact with products, customers, orders, carts, checkout, and tax through natural language.
+The B2Bware MCP Server is a hosted remote service that connects AI assistants to your live DataHub using the [Model Context Protocol (MCP)](https://modelcontextprotocol.io).
 
-**Server URL:** `https://mcp.b2bware.com/sse`
+### Connect with OAuth
+
+Add `https://mcp.b2bware.com/mcp` as a remote MCP server in your client and complete the B2Bware sign-in and authorization flow. Call `list_accounts` to find an authorized workspace, then pass its `account_id` to workspace tools.
+
+Use this connection for global translations, hub settings, TaxHub management, SearchHub, and Storefront Builder authoring. The API-key examples below describe the older tool catalogue.
 
 <Callout kind="info" title="What is MCP?">
 The Model Context Protocol (MCP) is an open standard that lets AI assistants call external tools and access data sources. With the B2Bware MCP Server connected, your assistant can browse the product catalog, search customers, manage carts, preview and complete checkout, calculate tax, and create or update orders — all in conversation.
@@ -15,7 +19,7 @@ The Model Context Protocol (MCP) is an open standard that lets AI assistants cal
 
 ## Available Tools
 
-The MCP Server exposes **184 tools** and **4 workflow prompts** (v1.17.0) for server-to-server admin, integration, and operator analytics. Auth is **Bearer API key only** — no storefront `installation-key` or guest session headers. Order responses include a synthetic `order_number`; status `"processing"` is normalized from the API’s internal spelling.
+The tables show common tools. In the hosted catalogue, the available tools depend on the connected workspace, its installed hubs, and the operator's permissions.
 
 <Tabs>
   <Tab title="Core" icon="box">
@@ -83,11 +87,17 @@ The MCP Server exposes **184 tools** and **4 workflow prompts** (v1.17.0) for se
 |------|-------------|
 | `list_locales`, `list_countries`, `list_currencies` | Reference data |
 | `list_settings_config`, `get_settings_config` | Platform config |
+| `get_store_exchange_rates`, `refresh_store_exchange_rates` | Read exchange rates for the current workspace and queue a provider refresh for automatically managed rates |
+| `list_global_translation_keys`, `list_global_translations` | Discover storefront and app text keys and list saved overrides by locale |
+| `upsert_global_translations`, `delete_global_translations` | Merge or remove selected overrides using their source text keys |
+| `list_hub_settings`, `get_hub_settings`, `update_hub_settings`, `reset_hub_settings` | Find configurable hubs and manage settings groups with their Admin permissions |
 | `clear_app_cache` | Ops — `installation_key` as URL path param only |
 | `list_automation_flows`, `get_automation_flow`, `create_automation_flow` | AutomationHub |
 | `list_available_automation_triggers`, `list_available_automation_actions` | Flow design |
 | `list_flow_runs`, `get_flow_run` | Run monitoring |
 | `list_dashboard_widgets`, `get_dashboard_layout` | Dashboard read-only |
+
+Use `list_hub_settings` to see the installed hubs and available actions for the selected account. Read a group's schema before patching it. Omitted fields keep their values and stored credentials are omitted from responses. Use the hub settings tools to access NotificationHub, SearchHub, and TaxHub settings. Use `list_locales` to select the locale for global text overrides.
 
   </Tab>
   <Tab title="Notify & License" icon="bell">
@@ -96,9 +106,87 @@ The MCP Server exposes **184 tools** and **4 workflow prompts** (v1.17.0) for se
 |------|-------------|
 | `list_notifications`, `get_notification`, `create_notification`, `send_notification` | NotificationHub |
 | `list_notification_types`, `get_notification_stats` | Types and monitoring |
+| `get_notification_hub_settings`, `update_notification_hub_settings` | Read and edit notification channels, email branding and general settings |
+| `test_notification_channel` | Check a saved channel configuration using the Admin probe |
+| `list_notification_types`, `get_notification_type`, `create_notification_type`, `update_notification_type`, `delete_notification_type` | Manage notification types by slug, including channels, activation and role targeting |
+| `get_default_notification_template`, `get_notification_template_variables`, `validate_notification_template`, `preview_notification_email`, `update_notification_template` | Discover, validate, preview and update notification templates |
+| `list_notification_preferences`, `get_notification_preferences`, `upsert_notification_preferences`, `reset_notification_preferences` | Read or change a customer's channel, frequency, quiet hours and timezone overrides |
 | `list_license_keys`, `get_license_key`, `generate_license_keys` | LicenseHub |
 | `validate_license_key`, `activate_license_key` | Key lifecycle |
 | `upload_media`, `list_media`, `get_media`, `set_primary_media` | MediaHub |
+| `delete_media` | Delete a workspace media asset using the ID returned by `list_media` |
+
+Send a customer number or a customer email when managing recipient preferences. Use the notification type's slug to address one preference. Reset removes the override so the type defaults apply again. Keep the original slugs for built-in or event-linked notification types. Deactivate types with history to retain their notifications and preferences. The channel test uses saved settings and works without receiving any credentials as arguments.
+
+  </Tab>
+  <Tab title="TaxHub">
+
+| Tool | Description |
+|------|-------------|
+| `get_tax_hub_settings`, `update_tax_hub_settings` | Tax settings, including calculation, product pricing and VAT |
+| `list_tax_classes`, `list_tax_jurisdictions`, `list_tax_rates`, `list_tax_rules` | Discover tax records and their numeric IDs. Each resource has corresponding read, create, update and delete tools. |
+| `list_tax_rule_conditions`, `add_tax_rule_condition`, `update_tax_rule_condition`, `delete_tax_rule_condition` | Manage the conditions for a tax rule |
+| `list_tax_import_regions`, `import_tax_region`, `refresh_tax_rates` | Discover, import and refresh regional tax data |
+| `calculate_tax` | Preview tax for proposed line items |
+
+Remove dependent tax rules and change any configured defaults before deleting a rate, class or jurisdiction. Remove a rule's conditions before deleting the rule. `refresh_tax_rates` queues a refresh from the configured providers when auto-refresh is enabled. Check `last_refresh_at` in the `import` settings group afterward.
+
+  </Tab>
+  <Tab title="SearchHub">
+
+| Tool | Description |
+|------|-------------|
+| `get_search_hub_settings`, `update_search_hub_settings` | Read and edit the store's search settings, including indexed languages and hubs, typo tolerance, ranking, synonyms, pinned and hidden products, and facets |
+| `get_search_hub_health`, `get_search_hub_status` | Check engine health, index counts and rebuild progress |
+| `search_hub_query` | Test product or customer search with the corresponding catalog permission |
+| `reindex_search_hub` | Start a rebuild for the enabled store and monitor it with `get_search_hub_status` |
+
+Use the group's schema to discover settings. Pass product SKUs in `curation.overrides[].pinned` and `curation.overrides[].hidden`. Pass attribute codes in `hubs.product_fields`; discover them with `list_attributes`. The editable settings cover store search. Cluster administration is managed outside MCP.
+
+  </Tab>
+  <Tab title="Inventory and Procurement">
+
+| Tool family | Description |
+|------|-------------|
+| `list_warehouses`, `get_warehouse`, `list_product_stock` | Find warehouses and read stock by product SKU, including reserved and sellable quantities |
+| `list_stock_movements`, `get_stock_movement`, `record_stock_adjustment` | Inspect the stock movement ledger and record a signed quantity adjustment for a SKU and warehouse |
+| `list_suppliers`, `get_supplier`, `create_supplier`, `update_supplier`, `delete_supplier` | Manage suppliers by supplier number |
+| `list_purchase_orders`, `get_purchase_order`, `create_purchase_order`, `update_purchase_order`, `delete_purchase_order` | Manage purchase orders by order number and address suppliers by supplier number |
+| `approve_purchase_order`, `send_purchase_order`, `mark_purchase_order_received` | Change a purchase order's status using the Admin workflow |
+| `list_goods_receipts`, `get_goods_receipt`, `create_goods_receipt`, `update_goods_receipt` | Save receipts with a receipt number and purchase order number. To post, use a sent purchase order, a warehouse and items matched by SKU or purchase order line ID. |
+
+For a stock adjustment, pass a unique `idempotency_key` and reuse it if you retry the same request. A warehouse name is sufficient when it is unique. Use the ID returned by `list_warehouses` when several warehouses share a name. Stock adjustments record changes in the movement ledger. Product stock queries read ProductHub stock quantities.
+
+  </Tab>
+  <Tab title="Invoices and Accounting">
+
+| Tool family | Description |
+|------|-------------|
+| `list_invoices`, `get_invoice`, `create_invoice`, `update_invoice`, `delete_invoice` | Manage invoice drafts using an invoice number and the recipient's customer number or email |
+| `send_invoice`, `generate_invoice_pdf`, `record_invoice_payment` | Issue and send an invoice, generate the configured PDF, or book a payment using a unique payment reference |
+| `get_invoice_dunning`, `pause_invoice_dunning`, `resume_invoice_dunning` | Inspect or change reminders for one invoice |
+| `list_credit_notes`, `get_credit_note`, `create_credit_note`, `update_credit_note`, `delete_credit_note` | Manage credit note drafts by credit note number |
+| `issue_credit_note`, `generate_credit_note_pdf`, `refund_credit_note` | Issue a credit note, generate its PDF, or send a refund through the configured payment workflow |
+| `list_bank_accounts`, `list_bank_statements`, `list_bank_transactions`, `list_reconciliations` | Inspect statement and transaction records and their reconciliation history |
+| `get_bank_reconciliation_suggestions`, `match_bank_transaction`, `classify_bank_transaction`, `unmatch_bank_reconciliation` | Review suggestions or match and classify a transaction. Use its listed ID and the target document number. |
+
+Follow the document status returned by the tools. An invoice payment requires a stable `payment_uuid` so retries refer to the same payment. Match one open document per bank transaction. Read `invoice_payment_posted` on an invoice match to confirm the ledger entry. Removing a bank reconciliation link does not reverse a booked invoice payment. If the workspace automatically refunds issued credit notes, issue also requires refund permission.
+
+  </Tab>
+  <Tab title="Loyalty and B2B Access">
+
+| Tool family | Description |
+|------|-------------|
+| `list_loyalty_programs`, `get_loyalty_program`, `create_loyalty_program`, `update_loyalty_program`, `delete_loyalty_program` | Manage loyalty programs by name |
+| `list_loyalty_wallets`, `get_loyalty_wallet`, `enroll_loyalty_customer`, `enroll_loyalty_company`, `revoke_loyalty_wallet` | Inspect wallets and manage program enrollment |
+| `adjust_loyalty_wallet`, `list_loyalty_ledger_entries`, `get_loyalty_ledger_entry`, `reverse_loyalty_ledger_entry` | Review or correct point and credit movements. Reuse the same `idempotency_key` for retries of a wallet adjustment. |
+| `list_loyalty_rewards`, `get_loyalty_reward`, `create_loyalty_reward`, `update_loyalty_reward`, `delete_loyalty_reward` | Manage program rewards and their availability |
+| `list_roles`, `list_role_permissions`, `get_role`, `create_role`, `update_role`, `delete_role`, `assign_customer_role` | Manage workspace roles by code and assign them using a customer's email |
+| `get_product_restriction`, `upsert_product_restriction`, `delete_product_restriction` | Manage product visibility by SKU for all customers or selected owners |
+| `list_category_assignments`, `upsert_category_assignment`, `delete_category_assignment` | Manage access to a category by its slug for a customer, company or customer group |
+| `list_punchout_buyers`, `get_punchout_buyer`, `list_punchout_sessions`, `get_punchout_session` | Inspect PunchOut buyer configurations and session status. Credentials are omitted. |
+
+Use the customer email, company number or customer group name when selecting an access owner. List tools return the numeric references used for individual wallets, ledger entries, rewards and PunchOut sessions.
 
   </Tab>
   <Tab title="Subscriptions" icon="repeat">
@@ -142,7 +230,7 @@ Read [Design storefront pages with MCP](/ai-tools/storefront-builder) for native
 The MCP server exposes **tools** (live DataHub calls). **Skills** are separate Markdown guides that teach your assistant API rules, filters, validation, and integration patterns. For the best results, use both:
 
 <Callout kind="tip" title="Recommended setup">
-1. Connect this MCP server (Bearer API key) for live data and admin actions.
+1. Connect the hosted MCP server with OAuth for live data and admin actions.
 2. Install companion skills — see [Download AI Skill](/ai-tools/download-skill).
 3. Copy the **b2bware-mcp** skill from the [b2bware-mcp](https://github.com/syncspider/b2bware-mcp) repository into `~/.cursor/skills/b2bware-mcp/` (tool usage, checkout flows, attribute patterns).
 </Callout>
@@ -161,6 +249,8 @@ Skills do not replace the MCP server and the MCP server does not ship the `datah
 
 Clients that support **MCP prompts** can fetch curated playbooks via `prompts/list` and `prompts/get` (no extra install). These guide the assistant through multi-step flows; tools still execute the API calls.
 
+Prompt availability depends on the connection. Call `prompts/list` first; the commerce workflows listed here use API-key connections.
+
 | Prompt | Purpose |
 |--------|---------|
 | `storefront_page_design` | Native widgets, rich text, responsive layout, reusable sections, collections and managed forms. Hosted OAuth and API-key connections. |
@@ -171,7 +261,13 @@ Clients that support **MCP prompts** can fetch curated playbooks via `prompts/li
 
 Optional arguments personalize context (e.g. `checkout_safe_flow` with `customer_id`, `cart_id`). Cursor **skills** remain recommended for day-to-day use; prompts help Claude Desktop and other MCP clients without skill files.
 
-## Getting Your API Key
+## Integration Hub export requirements
+
+Enable MediaHub for the account before publishing a File Feed or Google Shopping export. A successful full run publishes the configured formats together. Use `get_integration_file_export` to retrieve the download links and `read_integration_file_export` for protected files. See [File feed and Response Relay](/user-guide/integrations/file-feed-and-relay).
+
+For uploaded sources, call `upload_integration_file_sample` with an account that has MediaHub enabled and permission to upload file feed samples. Keep the returned `storage_disk` and `file_path` together. The returned `sample_contents` is a preview.
+
+## API-key setup for the older catalogue
 
 <Steps>
   <Step title="Log in to B2Bware" icon="log-in">
@@ -181,11 +277,11 @@ Optional arguments personalize context (e.g. `checkout_safe_flow` with `customer
     Go to **Settings → API → API Keys**.
   </Step>
   <Step title="Create or copy your API key" icon="key">
-    Create a new API key or copy an existing one. This key works for both the REST API and the MCP Server.
+    Create a new API key or copy an existing one for your API-key integrations.
   </Step>
 </Steps>
 
-## Authentication Methods
+## API-key authentication examples
 
 <Tabs>
   <Tab title="Header-Based (Recommended)" icon="shield">
@@ -215,7 +311,7 @@ Use URL parameters only when custom headers are not supported by your client.
   </Tab>
 </Tabs>
 
-## Client Configuration
+## API-key client examples
 
 <Tabs>
   <Tab title="Cursor" icon="code">
@@ -353,7 +449,7 @@ Leave the OAuth fields empty when adding this as an MCP integration in Claude.ai
   </Tab>
 </Tabs>
 
-## Security
+## Security for API-key integrations
 
 <Callout kind="alert" title="Connection Isolation">
 Every connection is fully isolated by your API key. The server stores no keys — they only live in memory for the duration of the active session and are discarded immediately on disconnect.
@@ -385,7 +481,15 @@ Once connected, try these prompts with your AI assistant:
 
 ## Troubleshooting
 
-<Expandable title="Server not connecting" default-open="false">
+<Expandable title="Hosted OAuth connection or tools unavailable" default-open="false">
+
+1. Check that the client uses `https://mcp.b2bware.com/mcp` and complete the sign-in flow again if prompted.
+2. Run `list_accounts` and check that your workspace is linked. Use its `account_id` for workspace tools.
+3. Check that the required hub is installed for the workspace and that your B2Bware role grants access.
+
+</Expandable>
+
+<Expandable title="Older API-key client cannot connect over SSE" default-open="false">
 
 1. Verify your API key is correct (test it with a direct API call first)
 2. Check the server status at [mcp.b2bware.com](https://mcp.b2bware.com)
@@ -394,7 +498,7 @@ Once connected, try these prompts with your AI assistant:
 
 </Expandable>
 
-<Expandable title="Tools not appearing" default-open="false">
+<Expandable title="Tools missing in an older API-key client" default-open="false">
 
 1. Check that the config file is in the correct location for your tool
 2. Verify the JSON syntax is valid (no trailing commas, correct quotes)
