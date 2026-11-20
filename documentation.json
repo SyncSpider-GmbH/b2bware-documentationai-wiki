@@ -675,6 +675,11 @@
                     "icon": "barcode"
                   },
                   {
+                    "title": "Box Pricing module",
+                    "path": "hubs/box-pricing-module",
+                    "icon": "boxes-stacked"
+                  },
+                  {
                     "title": "DTOneHub",
                     "path": "hubs/dtone-hub",
                     "icon": "mobile"

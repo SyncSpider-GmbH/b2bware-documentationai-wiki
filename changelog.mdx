@@ -3,6 +3,48 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-19" description="Box Pricing module" tags={["feature", "box-pricing-module", "product-hub"]}>
+
+## Box Pricing module
+
+- Optional installable module for pack / box quantity pricing with blended cart unit prices.
+- App Settings groups: `pricing` (enable, price entry mode, rounding) and `display` (PDP, list, cart, order overview).
+- See [Box Pricing module](/hubs/box-pricing-module).
+
+</Update>
+
+<Update label="2026-11-19" description="Bulk portal invitation" tags={["feature", "auth-hub", "customer-hub"]}>
+
+## AuthHub — bulk portal invitation
+
+- `POST /admin/customers/send-password-reset` sends portal set-password invitations to up to 100 customers and returns `sent` / `skipped` summaries.
+- The Customers admin **Bulk Edit** dialog can turn on **Send portal invitation** for the selected rows. See [AuthHub](/hubs/auth-hub).
+
+</Update>
+
+<Update label="2026-11-18" description="BMD final discount export" tags={["fix", "integration-hub"]}>
+
+BMD Orders can export saved checkout cart discounts as a final percentage on
+the ORDER header. The new `cart_discount_export_mode` decision defaults to
+`line_amount`; choose `header_percentage` after configuring excluded articles
+as **Ohne Rabatt** in BMD article-master field 87. Set the companion
+`cart_discount_header_percentage` to the rate agreed with BMD (for example `2`);
+its default is empty, and no rate is inferred from rounded amounts. Original prices remain
+unchanged, and automatic line discounts are omitted to avoid applying the
+discount twice. Inconsistent snapshots or amounts that cannot be represented
+exactly stop the export before upload.
+
+</Update>
+
+<Update label="2026-11-18" description="Signup campaign fields" tags={["feature", "auth"]}>
+
+## Signup campaign fields
+
+- `POST /apiv1/public/signup` accepts optional `attribution` (`utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `fbclid`, `li_fat_id`), `language`, and `timezone`.
+- Unknown attribution keys are dropped. Values that are too long are cut. A missing or invalid value does not reject the signup. See [Self-service signup](/authentication/self-service-signup).
+
+</Update>
+
 <Update label="2026-11-18" description="MCP storefront design and managed forms" tags={["mcp", "storefront-builder-hub"]}>
 
 - Use native product/category collections and managed forms through MCP.
@@ -10,7 +52,6 @@ description: Release history and version updates for the B2Bware DataHub platfor
 - Install the companion datahub-builder skill for supported assistants. See [Design storefront pages](/ai-tools/storefront-builder).
 
 </Update>
-
 
 <Update label="2026-11-16" description="Deploy-friendly admin updates" tags={["feature", "settings-hub"]}>
 

@@ -121,10 +121,13 @@ Packaged skills are **built and released** from the
 ```bash
 git clone https://gitlab.com/sync-spider/datahub-skills.git
 cd datahub-skills
+git clone https://gitlab.com/sync-spider/b2bware-documentationai-wiki.git docs-source
 python3 scripts/build-public-skills.py --version dev
+mkdir -p ~/.cursor/skills
 ln -sf "$(pwd)/dist/skills/datahub-core"       ~/.cursor/skills/datahub-core
 ln -sf "$(pwd)/dist/skills/datahub-hubs"       ~/.cursor/skills/datahub-hubs
 ln -sf "$(pwd)/dist/skills/datahub-storefront" ~/.cursor/skills/datahub-storefront
+ln -sf "$(pwd)/dist/skills/datahub-builder"    ~/.cursor/skills/datahub-builder
 ```
 
 **Option B — use the pre-built ZIPs** (same as the [Download](#download) section
