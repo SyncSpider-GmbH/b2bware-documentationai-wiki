@@ -32,13 +32,21 @@ The platform owns the entire SEO `<head>`. A theme places **`@storefrontSeo` onc
 | Product (`product.blade.php`)         | `seo.meta_title` / `seo.meta_description` (→ name / short description) | `Product` (+ price-gated `Offer`)   |
 | Category (`category.blade.php`)       | `seo.meta_title` / `seo.meta_description` (→ name / description)       | `CollectionPage` + `ItemList`       |
 | Products index (`products.blade.php`) | store defaults                                                        | `ItemList`                          |
+| Content entry (`__content-detail.blade.php`) | `seo_title` / `seo_description` (→ first text field / first rich-text field) | `BlogPosting`                       |
 | Everything else                       | store defaults                                                        | `Organization` + `WebSite` + `BreadcrumbList` |
 
 Set a page `<title>` from the same SEO data so it matches the meta:
 
 ```blade
 @section('title', data_get($product, 'seo.meta_title') ?: data_get($product, 'name') ?: t('Product'))
+@section('title', data_get($contentEntry, 'entry.seo_title') ?: data_get($contentEntry, 'type.singular_label'))
 ```
+
+The resolved title is also in the platform SEO data (`title` next to `meta`, `links`, `jsonLd`) for pages that bind it.
+
+### Canonical URLs
+
+A product's canonical, `og:url`, hreflang alternates and `Product.url` always name its slug (`/{locale}/products/{slug}`), whatever URL the visitor used. Query strings (`?variant=`, tracking parameters) never reach the canonical. A product without a slug keeps the URL it was opened on. Opening a product by id when it has a slug answers **301** to the slug URL, with or without a URL rewrite row; the query string is kept on the redirect.
 
 ### Price visibility
 
