@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, and URL rewrites per language.
+description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, and URL rewrites per language, and structured data.
 ---
 
 **Store › SEO** collects everything that decides how search engines see the shop. It appears in the sidebar under **Store** when Storefront Hub is installed. Each tab needs its own permission, so a team member only sees the tabs they may use.
@@ -10,7 +10,8 @@ description: Store › SEO in admin — indexing and robots.txt, SEO titles and 
 | **Indexing & robots.txt** | Allow or block search engines for the whole store, set the store description, and check the robots.txt the shop serves | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Meta texts** | Edit the SEO title and description of products, categories, builder pages and content entries per store language | Products and categories `product-hub.translations.view` / `.update`; pages `storefront-builder-hub.pages.update`; content entries `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Redirect old paths, for every language or for one store language | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
-| **Sitemap**, **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
+| **Structured data** | Choose which product attributes search engines receive as schema.org data and check what a shop page sends | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Sitemap**, **Slug patterns**, **SEO health**, **404 log** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL rewrites moved from **Store Setup → URL Rewrites** to **Store › SEO › URL rewrites**. Old links and bookmarks still work: they open the new tab.
@@ -47,6 +48,37 @@ Meta texts has no texts of its own. It reads and writes the fields the editors u
 The page title (`<title>`) of a content entry page comes from the theme. The SEO title and description are used for the meta description, Open Graph and search result previews.
 </Callout>
 
+## Structured data
+
+Product pages tell search engines about the product in schema.org markup (JSON-LD): name, images, price and availability, and with this tab also brand, identifiers and attributes. Search engines use it for rich results such as price and stock in the search listing.
+
+**Product data** sets where each property comes from: **Brand**, **GTIN / EAN**, **Manufacturer part number (MPN)**, **Colour**, **Material**, **Size**, **Weight** and **Country of origin**.
+
+- **Automatic** picks an attribute with a matching code (for example `brand`, `ean`, `gtin13`, `color`, `farbe`). For the brand it first uses the brand attribute chosen for analytics. The hint below the field names the attribute it found, or says nothing is sent.
+- **Do not send** leaves the property out.
+- **Product SKU** (GTIN and MPN only) uses the product number.
+- An attribute from the list uses that attribute.
+
+A variant uses its own value first and its parent's value when it has none. GTINs are only sent when they have 8, 12, 13 or 14 digits with a valid check digit; weight needs a number with `kg`, `g`, `lb` or `oz`.
+
+**Product page attributes** — with **Send attributes shown on the product page** on, every attribute visible on the product page is added as a property (`additionalProperty`), except the ones mapped above. **Never send these attributes** excludes single attributes, for example internal notes.
+
+**Offer** — **Condition** (new, used, refurbished, damaged), **Price valid for (days)** (leave empty to send no end date) and **Name the store as seller**. Prices are only sent when visitors without login can see them and the price is above 0, so customer-specific prices never appear in search results.
+
+A product with variants (configurable product) is sent as a product group: every public variant is listed with its own SKU, identifiers, image, link and price. When a variant is selected on the page, that variant is sent and named as part of the group.
+
+### Live preview
+
+**Live preview** loads a shop page the way a search engine does, as a visitor without login, from the shop address search engines see. Choose **Product**, **Category**, **Page**, **Content entry** or **Store path**, search the record, pick the **Language** and select **Check page**. The result shows:
+
+- the HTTP status and the URL that was loaded,
+- **Warnings**, for example *noindex*, missing canonical link, no Offer (prices hidden or no price), no brand, no GTIN or MPN, an invalid GTIN, no image or a long title,
+- title, description, robots, canonical, number of languages and the schema types on the page,
+- for products, each property with the attribute it used, its value and whether it was sent,
+- the full JSON-LD.
+
+The preview shows saved settings; save first to check a change.
+
 ## URL rewrites
 
 The list shows a **Language** column: *All languages* or the one store language a rewrite is limited to. Filter by language at the top. In the dialog, **Language** limits a new or edited rewrite to one store language; leave it empty for every language. A rewrite for one language wins over the rewrite for every language on the same path. Links in the list open the shop URL in the rewrite's language.
@@ -58,6 +90,7 @@ The list shows a **Language** column: *All languages* or the one store language 
 | Translating the base text into one language | Keep the base text in the default language and add other languages as their own texts |
 | Editing a product's SEO tab while the header shows another language and expecting the base text to change | Check the language message above the fields; switch the content language to edit the other text |
 | Turning indexing off on a live shop to "hide" one page | Indexing is store-wide; use page-level settings or unpublish the page |
+| Mapping the GTIN to an attribute with internal numbers | Map only real GTIN / EAN codes; invalid codes are left out and the preview warns about them |
 | Creating the same rewrite for each language | One rewrite for every language is enough; add a language rewrite only where that language needs a different target |
 
 ## Related

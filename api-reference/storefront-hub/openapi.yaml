@@ -295,6 +295,114 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/structured-data:
+    get:
+      tags:
+        - Seo
+      summary: Get the product structured data mapping
+      description: >
+        Settings, the attribute each schema.org property reads after auto detection
+        (resolved), the mappable product attributes and the allowed values.
+        Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  enabled: true
+                  settings:
+                    auto_include_pdp_attributes: true
+                    exclude_attribute_codes: [internal_note]
+                    mappings: {brand: auto, gtin: 'attribute:ean', mpn: 'field:sku', color: auto, material: none, size: auto, weight: auto, countryOfOrigin: auto}
+                    offer: {item_condition: new, price_valid_days: 30, seller: true}
+                  resolved:
+                    brand: {source: auto, attribute_code: manufacturer, field: null}
+                    gtin: {source: 'attribute:ean', attribute_code: ean, field: null}
+                    mpn: {source: 'field:sku', attribute_code: null, field: sku}
+                  attributes:
+                    - {code: ean, name: EAN, type: text, visible_on_product_page: false}
+                  properties: [brand, gtin, mpn, color, material, size, weight, countryOfOrigin]
+                  item_conditions: [new, used, refurbished, damaged]
+                  product_fields: [sku]
+    put:
+      tags:
+        - Seo
+      summary: Update the product structured data mapping
+      description: >
+        Send at least one field; mappings change only the properties sent. A mapping is
+        auto, none, field:sku or attribute:<attribute code>. Field validation errors return
+        HTTP 400, an unknown property, attribute or field HTTP 422; nothing is written in
+        either case. Permission storefront-hub.seo.manage.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                auto_include_pdp_attributes: {type: boolean}
+                exclude_attribute_codes:
+                  type: array
+                  maxItems: 200
+                  items: {type: string}
+                mappings:
+                  type: object
+                  additionalProperties: {type: string}
+                offer:
+                  type: object
+                  properties:
+                    item_condition: {type: string, enum: [new, used, refurbished, damaged]}
+                    price_valid_days: {type: integer, nullable: true, minimum: 1, maximum: 365}
+                    seller: {type: boolean}
+      responses:
+        '200':
+          description: The updated mapping, same shape as GET.
+        '400':
+          description: Field validation error
+        '422':
+          description: Unknown property, attribute or field
+  /api/v1/apps/storefront-hub/seo/preview:
+    get:
+      tags:
+        - Seo
+      summary: SEO preview of one storefront page
+      description: >
+        Loads the page from the primary store host as a visitor without login and returns
+        its head, JSON-LD, the structured data fields of a product and warnings. Nothing is
+        saved. Permission storefront-hub.seo.view; 30 requests per minute.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, path]}}
+        - {name: id, in: query, required: false, description: Product or category id, schema: {type: string}}
+        - {name: path, in: query, required: false, description: 'Store path without language prefix, for example about-us', schema: {type: string}}
+        - {name: locale, in: query, required: false, description: Store language; default the store default language, schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  locale: en
+                  url: https://shop.example.com/en/products/winter-jacket
+                  status: 200
+                  location: null
+                  audience: guest
+                  head:
+                    title: Winter jacket | Example Store
+                    meta: [{name: description, content: Warm jacket for outdoor work.}, {name: robots, content: 'index, follow'}]
+                    links: [{rel: canonical, href: https://shop.example.com/en/products/winter-jacket}, {rel: alternate, href: https://shop.example.com/de/products/winter-jacket, hreflang: de}]
+                  json_ld: [{'@context': https://schema.org, '@type': ProductGroup, name: Winter jacket, productGroupID: JACKET}]
+                  fields:
+                    gtin: {source: auto, attribute_code: ean, value: '4006381333932', emitted: false, note: 'Not 8, 12, 13 or 14 digits with a valid check digit; left out.'}
+                  warnings:
+                    - {code: invalid_gtin, level: warning, message: The GTIN/EAN "4006381333932" is not valid and was left out.}
+        '409':
+          description: The store has no public address yet
+        '422':
+          description: Unknown record or locale, or a path outside the store
   /api/v1/apps/storefront-hub/theme-translation-keys:
     get:
       tags:

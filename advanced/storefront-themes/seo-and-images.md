@@ -29,7 +29,7 @@ The platform owns the entire SEO `<head>`. A theme places **`@storefrontSeo` onc
 
 | Page                                  | Title / description source                                            | Structured data                     |
 | ------------------------------------- | --------------------------------------------------------------------- | ----------------------------------- |
-| Product (`product.blade.php`)         | `seo.meta_title` / `seo.meta_description` (→ name / short description) | `Product` (+ price-gated `Offer`)   |
+| Product (`product.blade.php`)         | `seo.meta_title` / `seo.meta_description` (→ name / short description) | `Product` or `ProductGroup` with brand, GTIN, attributes (+ price-gated `Offer`) |
 | Category (`category.blade.php`)       | `seo.meta_title` / `seo.meta_description` (→ name / description)       | `CollectionPage` + `ItemList`       |
 | Products index (`products.blade.php`) | store defaults                                                        | `ItemList`                          |
 | Everything else                       | store defaults                                                        | `Organization` + `WebSite` + `BreadcrumbList` |
@@ -43,6 +43,8 @@ Set a page `<title>` from the same SEO data so it matches the meta:
 ### Price visibility
 
 Structured data respects the price-visibility gate (§9.6): when the store hides prices until login, **no** prices appear in any `Offer`, `product:price:*` or `og:availability` tag. You get this automatically — never echo a raw price into a `<meta>` or `<script>` yourself.
+
+Which attributes fill brand, GTIN, MPN, colour, material, size, weight and country of origin is a store setting (admin **Store › SEO › Structured data**), not theme code. Do not add a second Product node for them.
 
 ### Indexing, robots.txt & sitemap.xml
 

@@ -3,6 +3,19 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-21" description="Structured data v2" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — structured data v2
+
+- Product pages send brand, GTIN (only valid codes), MPN, colour, material, size, weight, country of origin and the attributes shown on the product page in their schema.org data. Offers add condition, an optional price end date and the store as seller, and still only appear when visitors without login see a price above 0.
+- Products with variants are sent as a product group with every public variant, its identifiers and its own price.
+- **Store › SEO › Structured data** in admin: choose the attribute for each property (automatic, none, SKU or any attribute), exclude attributes and set the Offer options. **Live preview** loads a shop page as a search engine does and lists warnings, the data each property used and the full JSON-LD.
+- Admin API `GET|PUT /seo/structured-data`, `GET /seo/preview` and MCP tools `get_structured_data_mapping`, `update_structured_data_mapping`, `preview_structured_data`.
+
+See [SEO](/user-guide/store-setup/seo#structured-data) and [Storefront Hub](/hubs/storefront-hub).
+
+</Update>
+
 <Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
 
 ## Admin — Store › SEO
