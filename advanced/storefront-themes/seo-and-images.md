@@ -25,6 +25,8 @@ The platform owns the entire SEO `<head>`. A theme places **`@storefrontSeo` onc
 
 **Do not hand-roll SEO tags.** Don't add your own `<meta name="description">`, canonical, hreflang, Open Graph or JSON-LD — `@storefrontSeo` already emits them and a second copy confuses crawlers. The `<title>` stays yours (set it with `@section('title', …)`); everything else in the head is platform-owned. There is no `partials/seo-head.blade.php` — use `@storefrontSeo` instead.
 
+SEO text follows the URL locale. A product's or category's `seo.meta_title` and `seo.meta_description` can be translated per store language (Translations Table, attribute codes `seo.meta_title` / `seo.meta_description`), and the platform paints the translation onto `$product->seo` / `$category->seo` before the head renders, so `data_get($product, 'seo.meta_title')` in a theme title already returns the German title on `/de-de/…`. A language without a translation keeps the base text.
+
 ### What each page contributes automatically
 
 | Page                                  | Title / description source                                            | Structured data                     |

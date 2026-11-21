@@ -578,6 +578,11 @@ paths:
                   type: integer
                   enum: [301, 302]
                   example: 301
+                locale:
+                  type: string
+                  nullable: true
+                  description: Store language the rewrite applies to (e.g. de-de). Empty applies to every language. A request path is unique per language.
+                  example: de-de
                 description:
                   type: string
                   nullable: true
@@ -586,6 +591,7 @@ paths:
                 request_path: products/old-slug
                 target_path: products/new-slug
                 redirect_type: 301
+                locale: null
                 description: Optional note
       parameters:
         - name: Content-Type
@@ -635,6 +641,11 @@ paths:
                   type: integer
                   enum: [301, 302]
                   example: 301
+                locale:
+                  type: string
+                  nullable: true
+                  description: Store language the rewrite applies to (e.g. de-de). Empty applies to every language. A request path is unique per language.
+                  example: de-de
                 description:
                   type: string
                   nullable: true
@@ -643,6 +654,7 @@ paths:
                 request_path: products/old-slug
                 target_path: products/new-slug
                 redirect_type: 301
+                locale: null
                 description: Optional note
       parameters:
         - name: Content-Type

@@ -3,6 +3,17 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-21" description="Translated SEO text and language-specific URL rewrites" tags={["feature", "storefront-hub", "product-hub", "mcp-hub"]}>
+
+## StorefrontHub — SEO in every store language
+
+- A product's or category's SEO title and description can be translated per store language in the Translations Table (`seo.meta_title`, `seo.meta_description`; MCP `upsert_translation` with `meta_title` / `meta_description`). The page title, `<meta name="description">`, Open Graph and JSON-LD use the translation for the URL locale; a language without one keeps the base text.
+- A URL rewrite can be limited to one store language with `locale` (e.g. `de-de`). For a URL in that language it wins over the rewrite for every language; other languages keep the rewrite for every language. A request path is unique per language. Existing rewrites apply to every language, as before.
+- Template update: existing stores pick it up when the app update is accepted in admin.
+- See [SEO & images](/advanced/storefront-themes/seo-and-images).
+
+</Update>
+
 <Update label="2026-11-20" description="Account deletion scheduler" tags={["fix", "auth-hub"]}>
 
 ## AuthHub — account deletion scheduler

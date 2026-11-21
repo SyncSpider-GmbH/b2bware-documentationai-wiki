@@ -93,10 +93,12 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 |--------|----------|-------------|
 | GET | `/url-rewrites` | List URL rewrites |
 | GET | `/url-rewrites/{id}` | Get one rewrite |
-| POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `description`) |
+| POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `locale`, `description`) |
 | PUT | `/url-rewrites/{id}` | Update a **custom** rewrite |
 | DELETE | `/url-rewrites/{id}` | Delete a rewrite (custom or system) |
 | POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from name/title (kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. |
+
+An optional `locale` (a store language such as `de-de`) limits a rewrite to URLs in that language. It wins over the rewrite for every language (no `locale`) on the same path; other languages keep the rewrite for every language. A request path is unique per language: a second rewrite for the same path and language answers **409**, and a `locale` that is not a store language answers **422**. Filter the list with `filter[locale]`.
 
 Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store Setup → URL Rewrites**.
 
