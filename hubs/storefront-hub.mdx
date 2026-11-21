@@ -98,7 +98,7 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 | DELETE | `/url-rewrites/{id}` | Delete a rewrite (custom or system) |
 | POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from name/title (kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. |
 
-Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store Setup → URL Rewrites**.
+Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store › SEO › URL rewrites** (the old **Store Setup → URL Rewrites** link redirects there).
 
   </Tab>
   <Tab title="Sample catalogs" icon="box">
