@@ -116,6 +116,7 @@ Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools:
 
 Catalogue changes mark the sitemap stale and queue one rebuild after `STOREFRONT_SITEMAP_REBUILD_DELAY` seconds (default 300), so a bulk import triggers a single build. When the store host changes (for example a custom domain becomes active), serving the sitemap queues a rebuild on the new host. Run the `seo` worker with the same `APP_URL` / `STOREFRONT_BASE_DOMAIN` as the web process, otherwise the files carry the wrong host. `STOREFRONT_SITEMAP_V2=false` returns to the previous single-file sitemap.
 
+  </Tab>
   <Tab title="Sample catalogs" icon="box">
 
 Sample catalogs for a new store. These routes use the same admin session as the rest of this hub and do not take an extra permission. `DELETE` removes products that were loaded from a sample catalog. Products created any other way stay.
