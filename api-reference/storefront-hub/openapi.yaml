@@ -747,8 +747,9 @@ paths:
         '200':
           description: >
             `data[]` rows (`id`, `entity`, `name`, `sku`, `slug`, `base`,
-            `translations` keyed by store language), `meta` pagination and
-            `locales` (`default`, `available[]`).
+            `translations` keyed by store language), `meta` pagination,
+            `locales` (`default`, `available[]`) and `storefront_origin`, the
+            store host search engines see (custom domain when active).
           content:
             application/json: {}
         '400':
