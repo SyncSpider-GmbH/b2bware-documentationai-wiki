@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen pro Shop-Sprache sowie URL-Rewrites pro Sprache.
+description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen pro Shop-Sprache, URL-Rewrites pro Sprache und die Sitemap.
 ---
 
 **Store › SEO** bündelt alles, was bestimmt, wie Suchmaschinen den Shop sehen. Der Bereich erscheint in der Sidebar unter **Store**, wenn Storefront Hub installiert ist. Jeder Tab braucht eine eigene Berechtigung, sodass ein Teammitglied nur die Tabs sieht, die es nutzen darf.
@@ -10,7 +10,8 @@ description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel un
 | **Indexing & robots.txt** | Suchmaschinen für den ganzen Shop zulassen oder sperren, die Shop-Beschreibung setzen und die robots.txt prüfen, die der Shop ausliefert | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Meta texts** | SEO-Titel und -Beschreibung von Produkten und Kategorien pro Shop-Sprache bearbeiten | `product-hub.translations.view` / `product-hub.translations.update` |
 | **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
-| **Sitemap**, **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
+| **Sitemap** | Festlegen, welche Seiten die Sitemap enthält, Pfade ausschließen, den letzten Build prüfen und den nächsten in der Vorschau ansehen | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › URL rewrites** umgezogen. Alte Links und Lesezeichen funktionieren weiter: Sie öffnen den neuen Tab.
@@ -39,6 +40,22 @@ Die Texte sind dieselben Werte wie die SEO-Felder des Datensatzes und die Transl
 
 Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der einen Shop-Sprache, auf die ein Rewrite beschränkt ist. Oben können Sie nach Sprache filtern. Im Dialog beschränkt **Language** einen neuen oder bearbeiteten Rewrite auf eine Shop-Sprache; leer lassen gilt für alle Sprachen. Ein Rewrite für eine Sprache hat Vorrang vor dem Rewrite für alle Sprachen auf demselben Pfad. Links in der Liste öffnen die Shop-URL in der Sprache des Rewrites.
 
+## Sitemap
+
+Der Shop liefert unter `/sitemap.xml` eine Sitemap für Suchmaschinen aus. Sie ist ein Index, der auf eine oder mehrere Sitemap-Dateien verweist; jede Datei listet die Shop-URLs mit allen Sprachversionen (hreflang) und dem Datum der letzten Änderung. Solange die Indexierung an ist, nennt die robots.txt die Sitemap.
+
+- **What the sitemap lists** — **Products**, **Categories**, **Pages** und **Content entries** ein- oder ausschalten.
+- **List every language version (hreflang)** — jede URL nennt ihre Übersetzungen, damit Suchmaschinen Besuchern die passende Sprache zeigen. Bei Shops mit mehr als einer Sprache eingeschaltet lassen.
+- **Include last modified dates** — hilft Suchmaschinen, geänderte Seiten zuerst neu zu crawlen.
+- **Leave out these paths** — ein Shop-Pfad pro Zeile, ohne Sprachpräfix, zum Beispiel `products/old-*`. `*` steht für beliebige Zeichen. Bis zu 100 Zeilen.
+- **URLs per sitemap file** — größere Shops werden auf mehrere Dateien aufgeteilt (je 1.000 bis 45.000 URLs).
+
+**Save** stößt eine neue Sitemap an; die Seite verfolgt den Build und zeigt **Queued**, **Building** und dann **Up to date**. **Current sitemap** zeigt die Sitemap-URL, wann sie erstellt wurde, wie viele URLs sie enthält und ihre Dateien. *Out of date* bedeutet, dass sich seitdem Produkte, Kategorien oder Einstellungen geändert haben; ein neuer Build ist bereits eingeplant und läuft einige Minuten nach der letzten Änderung, sodass ein großer Import nur einen Build auslöst. **Rebuild now** stößt sofort einen an.
+
+**Preview of the next build** listet die ersten 50 URLs mit den gespeicherten Einstellungen. Nach Seitentyp filtern; mit der Maus über **2 languages** fahren, um jede Sprach-URL zu sehen.
+
+Ist der Shop für Suchmaschinen gesperrt, weist der Tab darauf hin: Die Sitemap wird trotzdem erstellt, aber die robots.txt nennt sie nicht.
+
 ## Häufige Fehler
 
 | Fehler | Besser |
@@ -46,6 +63,7 @@ Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der eine
 | Den Basistext in eine Sprache übersetzen | Den Basistext in der Standardsprache lassen und andere Sprachen als eigene Texte anlegen |
 | Indexierung im Live-Shop ausschalten, um eine Seite zu „verstecken“ | Die Indexierung gilt für den ganzen Shop; Einstellungen auf Seitenebene nutzen oder die Seite depublizieren |
 | Denselben Rewrite für jede Sprache anlegen | Ein Rewrite für alle Sprachen reicht; einen Sprach-Rewrite nur dort anlegen, wo diese Sprache ein anderes Ziel braucht |
+| Einen Pfad mit Sprachpräfix ausschließen (`de-de/products/...`) | Den Pfad ohne Sprachpräfix eintragen; der Ausschluss gilt für alle Sprachen |
 
 ## Verwandtes
 

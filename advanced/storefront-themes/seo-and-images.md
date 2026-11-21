@@ -46,7 +46,7 @@ Structured data respects the price-visibility gate (§9.6): when the store hides
 
 ### Indexing, robots.txt & sitemap.xml
 
-The tenant's **"Allow search engines to index your pages"** setting is exposed as `$store['indexable']` and drives `<meta name="robots">` automatically; transactional and account pages (cart, checkout, account, login, …) are always `noindex`. The platform also serves a tenant `robots.txt` and `sitemap.xml` — a theme need do nothing for either.
+The tenant's **"Allow search engines to index your pages"** setting is exposed as `$store['indexable']` and drives `<meta name="robots">` automatically; transactional and account pages (cart, checkout, account, login, …) are always `noindex`. The platform also serves a tenant `robots.txt` and `sitemap.xml` (an index of numbered `sitemap-1.xml`, `sitemap-2.xml`, … files with hreflang alternates for every store language, configured under **Store › SEO › Sitemap**) — a theme need do nothing for either.
 
 ---
 

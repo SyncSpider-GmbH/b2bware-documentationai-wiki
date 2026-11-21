@@ -101,6 +101,21 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store › SEO › URL rewrites** (the old **Store Setup → URL Rewrites** link redirects there).
 
   </Tab>
+  <Tab title="Sitemap" icon="map">
+
+The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.xml`, `/sitemap-2.xml`, …). A queued job (`GenerateSitemapJob`, queue `seo` on connection `redis-jobs`, Horizon supervisor `supervisor-seo`) builds the files; a request never builds them. Each URL lists every store language as `xhtml:link` hreflang plus `x-default` (the default language), and `lastmod` when the record has one.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/sitemap` | Settings, limits, the public `sitemap_url` and the last build (`state`: `status` never / queued / running / ready / failed, `stale`, `url_count`, `files`, `error`). |
+| PUT | `/seo/sitemap` | Change any of `page_types` (`products`, `categories`, `pages`, `content`: boolean), `hreflang`, `lastmod`, `exclude_paths` (up to 100 store paths without language prefix, `*` matches any characters, stored as `/path`), `max_urls_per_file` (1,000-45,000). Queues a rebuild. HTTP 400 for field errors, 422 for an invalid pattern or page type. |
+| GET | `/seo/sitemap/preview` | First `limit` (1-200, default 50) URLs of the next build with the saved settings; optional `type`. `alternates` maps store locale to URL. |
+| POST | `/seo/sitemap/regenerate` | Queue a rebuild (HTTP 202). HTTP 409 while the store has no host. 10 requests per minute. |
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_sitemap_settings`, `update_sitemap_settings`, `preview_sitemap`, `regenerate_sitemap`. In admin: **Store › SEO › Sitemap**.
+
+Catalogue changes mark the sitemap stale and queue one rebuild after `STOREFRONT_SITEMAP_REBUILD_DELAY` seconds (default 300), so a bulk import triggers a single build. When the store host changes (for example a custom domain becomes active), serving the sitemap queues a rebuild on the new host. Run the `seo` worker with the same `APP_URL` / `STOREFRONT_BASE_DOMAIN` as the web process, otherwise the files carry the wrong host. `STOREFRONT_SITEMAP_V2=false` returns to the previous single-file sitemap.
+
   <Tab title="Sample catalogs" icon="box">
 
 Sample catalogs for a new store. These routes use the same admin session as the rest of this hub and do not take an extra permission. `DELETE` removes products that were loaded from a sample catalog. Products created any other way stay.
