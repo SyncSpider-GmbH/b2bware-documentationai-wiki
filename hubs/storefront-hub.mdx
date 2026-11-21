@@ -103,7 +103,7 @@ Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.m
   </Tab>
   <Tab title="Sitemap" icon="map">
 
-The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.xml`, `/sitemap-2.xml`, …). A queued job (`GenerateSitemapJob`, queue `seo` on connection `redis-jobs`, Horizon supervisor `supervisor-seo`) builds the files; a request never builds them. Each URL lists every store language as `xhtml:link` hreflang plus `x-default` (the default language), and `lastmod` when the record has one.
+The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.xml`, `/sitemap-2.xml`, …). A queued job (`GenerateSitemapJob`, queue `seo` on connection `redis-jobs`, Horizon supervisor `supervisor-seo`) builds the files; a request never builds them. Each URL lists every store language as `xhtml:link` hreflang plus `x-default` (the default language), and `lastmod` when the record has one. Products and categories are collected with the visibility rules of an anonymous visitor, so restricted products and categories are never listed. A variant whose parent is public is left out (its URL redirects to the parent, the canonical page); a variant without a public parent is listed with its own URL.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|

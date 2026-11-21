@@ -8,6 +8,7 @@ description: Release history and version updates for the B2Bware DataHub platfor
 ## Storefront Hub — sitemap v2
 
 - `/sitemap.xml` is now an index of sitemap files built in the background (queue `seo`). Every URL lists all store languages as hreflang alternates plus `x-default`, with the last modified date when known. Large shops are split into several files.
+- The sitemap lists only what an anonymous visitor can open. Products and categories restricted to certain customers or groups are left out, and a variant is listed through its parent (the canonical page) unless its parent is not public.
 - **Store › SEO › Sitemap** in admin: switch products, categories, pages and content entries on or off, leave paths out with `*` patterns, set URLs per file, follow the current build and preview the next one. Catalogue changes queue one rebuild a few minutes after the last change.
 - Admin API `GET|PUT /seo/sitemap`, `GET /seo/sitemap/preview`, `POST /seo/sitemap/regenerate` and MCP tools `get_sitemap_settings`, `update_sitemap_settings`, `preview_sitemap`, `regenerate_sitemap`.
 
