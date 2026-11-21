@@ -1589,6 +1589,10 @@
                   {
                     "title": "Store Setup — Überblick",
                     "path": "de/user-guide/store-setup/overview"
+                  },
+                  {
+                    "title": "SEO",
+                    "path": "de/user-guide/store-setup/seo"
                   }
                 ]
               },
