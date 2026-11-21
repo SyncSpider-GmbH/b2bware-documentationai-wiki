@@ -48,6 +48,8 @@ The resolved title is also in the platform SEO data (`title` next to `meta`, `li
 
 A product's canonical, `og:url`, hreflang alternates and `Product.url` always name its slug (`/{locale}/products/{slug}`), whatever URL the visitor used. Query strings (`?variant=`, tracking parameters) never reach the canonical. A product without a slug keeps the URL it was opened on. Opening a product by id when it has a slug answers **301** to the slug URL, with or without a URL rewrite row; the query string is kept on the redirect.
 
+The 404 page (`pages/not-found.blade.php`) gets `noindex, follow` and no canonical, `og:url`, hreflang alternates or BreadcrumbList, and its `$breadcrumbs` are *Home › Page not found*, so the requested path (for example another language's slug) never shows up as a label.
+
 ### Price visibility
 
 Structured data respects the price-visibility gate (§9.6): when the store hides prices until login, **no** prices appear in any `Offer`, `product:price:*` or `og:availability` tag. You get this automatically — never echo a raw price into a `<meta>` or `<script>` yourself.
