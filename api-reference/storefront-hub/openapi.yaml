@@ -17,6 +17,7 @@ tags:
   - name: Demo Catalogs
   - name: Info
   - name: Proposals
+  - name: Seo
   - name: Settings
   - name: Theme Translation Keys
   - name: Theme Uploads
@@ -543,6 +544,84 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/settings:
+    get:
+      tags:
+        - Seo
+      summary: Get store SEO settings
+      description: >
+        Store-wide indexing and default meta description. robots is the value in effect
+        (index or noindex); robots_explicit is false while nothing is stored and the
+        implicit index applies.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  robots: noindex
+                  robots_explicit: true
+                  indexable: false
+                  meta_description: Wholesale workwear for trade customers.
+    put:
+      tags:
+        - Seo
+      summary: Update store SEO settings
+      description: >
+        Send robots and/or meta_description. New stores start with noindex. Validation
+        errors return HTTP 400 and write nothing.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                robots:
+                  type: string
+                  enum: [index, noindex]
+                meta_description:
+                  type: string
+                  nullable: true
+                  maxLength: 320
+              example:
+                robots: index
+                meta_description: Wholesale workwear for trade customers.
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: The updated settings
+          content:
+            application/json: {}
+        '400':
+          description: Validation failed
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-hub/seo/robots-txt:
+    get:
+      tags:
+        - Seo
+      summary: Preview robots.txt
+      description: >
+        The robots.txt the primary storefront host serves. sitemap_url is null while the
+        store is noindex.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  url: https://shop.example.com/robots.txt
+                  sitemap_url: https://shop.example.com/sitemap.xml
+                  indexable: true
+                  body: "User-agent: *\nAllow: /\nDisallow: /*/cart\n\nSitemap: https://shop.example.com/sitemap.xml\n"
   /api/v1/apps/storefront-hub/url-rewrites:
     get:
       tags:

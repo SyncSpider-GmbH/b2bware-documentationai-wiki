@@ -101,6 +101,23 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store Setup → URL Rewrites**.
 
   </Tab>
+  <Tab title="SEO" icon="search">
+
+Store-wide indexing and the default meta description. The same values are edited in admin under **Store Setup → Features → Allow search engines to index your pages**.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/settings` | `robots` (`index` / `noindex`, the value in effect), `robots_explicit` (`false` while nothing is stored and the implicit `index` applies), `indexable`, `meta_description`. |
+| PUT | `/seo/settings` | Update `robots` and/or `meta_description` (max 320 characters, `null` clears). Send at least one key. Invalid input returns HTTP 400 and writes nothing. |
+| GET | `/seo/robots-txt` | Preview of the `robots.txt` the primary storefront host serves: `url`, `sitemap_url` (`null` while `noindex`), `indexable`, `body`. |
+
+`noindex` makes every storefront page send `<meta name="robots" content="noindex, …">`, serves a `robots.txt` that blocks all crawlers, and empties the sitemap. `index` allows crawling, keeps cart, checkout, account and sign-in paths disallowed, and lists the sitemap. The admin host always answers `robots.txt` with `Disallow: /`.
+
+New stores start with `noindex`; switch to `index` when the shop goes live. Stores created before this setting was stored explicitly keep their current behaviour (`index`).
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_seo_settings`, `update_seo_settings`, `get_robots_txt`.
+
+  </Tab>
   <Tab title="Sample catalogs" icon="box">
 
 Sample catalogs for a new store. These routes use the same admin session as the rest of this hub and do not take an extra permission. `DELETE` removes products that were loaded from a sample catalog. Products created any other way stay.
@@ -183,7 +200,8 @@ Public names match the theme `$store` bag. Underlying storage keys are noted whe
 | `variation_display_mode` | select (`table` / `dropdown`) | `table` | How configurable variants are presented. Stored as `product.variation_display_mode`. |
 | Default sorting attribute | number \| null | `null` | Optional product attribute id stored as `product.default_sort_attribute_id`. Applied on All Products and category listings when the URL has no `sort`. Direction is `product.default_sort_direction` (`asc` default, or `desc`). Only attributes flagged `use_for_sorting` are selectable, and a saved id that is no longer sortable is ignored. An explicit `sort` (including `relevance`) wins. Themes see the result as `$sort` (`<attribute_code>` or `-<attribute_code>`), not a new `$store` key. |
 | `branch_display_mode` | select (`children` / `products` / `both`) | `children` | Parent category pages with children. Stored as `categories.branch_display_mode`. |
-| `indexable` | boolean | `true` | Search engines may index. False when `seo.robots` is `noindex`. |
+| `indexable` | boolean | `true` | Search engines may index. Stored as `seo.robots` (`index` / `noindex`); new stores are created with `noindex`. A store with no stored value is indexable. See the **SEO** tab. |
+| `seo.meta_description` | text \| null | `null` | Store default meta description (max 320 characters), used when a page has none of its own. |
 
 </Expandable>
 
