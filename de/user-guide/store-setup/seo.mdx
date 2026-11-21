@@ -8,7 +8,7 @@ description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel un
 | Tab | Was Sie dort tun | Berechtigung |
 | --- | --- | --- |
 | **Indexing & robots.txt** | Suchmaschinen für den ganzen Shop zulassen oder sperren, die Shop-Beschreibung setzen und die robots.txt prüfen, die der Shop ausliefert | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **Meta texts** | SEO-Titel und -Beschreibung von Produkten und Kategorien pro Shop-Sprache bearbeiten | `product-hub.translations.view` / `product-hub.translations.update` |
+| **Meta texts** | SEO-Titel und -Beschreibung von Produkten, Kategorien, Builder-Seiten und Content-Einträgen pro Shop-Sprache bearbeiten | Produkte und Kategorien `product-hub.translations.view` / `.update`; Seiten `storefront-builder-hub.pages.update`; Content-Einträge `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
 | **Sitemap**, **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
 
@@ -24,7 +24,7 @@ URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › 
 
 ## Meta texts
 
-Wählen Sie **Products** oder **Categories** und dann eine **Language**:
+Wählen Sie **Products**, **Categories**, **Pages** oder **Content entries** (bei Content-Einträgen zusätzlich den **Content type**; nur Typen mit aktiviertem SEO erscheinen) und dann eine **Language**:
 
 - **Base text (all languages)** bearbeitet Titel und Beschreibung, die am Datensatz gespeichert sind. Jede Sprache ohne eigenen Text verwendet sie.
 - Eine **Shop-Sprache** bearbeitet nur diese Sprache. Lassen Sie ein Feld leer, um auf den Basistext zurückzufallen.
@@ -33,7 +33,19 @@ Wählen Sie **Products** oder **Categories** und dann eine **Language**:
 
 Der Bearbeiten-Dialog zählt Zeichen (Titel werden in Suchergebnissen nach etwa 60 Zeichen abgeschnitten, Beschreibungen nach etwa 160) und zeigt eine Suchergebnis-Vorschau mit der Shop-URL in dieser Sprache, auf dem Host, den Suchmaschinen sehen (Ihre eigene Domain, sobald sie aktiv ist, sonst die Shop-Subdomain).
 
-Die Texte sind dieselben Werte wie die SEO-Felder des Datensatzes und die Translations Table: Eine Änderung hier ist dort sichtbar und umgekehrt.
+### Dieselben Texte wie in den Editoren
+
+Meta texts hat keine eigenen Texte. Der Tab liest und schreibt die Felder, die auch die Editoren verwenden. Eine Änderung an einer Stelle ist deshalb an der anderen sichtbar, in jeder Sprache:
+
+| Datensatz | Wo Sie denselben Text sonst bearbeiten |
+| --- | --- |
+| Produkt, Kategorie | Der Tab **SEO** des Produkts bzw. der Kategorie. Er bearbeitet den Text der **Admin-Inhaltssprache** (Sprachauswahl im Header): in einer anderen Shop-Sprache deren eigenen Text, mit dem Basistext als Platzhalter; in der Systemsprache den Basistext, oder den eigenen Text der Systemsprache, falls es einen gibt. Ein Hinweis über den Feldern nennt die Sprache. URL-Key und Bild gelten immer für alle Sprachen. |
+| Builder-Seite | Page Builder › **Actions › SEO** bearbeitet den Basistext. Texte pro Sprache bearbeiten Sie in Meta texts (der Dialog verlinkt dorthin). |
+| Content-Eintrag | Die Karte **SEO** im Content-Eintrag-Editor. Sie folgt dem **Language**-Umschalter des Eintrags: *Default* bearbeitet den Basistext, eine Sprache ihren eigenen Text. |
+
+<Callout kind="info" collapsed="false">
+Den Seitentitel (`<title>`) einer Content-Eintrag-Seite setzt das Theme. SEO-Titel und -Beschreibung werden für die Meta-Beschreibung, Open Graph und die Suchergebnis-Vorschau verwendet.
+</Callout>
 
 ## URL rewrites
 
@@ -44,6 +56,7 @@ Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der eine
 | Fehler | Besser |
 | --- | --- |
 | Den Basistext in eine Sprache übersetzen | Den Basistext in der Standardsprache lassen und andere Sprachen als eigene Texte anlegen |
+| Im SEO-Tab eines Produkts arbeiten, während der Header eine andere Sprache zeigt, und erwarten, dass sich der Basistext ändert | Den Sprachhinweis über den Feldern prüfen; für den anderen Text die Inhaltssprache umstellen |
 | Indexierung im Live-Shop ausschalten, um eine Seite zu „verstecken“ | Die Indexierung gilt für den ganzen Shop; Einstellungen auf Seitenebene nutzen oder die Seite depublizieren |
 | Denselben Rewrite für jede Sprache anlegen | Ein Rewrite für alle Sprachen reicht; einen Sprach-Rewrite nur dort anlegen, wo diese Sprache ein anderes Ziel braucht |
 

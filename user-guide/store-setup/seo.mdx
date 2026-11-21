@@ -8,7 +8,7 @@ description: Store › SEO in admin — indexing and robots.txt, SEO titles and 
 | Tab | What you do there | Permission |
 | --- | --- | --- |
 | **Indexing & robots.txt** | Allow or block search engines for the whole store, set the store description, and check the robots.txt the shop serves | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **Meta texts** | Edit the SEO title and description of products and categories per store language | `product-hub.translations.view` / `product-hub.translations.update` |
+| **Meta texts** | Edit the SEO title and description of products, categories, builder pages and content entries per store language | Products and categories `product-hub.translations.view` / `.update`; pages `storefront-builder-hub.pages.update`; content entries `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Redirect old paths, for every language or for one store language | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
 | **Sitemap**, **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
 
@@ -24,7 +24,7 @@ URL rewrites moved from **Store Setup → URL Rewrites** to **Store › SEO › 
 
 ## Meta texts
 
-Pick **Products** or **Categories**, then a **Language**:
+Pick **Products**, **Categories**, **Pages** or **Content entries** (for content entries also the **Content type**; only types with SEO enabled are listed), then a **Language**:
 
 - **Base text (all languages)** edits the title and description stored on the record. Every language without its own text uses it.
 - A **store language** edits that language only. Leave a field empty to fall back to the base text.
@@ -33,7 +33,19 @@ Pick **Products** or **Categories**, then a **Language**:
 
 The edit dialog counts characters (titles are cut off after about 60 characters in search results, descriptions after about 160) and shows a search result preview with the shop URL in that language, on the host search engines see (your custom domain when it is active, otherwise the shop subdomain).
 
-The texts are the same values as the record's SEO fields and the Translations Table: a change here is visible there, and the other way round.
+### Same texts as in the editors
+
+Meta texts has no texts of its own. It reads and writes the fields the editors use, so a change in one place shows in the other, in every language:
+
+| Record | Where else you edit the same text |
+| --- | --- |
+| Product, category | The **SEO** tab of the product or category. It edits the text of the **admin content language** (the language picker in the header): in another store language that language's own text, with the base text as placeholder; in the system language the base text, or the system language's own text when it has one. A message above the fields names the language. URL key and image always apply to every language. |
+| Builder page | Page builder › **Actions › SEO** edits the base text. Texts per language are edited in Meta texts (the dialog links there). |
+| Content entry | The **SEO** card of the content entry editor. It follows the entry's **Language** switcher: *Default* edits the base text, a language its own text. |
+
+<Callout kind="info" collapsed="false">
+The page title (`<title>`) of a content entry page comes from the theme. The SEO title and description are used for the meta description, Open Graph and search result previews.
+</Callout>
 
 ## URL rewrites
 
@@ -44,6 +56,7 @@ The list shows a **Language** column: *All languages* or the one store language 
 | Mistake | Better practice |
 | --- | --- |
 | Translating the base text into one language | Keep the base text in the default language and add other languages as their own texts |
+| Editing a product's SEO tab while the header shows another language and expecting the base text to change | Check the language message above the fields; switch the content language to edit the other text |
 | Turning indexing off on a live shop to "hide" one page | Indexing is store-wide; use page-level settings or unpublish the page |
 | Creating the same rewrite for each language | One rewrite for every language is enough; add a language rewrite only where that language needs a different target |
 
