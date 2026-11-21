@@ -102,6 +102,18 @@ An optional `locale` (a store language such as `de-de`) limits a rewrite to URLs
 
 Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store Setup → URL Rewrites**.
 
+#### SEO meta texts per language
+
+Read and write the SEO title and description of products and categories per store language. These are the same values as `seo.meta_title` / `seo.meta_description` on the record (base text) and the Translations Table rows (per language), so a change here shows up in both places.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/meta-texts/{entity}` | List `product` or `category` rows with base text and translations. Query: `locale`, `status` (`all`, `untranslated`, `empty`; needs `locale`), `search` (name, slug, SKU), `page`, `per_page` (max 100) |
+| GET | `/seo/meta-texts/{entity}/{id}` | One row |
+| PUT | `/seo/meta-texts/{entity}/{id}` | Write `meta_title` / `meta_description` (max 120 / 320 characters). Without `locale` the base text is written; with a store language the translation. An empty value removes the translation, so that language uses the base text again. |
+
+The list also returns `locales` (`default` and `available[]` with `code` and `label`), so a client can offer the store languages without reading Settings. A `locale` that is not a store language answers **422**. Permissions: `product-hub.translations.view` / `product-hub.translations.update`. MCP: `list_seo_meta_texts`, `update_seo_meta_text`.
+
   </Tab>
   <Tab title="Sample catalogs" icon="box">
 

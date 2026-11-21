@@ -17,6 +17,7 @@ tags:
   - name: Demo Catalogs
   - name: Info
   - name: Proposals
+  - name: SEO
   - name: Settings
   - name: Theme Translation Keys
   - name: Theme Uploads
@@ -701,3 +702,134 @@ paths:
           description: Summary of updated/skipped counts per entity type
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/meta-texts/{entity}:
+    get:
+      tags:
+        - SEO
+      summary: List SEO meta texts
+      description: >
+        Products or categories with their base SEO title/description and the
+        translations per store language. Requires product-hub.translations.view.
+        `status` needs `locale`: `untranslated` lists records without their own
+        text in that language, `empty` records without any text (own or base).
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category]
+        - name: locale
+          in: query
+          schema:
+            type: string
+          example: de-de
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, untranslated, empty]
+        - name: search
+          in: query
+          description: Matches name, slug and (products) SKU.
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            maximum: 100
+      responses:
+        '200':
+          description: >
+            `data[]` rows (`id`, `entity`, `name`, `sku`, `slug`, `base`,
+            `translations` keyed by store language), `meta` pagination and
+            `locales` (`default`, `available[]`).
+          content:
+            application/json: {}
+        '400':
+          description: Invalid query parameters
+        '422':
+          description: The language is not a store language
+  /api/v1/apps/storefront-hub/seo/meta-texts/{entity}/{id}:
+    get:
+      tags:
+        - SEO
+      summary: Get SEO meta texts of one record
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One row in the list shape
+          content:
+            application/json: {}
+        '404':
+          description: Record not found
+    put:
+      tags:
+        - SEO
+      summary: Update SEO meta texts
+      description: >
+        Without `locale` the base `seo.meta_title`/`seo.meta_description` is
+        written. With a store language the translation is written; an empty
+        value removes it so the language falls back to the base text. Fields
+        left out are not changed. Requires product-hub.translations.update.
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locale:
+                  type: string
+                  nullable: true
+                  example: de-de
+                meta_title:
+                  type: string
+                  nullable: true
+                  maxLength: 120
+                meta_description:
+                  type: string
+                  nullable: true
+                  maxLength: 320
+              example:
+                locale: de-de
+                meta_title: Regenjacke für die Arbeit
+                meta_description: Wasserdichte, atmungsaktive Arbeitsjacke.
+      responses:
+        '200':
+          description: The updated row
+          content:
+            application/json: {}
+        '400':
+          description: Invalid body
+        '404':
+          description: Record not found
+        '422':
+          description: The language is not a store language
