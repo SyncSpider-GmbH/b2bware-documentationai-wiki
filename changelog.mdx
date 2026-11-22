@@ -3,6 +3,18 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-21" description="URL key patterns" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — slug patterns
+
+- **Store › SEO › Slug patterns** sets how URL keys are built per type: products (`{name}`, `{sku}`, `{brand}`, `{id}`), categories (`{name}`, `{parent}`, `{id}`), pages and content entries (`{title}`, `{id}`, `{type}`). Options: spell out umlauts, maximum length, block keys used twice. Try a pattern on a record and check any key for records or redirects that already use it.
+- **Duplicate URL keys** lists records sharing a key and fixes them: the oldest keeps the key, the others get their ID appended.
+- **Regenerate URL keys** applies the pattern to existing products, categories or pages (only missing, generated, or all keys) after a preview and a confirmation. Every changed key gets a 301 redirect from the old address.
+- **Generate missing paths** in URL rewrites now follows the patterns and spells out umlauts.
+- API under `/api/v1/apps/storefront-hub/seo/slug-patterns` and `/seo/slugs/*`, eight new MCP tools.
+
+</Update>
+
 <Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
 
 ## Admin — Store › SEO
