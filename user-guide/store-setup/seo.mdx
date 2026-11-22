@@ -10,7 +10,7 @@ description: Store › SEO in admin — indexing and robots.txt, SEO titles and 
 | **Indexing & robots.txt** | Allow or block search engines for the whole store, set the store description, and check the robots.txt the shop serves | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Meta texts** | Edit the SEO title and description of products, categories, builder pages and content entries per store language | Products and categories `product-hub.translations.view` / `.update`; pages `storefront-builder-hub.pages.update`; content entries `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Redirect old paths, for every language or for one store language | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
-| **Keyword research** | Suggest related keywords with search volume, competition and CPC (platform DataForSEO; daily quota) | `storefront-hub.seo.view` |
+| **Keyword research** | Suggest related keywords with search volume, competition and CPC (platform-metered; daily quota) | `storefront-hub.seo.view` |
 | **SEO health** | Traffic light per product and category, failing checks, nightly run and focus keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **404 log** | Storefront URLs that returned not found, hit counts, and redirects into working pages | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (redirects also need `storefront-hub.url-rewrites.manage`) |
 | **Sitemap**, **Structured data**, **Slug patterns** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
@@ -82,7 +82,7 @@ The list shows a **Language** column: *All languages* or the one store language 
 
 ## Keyword research
 
-**Store › SEO › Keyword research** suggests related search terms for a seed phrase. Each successful suggestion counts against a daily quota for your store. When keyword research is turned off or not configured on the platform, the tab explains that it is unavailable — nothing is charged and no upstream call runs.
+**Store › SEO › Keyword research** suggests related search terms for a seed phrase. Each successful suggestion counts against a daily quota for your store. When keyword research is not available yet, the tab shows a short message to contact support — nothing is charged and no upstream call runs.
 
 Results show keyword, search volume, competition and CPC only. Use them as ideas for focus keyphrases and meta texts; they do not change your catalog by themselves.
 

@@ -135,7 +135,7 @@ Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`; redirect a
 
 ## SEO keyword research (DataForSEO)
 
-Optional platform-metered keyword research. Credentials are platform env only (`DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` or `DATAFORSEO_API_KEY`). Kill switch: `STOREFRONT_SEO_DATAFORSEO_ENABLED`. Responses are transformed DTOs only (no raw upstream payloads). Fail closed when disabled, unconfigured, or over daily quota.
+Optional platform-metered keyword research. Credentials are platform env only (`DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` or `DATAFORSEO_API_KEY`). Kill switch: `STOREFRONT_SEO_DATAFORSEO_ENABLED`. Responses are transformed DTOs only (no raw upstream payloads). Fail closed when disabled, unconfigured, or over daily quota. **Tenant admin UI and `status.reason` never expose env names or the vendor** — merchants only see “Keyword research is not available yet. Contact support.”
 
 | Method | Path | Purpose |
 | --- | --- | --- |

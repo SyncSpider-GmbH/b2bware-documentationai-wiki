@@ -10,7 +10,7 @@ description: Store › SEO in der Admin — Indexierung und robots.txt, SEO-Tite
 | **Indexing & robots.txt** | Suchmaschinen für den ganzen Shop zulassen oder sperren, die Shop-Beschreibung setzen und die robots.txt prüfen, die der Shop ausliefert | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Meta texts** | SEO-Titel und -Beschreibung von Produkten, Kategorien, Builder-Seiten und Content-Einträgen pro Shop-Sprache bearbeiten | Produkte und Kategorien `product-hub.translations.view` / `.update`; Seiten `storefront-builder-hub.pages.update`; Content-Einträge `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
-| **Keyword research** | Verwandte Keywords mit Suchvolumen, Wettbewerb und CPC vorschlagen (Plattform-DataForSEO; Tageskontingent) | `storefront-hub.seo.view` |
+| **Keyword research** | Verwandte Keywords mit Suchvolumen, Wettbewerb und CPC vorschlagen (plattformseitig kontingentiert; Tageslimit) | `storefront-hub.seo.view` |
 | **SEO health** | Ampel pro Produkt und Kategorie, fehlende Checks, nächtlicher Lauf und Fokus-Keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **404 log** | Storefront-URLs mit Not-Found, Treffer und Weiterleitungen auf funktionierende Seiten | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (Weiterleitungen brauchen auch `storefront-hub.url-rewrites.manage`) |
 | **Sitemap**, **Structured data**, **Slug patterns** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
@@ -82,7 +82,7 @@ Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der eine
 
 ## Keyword research
 
-**Store › SEO › Keyword research** schlägt zu einer Seed-Phrase verwandte Suchbegriffe vor. Jeder erfolgreiche Vorschlag zählt gegen das Tageskontingent Ihres Shops. Wenn die Keyword-Recherche auf der Plattform ausgeschaltet oder nicht konfiguriert ist, erklärt der Tab, dass sie nicht verfügbar ist — es entstehen keine Kosten und kein Upstream-Aufruf.
+**Store › SEO › Keyword research** schlägt zu einer Seed-Phrase verwandte Suchbegriffe vor. Jeder erfolgreiche Vorschlag zählt gegen das Tageskontingent Ihres Shops. Wenn die Keyword-Recherche noch nicht verfügbar ist, zeigt der Tab eine kurze Meldung, Support zu kontaktieren — es entstehen keine Kosten und kein Upstream-Aufruf.
 
 Die Ergebnisse zeigen nur Keyword, Suchvolumen, Wettbewerb und CPC. Nutzen Sie sie als Ideen für Fokus-Keyphrases und Meta-Texte; der Katalog ändert sich dadurch nicht.
 
