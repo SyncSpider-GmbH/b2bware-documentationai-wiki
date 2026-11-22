@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen pro Shop-Sprache, URL-Rewrites und die SEO-Health-Ampel.
+description: Store › SEO in der Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen je Storesprache, URL-Rewrites, die SEO-Ampel und das 404-Protokoll.
 ---
 
 **Store › SEO** bündelt alles, was bestimmt, wie Suchmaschinen den Shop sehen. Der Bereich erscheint in der Sidebar unter **Store**, wenn Storefront Hub installiert ist. Jeder Tab braucht eine eigene Berechtigung, sodass ein Teammitglied nur die Tabs sieht, die es nutzen darf.
@@ -76,6 +76,20 @@ Jede Nacht um **02:00 Europe/Vienna** bewertet der Shop jedes Produkt und jede K
 
 Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der einen Shop-Sprache, auf die ein Rewrite beschränkt ist. Oben können Sie nach Sprache filtern. Im Dialog beschränkt **Language** einen neuen oder bearbeiteten Rewrite auf eine Shop-Sprache; leer lassen gilt für alle Sprachen. Ein Rewrite für eine Sprache hat Vorrang vor dem Rewrite für alle Sprachen auf demselben Pfad. Links in der Liste öffnen die Shop-URL in der Sprache des Rewrites.
 
+**Export CSV** lädt alle Rewrites herunter. **Import CSV** legt nur **eigene** (custom) Zeilen an oder aktualisiert sie (System-Zeilen von Produkten, Kategorien und Seiten werden übersprungen). Eine Vorschau zeigt, wie viele Zeilen angelegt, aktualisiert oder übersprungen würden, bevor Sie bestätigen. **Generate missing paths** kann bei großen Katalogen im Hintergrund laufen; aktualisieren Sie die Liste, wenn der Lauf fertig ist.
+
+## 404 log
+
+Wenn ein Shopper einen Storefront-Pfad öffnet, der nicht existiert, protokolliert der Shop das. Bot- und Scanner-Traffic wird getrennt gezählt und bläht die menschlichen Treffer nicht auf, solange der Bot-Filter an ist.
+
+**Store › SEO › 404 log** listet die Pfade mit den meisten Treffern zuerst. Sie können:
+
+- **Redirect** — einen custom URL-Rewrite vom fehlenden Pfad auf einen funktionierenden anlegen (301 oder 302). Braucht `storefront-hub.url-rewrites.manage`.
+- **Dismiss** — die Zeile aus dem Protokoll entfernen, ohne einen Rewrite anzulegen.
+- **Purge older than 90 days** — Zeilen löschen, deren letzter Treffer außerhalb des Aufbewahrungsfensters liegt.
+
+Weitergeleitete Zeilen zeigen den Chip *Redirected*. Unter **URL rewrites** bearbeiten Sie den Rewrite danach.
+
 ## Häufige Fehler
 
 | Fehler | Besser |
@@ -84,6 +98,8 @@ Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der eine
 | Im SEO-Tab eines Produkts arbeiten, während der Header eine andere Sprache zeigt, und erwarten, dass sich der Basistext ändert | Den Sprachhinweis über den Feldern prüfen; für den anderen Text die Inhaltssprache umstellen |
 | Indexierung im Live-Shop ausschalten, um eine Seite zu „verstecken“ | Die Indexierung gilt für den ganzen Shop; Einstellungen auf Seitenebene nutzen oder die Seite depublizieren |
 | Denselben Rewrite für jede Sprache anlegen | Ein Rewrite für alle Sprachen reicht; einen Sprach-Rewrite nur dort anlegen, wo diese Sprache ein anderes Ziel braucht |
+| 404-Pfade mit vielen Treffern nach einer Katalog-Umbenennung ignorieren | Den alten Pfad zuerst aus dem 404-Protokoll weiterleiten, bevor Suchmaschinen die Seite fallen lassen |
+| CSV-Import, der Produkt-System-Rewrites überschreiben soll | Importiert werden nur custom-Zeilen; Produkt-Slugs über Generate missing paths oder den Produkt-SEO-Tab ändern |
 
 ## Verwandtes
 
