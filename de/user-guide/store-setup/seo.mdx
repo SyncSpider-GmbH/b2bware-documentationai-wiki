@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO in der Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen je Storesprache, URL-Rewrites, die SEO-Ampel und das 404-Protokoll.
+description: Store › SEO in der Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen je Storesprache, URL-Rewrites, Keyword-Recherche, die SEO-Ampel und das 404-Protokoll.
 ---
 
 **Store › SEO** bündelt alles, was bestimmt, wie Suchmaschinen den Shop sehen. Der Bereich erscheint in der Sidebar unter **Store**, wenn Storefront Hub installiert ist. Jeder Tab braucht eine eigene Berechtigung, sodass ein Teammitglied nur die Tabs sieht, die es nutzen darf.
@@ -10,8 +10,10 @@ description: Store › SEO in der Admin — Indexierung und robots.txt, SEO-Tite
 | **Indexing & robots.txt** | Suchmaschinen für den ganzen Shop zulassen oder sperren, die Shop-Beschreibung setzen und die robots.txt prüfen, die der Shop ausliefert | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Meta texts** | SEO-Titel und -Beschreibung von Produkten, Kategorien, Builder-Seiten und Content-Einträgen pro Shop-Sprache bearbeiten | Produkte und Kategorien `product-hub.translations.view` / `.update`; Seiten `storefront-builder-hub.pages.update`; Content-Einträge `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
+| **Keyword research** | Verwandte Keywords mit Suchvolumen, Wettbewerb und CPC vorschlagen (Plattform-DataForSEO; Tageskontingent) | `storefront-hub.seo.view` |
 | **SEO health** | Ampel pro Produkt und Kategorie, fehlende Checks, nächtlicher Lauf und Fokus-Keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **Sitemap**, **Structured data**, **Slug patterns**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
+| **404 log** | Storefront-URLs mit Not-Found, Treffer und Weiterleitungen auf funktionierende Seiten | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (Weiterleitungen brauchen auch `storefront-hub.url-rewrites.manage`) |
+| **Sitemap**, **Structured data**, **Slug patterns** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › URL rewrites** umgezogen. Alte Links und Lesezeichen funktionieren weiter: Sie öffnen den neuen Tab.
@@ -78,6 +80,12 @@ Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der eine
 
 **Export CSV** lädt alle Rewrites herunter. **Import CSV** legt nur **eigene** (custom) Zeilen an oder aktualisiert sie (System-Zeilen von Produkten, Kategorien und Seiten werden übersprungen). Eine Vorschau zeigt, wie viele Zeilen angelegt, aktualisiert oder übersprungen würden, bevor Sie bestätigen. **Generate missing paths** kann bei großen Katalogen im Hintergrund laufen; aktualisieren Sie die Liste, wenn der Lauf fertig ist.
 
+## Keyword research
+
+**Store › SEO › Keyword research** schlägt zu einer Seed-Phrase verwandte Suchbegriffe vor. Jeder erfolgreiche Vorschlag zählt gegen das Tageskontingent Ihres Shops. Wenn die Keyword-Recherche auf der Plattform ausgeschaltet oder nicht konfiguriert ist, erklärt der Tab, dass sie nicht verfügbar ist — es entstehen keine Kosten und kein Upstream-Aufruf.
+
+Die Ergebnisse zeigen nur Keyword, Suchvolumen, Wettbewerb und CPC. Nutzen Sie sie als Ideen für Fokus-Keyphrases und Meta-Texte; der Katalog ändert sich dadurch nicht.
+
 ## 404 log
 
 Wenn ein Shopper einen Storefront-Pfad öffnet, der nicht existiert, protokolliert der Shop das. Bot- und Scanner-Traffic wird getrennt gezählt und bläht die menschlichen Treffer nicht auf, solange der Bot-Filter an ist.
@@ -100,6 +108,7 @@ Weitergeleitete Zeilen zeigen den Chip *Redirected*. Unter **URL rewrites** bear
 | Denselben Rewrite für jede Sprache anlegen | Ein Rewrite für alle Sprachen reicht; einen Sprach-Rewrite nur dort anlegen, wo diese Sprache ein anderes Ziel braucht |
 | 404-Pfade mit vielen Treffern nach einer Katalog-Umbenennung ignorieren | Den alten Pfad zuerst aus dem 404-Protokoll weiterleiten, bevor Suchmaschinen die Seite fallen lassen |
 | CSV-Import, der Produkt-System-Rewrites überschreiben soll | Importiert werden nur custom-Zeilen; Produkt-Slugs über Generate missing paths oder den Produkt-SEO-Tab ändern |
+| Das Tageskontingent mit sehr breiten Seeds verbrauchen | Mit einem präzisen Seed starten und dann verfeinern; gleiche Seeds nutzen den Cache erneut |
 
 ## Verwandtes
 
