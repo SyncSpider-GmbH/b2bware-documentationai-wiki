@@ -3172,3 +3172,236 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-builder-hub/content-types/{id}/taxonomies/{field}:
+    get:
+      tags:
+        - Content Taxonomies
+      summary: Read ordered content taxonomy
+      description: >-
+        Read stable keys, names, hierarchy, archival state and optimistic
+        revision. Optional preview=1 returns safe public widget HTML using the
+        same maintained terms and renderer as the storefront.
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          example: '{{installation_key}}'
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: field
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: preview
+          in: query
+          schema: {type: boolean, default: false}
+          description: Include safe public widget HTML; hidden and restricted sources render empty.
+        - name: display
+          in: query
+          schema: {type: string, enum: [list, cards, tags], default: list}
+        - name: subtree
+          in: query
+          schema: {type: string}
+          description: Optional stable category key limiting the displayed branch.
+        - name: includeDescendants
+          in: query
+          schema: {type: boolean, default: false}
+          description: Include descendants when a visitor follows a category filter link.
+        - name: showDescription
+          in: query
+          schema: {type: boolean, default: true}
+        - name: locale
+          in: query
+          schema: {type: string, maxLength: 16}
+          description: Locale for preview filter links; defaults to the current locale.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [content_type_id, field, label, kind, terms, revision, removal_policy]
+                properties:
+                  content_type_id: {type: integer}
+                  field: {type: string}
+                  label: {type: string}
+                  kind: {type: string, enum: [category, tags]}
+                  revision: {type: string, pattern: '^[a-f0-9]{64}$'}
+                  removal_policy: {type: string, enum: [archive_preserving_assignments]}
+                  html:
+                    type: string
+                    description: Present only for preview=1.
+                  terms:
+                    type: array
+                    items:
+                      type: object
+                      required: [slug, name, description, short_name, parent, archived]
+                      properties:
+                        slug: {type: string, description: Stable assignment key; never normalize existing keys.}
+                        name: {type: string}
+                        description: {type: string}
+                        short_name: {type: string}
+                        parent: {type: string, nullable: true}
+                        archived: {type: boolean}
+
+    post:
+      tags:
+        - Content Taxonomies
+      summary: Change taxonomy term
+      description: >-
+        Create, rename, move/reorder, archive or restore one field-scoped term.
+        Read the current revision first. Archive requires confirmed=true and
+        preserves existing assignments and revisions.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision, action]
+              properties:
+                revision:
+                  type: string
+                  pattern: '^[a-f0-9]{64}$'
+                action:
+                  type: string
+                  enum: [create, update, move, archive, restore]
+                term:
+                  type: string
+                  maxLength: 255
+                  description: Required for all actions except create; use the returned stable key.
+                name:
+                  type: string
+                  maxLength: 255
+                  description: Required for create and update.
+                description:
+                  type: string
+                  maxLength: 4000
+                short_name:
+                  type: string
+                  maxLength: 255
+                parent:
+                  type: string
+                  nullable: true
+                  description: Category parent key from this field; tags cannot have a parent.
+                before:
+                  type: string
+                  nullable: true
+                  description: Destination sibling key; null appends to that sibling list.
+                confirmed:
+                  type: boolean
+                  description: Must be true for archive; entries and revision assignments are retained.
+              example:
+                revision: '{{taxonomy_revision}}'
+                action: create
+                name: Prepared topic
+                parent: null
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          example: '{{installation_key}}'
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: field
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '409':
+          description: Terms changed in another editor; read the new revision and retry.
+        '422':
+          description: Invalid action, parent, sibling, cyclic move or missing archive confirmation.
+        '403':
+          description: Missing content type view or update permission.
+        '404':
+          description: Content type or taxonomy field not found in this tenant.
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [content_type_id, field, label, kind, terms, revision, removal_policy]
+                properties:
+                  content_type_id: {type: integer}
+                  field: {type: string}
+                  label: {type: string}
+                  kind: {type: string, enum: [category, tags]}
+                  revision: {type: string, pattern: '^[a-f0-9]{64}$'}
+                  removal_policy: {type: string, enum: [archive_preserving_assignments]}
+                  html:
+                    type: string
+                    description: Present only for preview=1.
+                  terms:
+                    type: array
+                    items:
+                      type: object
+                      required: [slug, name, description, short_name, parent, archived]
+                      properties:
+                        slug: {type: string, description: Stable assignment key; never normalize existing keys.}
+                        name: {type: string}
+                        description: {type: string}
+                        short_name: {type: string}
+                        parent: {type: string, nullable: true}
+                        archived: {type: boolean}
+
+  /api/v1/apps/storefront-builder-hub/content-types/{id}/taxonomies/{field}/impact:
+    get:
+      tags:
+        - Content Taxonomies
+      summary: Taxonomy archival impact
+      description: >-
+        Requires content-types.view and content-entries.view. Counts only
+        readable entries and revisions, including descendants. No assignments
+        are deleted.
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          example: '{{installation_key}}'
+        - name: term
+          in: query
+          required: true
+          schema:
+            type: string
+          example: '{{term_key}}'
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: field
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [entries, revisions, terms, removal_policy]
+                properties:
+                  entries: {type: integer, minimum: 0}
+                  revisions: {type: integer, minimum: 0}
+                  terms: {type: integer, minimum: 1}
+                  removal_policy: {type: string, enum: [archive_preserving_assignments]}

@@ -13,6 +13,24 @@ PDF export is asynchronous: you queue an export, poll its status, and download t
 
 **Base URL:** `api/v1/apps/storefront-builder-hub/`
 
+## Managed content categories and tags
+
+Each configured category/tag field appears under **Content → [Content Type]**, even before entries exist. **Entries** opens the existing content list. Separate fields keep their configured names and identities. Categories form ordered trees; tags form ordered flat lists. Create terms, rename them, move category subtrees, reorder siblings or roots, and search. Drag and drop has Move-dialog and up/down-button alternatives.
+
+Entry editors select maintained terms. Renaming and moving preserve assignments, translations and historical revisions. Archive confirms the impact and keeps assignments and labels; archived terms disappear from new selections and public navigation. Restore is available, including restoring historical entry revisions with their original assignments. Existing free-form tag values remain compatible and keep their original keys.
+
+The **Content categories and tags** widget is available on web Pages and Theme Pages. Choose a content type and field by name, then a hierarchy list, cards or tag links. Optionally select a category subtree and explicitly include descendant content in its links. PDF/document groups and emails do not support this navigation widget. Commerce category cards remain separate.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/content-types/{id-or-slug}/taxonomies/{field}` | Ordered terms and current revision; optional `preview=1` returns public widget HTML |
+| GET | `/content-types/{id-or-slug}/taxonomies/{field}/impact?term={key}` | Readable entry/revision and descendant impact |
+| POST | `/content-types/{id-or-slug}/taxonomies/{field}` | `create`, `update`, `move`, `archive`, or `restore` |
+
+Reads need `storefront-builder-hub.content-types.view`; writes also need `.content-types.update`; impact additionally needs `.content-entries.view`. Legacy tag discovery requires entry-read permission. Supply the revision returned by the latest read. Conflicting writes return 409. Invalid parent/subtree moves or unsupported input return 422. Archive requires `confirmed: true` and never deletes assignments. Move uses nullable `parent` and nullable `before` keys from the same field. Names can change; keys remain stable.
+
+MCP exposes `get_content_taxonomy`, `get_content_taxonomy_impact`, and `change_content_taxonomy` on both supported surfaces. `get_page_builder_schema` documents the web-only `content-taxonomy` widget.
+
 ## Content types and related records
 
 In **Storefront Builder → Content Types**, the **Relationships** column lists the configured relationship labels and target types available to your role. The list also shows the type description and its visible active-entry count. Use **Add Filter → Linked target type** to find types linked to a particular kind of record. **Content entries** browses across readable types or narrows the list to one selected type. Entry rows show the name, description, linked records, publication status and dates.
