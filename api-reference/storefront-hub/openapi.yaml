@@ -930,7 +930,8 @@ paths:
         its token are returned. With the token of an unchanged diff the run is queued
         (HTTP 202) and every changed key gets a 301 from the old path; HTTP 200 when there
         is nothing to change, 409 when the keys changed since the preview or a run is in
-        progress. Keys that start a URL rewrite of another record count as taken.
+        progress. Keys that start a URL rewrite of another record count as taken; a
+        current key that is a free numbered form of the new key ({key}-17) is kept.
         Permission storefront-hub.seo.manage, 20 requests per minute.
       requestBody:
         content:

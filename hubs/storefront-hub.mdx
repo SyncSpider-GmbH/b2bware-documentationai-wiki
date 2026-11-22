@@ -124,7 +124,7 @@ The patterns drive `POST /url-rewrites/generate-paths` and the regeneration. Key
 | GET | `/seo/slugs/duplicates` | Records sharing a key (categories per parent), oldest first |
 | POST | `/seo/slugs/duplicates/fix` | Oldest keeps the key, others move to `{key}-{id}`; up to 200 per call, optional `slug`, `dry_run` |
 | GET | `/seo/slugs/regenerate` | State of the last run (`idle`, `queued`, `running`, `done`, `failed`; a run silent for 2 hours shows `failed`) |
-| POST | `/seo/slugs/regenerate` | Without `confirm`: diff and token for `entity` and `scope` (`missing`, `generated`, `all`). With the token: queued run (202), 301 from every old path; 409 when keys changed or a run is in progress |
+| POST | `/seo/slugs/regenerate` | Without `confirm`: diff and token for `entity` and `scope` (`missing`, `generated`, `all`). Keys that already are a free numbered form of the new key (`{key}-17`) stay. With the token: queued run (202), 301 from every old path; 409 when keys changed or a run is in progress |
 
 With `enforce_unique` on, saving a product, category or builder page on a key another record of the same type uses fails validation on `seo.slug` / `url_key`. A key where a URL rewrite of another record starts counts as taken, because rewrites win over live paths.
 
