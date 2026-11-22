@@ -29,6 +29,8 @@ The **Content categories and tags** widget is available on web Pages and Theme P
 
 Reads need `storefront-builder-hub.content-types.view`; writes also need `.content-types.update`; impact additionally needs `.content-entries.view`. Legacy tag discovery requires entry-read permission. Supply the revision returned by the latest read. Conflicting writes return 409. Invalid parent/subtree moves or unsupported input return 422. Archive requires `confirmed: true` and never deletes assignments. Move uses nullable `parent` and nullable `before` keys from the same field. Names can change; keys remain stable.
 
+Nested object and repeatable-group fields appear with their group labels. Their API and Builder source keys use qualified definition paths such as `details.topics` or `references.tags`. Repeatable rows share one maintained field; row indices are not term-source identities. Hidden parent groups exclude their terms from public output.
+
 MCP exposes `get_content_taxonomy`, `get_content_taxonomy_impact`, and `change_content_taxonomy` on both supported surfaces. `get_page_builder_schema` documents the web-only `content-taxonomy` widget.
 
 ## Content types and related records

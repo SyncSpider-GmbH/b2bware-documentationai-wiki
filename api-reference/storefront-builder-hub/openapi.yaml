@@ -3193,6 +3193,7 @@ paths:
             type: string
           required: true
         - name: field
+          description: Qualified definition path, such as topics or references.tags; repeatable row indices are excluded.
           in: path
           schema:
             type: string
@@ -3318,6 +3319,7 @@ paths:
             type: string
           required: true
         - name: field
+          description: Qualified definition path, such as topics or references.tags; repeatable row indices are excluded.
           in: path
           schema:
             type: string
@@ -3388,6 +3390,7 @@ paths:
             type: string
           required: true
         - name: field
+          description: Qualified definition path, such as topics or references.tags; repeatable row indices are excluded.
           in: path
           schema:
             type: string

@@ -610,3 +610,5 @@ Password and JSON field values are omitted from shop view data. Media `url` is t
     @endforeach
 </nav>
 ```
+
+Nested field sources use qualified definition paths, for example `details.topics` or `references.topics`. Repeatable rows share that definition; row indices are never part of the source key. Hidden ancestor groups exclude the source from public output.
