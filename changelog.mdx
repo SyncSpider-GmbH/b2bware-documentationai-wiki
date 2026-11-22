@@ -3,6 +3,19 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-22" description="SEO health traffic light" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — SEO health
+
+- **Store › SEO › SEO health** lists product and category scores (0–100) per store language with Good / Needs work / Poor bands, blockers that cap at Poor, filters and the most frequent problems.
+- Product and category lists show an **SEO score** column; product, category and content entry editors show a live panel that re-checks while you type and can save a focus keyphrase.
+- A nightly job at 02:00 Europe/Vienna scores every product and category in every store language; **Run check now** queues the same job.
+- API under `/api/v1/apps/storefront-hub/seo/rules`, `/seo/analyze`, `/seo/scores`, `/seo/health`, `/seo/health/run` and `/seo/keyphrase`, plus MCP tools `get_seo_rules`, `analyze_seo`, `list_seo_health_issues`, `run_seo_health` and `set_seo_keyphrase`.
+
+See [SEO](/user-guide/store-setup/seo).
+
+</Update>
+
 <Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
 
 ## Admin — Store › SEO

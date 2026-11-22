@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen pro Shop-Sprache sowie URL-Rewrites pro Sprache.
+description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen pro Shop-Sprache, URL-Rewrites und die SEO-Health-Ampel.
 ---
 
 **Store › SEO** bündelt alles, was bestimmt, wie Suchmaschinen den Shop sehen. Der Bereich erscheint in der Sidebar unter **Store**, wenn Storefront Hub installiert ist. Jeder Tab braucht eine eigene Berechtigung, sodass ein Teammitglied nur die Tabs sieht, die es nutzen darf.
@@ -10,7 +10,8 @@ description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel un
 | **Indexing & robots.txt** | Suchmaschinen für den ganzen Shop zulassen oder sperren, die Shop-Beschreibung setzen und die robots.txt prüfen, die der Shop ausliefert | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Meta texts** | SEO-Titel und -Beschreibung von Produkten, Kategorien, Builder-Seiten und Content-Einträgen pro Shop-Sprache bearbeiten | Produkte und Kategorien `product-hub.translations.view` / `.update`; Seiten `storefront-builder-hub.pages.update`; Content-Einträge `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
-| **Sitemap**, **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
+| **SEO health** | Ampel pro Produkt und Kategorie, fehlende Checks, nächtlicher Lauf und Fokus-Keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Sitemap**, **Structured data**, **Slug patterns**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › URL rewrites** umgezogen. Alte Links und Lesezeichen funktionieren weiter: Sie öffnen den neuen Tab.
@@ -46,6 +47,30 @@ Meta texts hat keine eigenen Texte. Der Tab liest und schreibt die Felder, die a
 <Callout kind="info" collapsed="false">
 Den Seitentitel (`<title>`) einer Content-Eintrag-Seite setzt das Theme. SEO-Titel und -Beschreibung werden für die Meta-Beschreibung, Open Graph und die Suchergebnis-Vorschau verwendet.
 </Callout>
+
+## SEO health
+
+Jedes Produkt und jede Kategorie erhält einen Score von 0 bis 100 für SEO-Titel, Beschreibung, URL-Key, Bilder und Texte in jeder Shop-Sprache. Die Bänder sind **Good** (70–100), **Needs work** (40–69) und **Poor** (0–39). Ein Blocker wie ein fehlender Titel oder eine ungültige Produktkennung begrenzt den Score auf 39 (Poor).
+
+### Wo der Score erscheint
+
+- **Store › SEO › SEO health** — Überblick nach Band, häufigste Probleme, Filter (Datensatztyp, Bewertung, Problem, Sprache, Suche) und eine Liste mit den fehlgeschlagenen Checks. **Open** springt zum SEO-Tab des Produkts oder der Kategorie.
+- **Produkt- und Kategorie-Listen** — eine Spalte **SEO score** für alle mit `storefront-hub.seo.view`.
+- **Produkt-SEO-Tab, Kategorie-SEO-Tab und Content-Entry-SEO-Karte** — ein Live-Panel, das beim Tippen neu prüft. Es zeigt Score, Probleme und eine **Fokus-Keyphrase**, die Sie speichern können (`storefront-hub.seo.manage` und ein gespeicherter Datensatz). Die Suchvorschau nutzt den Shop-Host, den Suchmaschinen sehen.
+
+Builder-Seiten werden nur in Entwürfen bewertet und sind nicht Teil des nächtlichen Laufs. Content-Entries zeigen das Live-Panel, landen aber ebenfalls nicht in den nächtlichen Scores.
+
+### Nächtlicher Check
+
+Jede Nacht um **02:00 Europe/Vienna** bewertet der Shop jedes Produkt und jede Kategorie in jeder Shop-Sprache. **Run check now** (manage) stellt denselben Job in die Warteschlange; während er läuft zeigt der Status-Chip *Queued* oder *Running*, und die Liste aktualisiert sich, wenn er fertig ist. Scores aus dem Editor überschreiben den nächtlichen Wert für diesen Datensatz und diese Sprache.
+
+### Häufige Fehler
+
+| Fehler | Besser |
+| --- | --- |
+| Bei jedem Produkt einen perfekten 100er anstreben | Zuerst Blocker beheben (fehlender Titel, ungültige GTIN), dann die Probleme mit dem höchsten Gewicht |
+| Eine Fokus-Keyphrase setzen, die nie in Titel oder Beschreibung vorkommt | Die Keyphrase in SEO-Titel oder -Beschreibung aufnehmen oder die Keyphrase ändern |
+| Builder-Seiten oder Content-Entries in der Health-Liste erwarten | Das Live-Panel am Eintrag nutzen; die nächtliche Liste enthält nur Produkte und Kategorien |
 
 ## URL rewrites
 
