@@ -15,6 +15,14 @@ PDF export is asynchronous: you queue an export, poll its status, and download t
 
 ## Content types and related records
 
+### Theme Pages previews and slots
+
+The bundled content listing and detail templates provide `content-top` and `content-bottom` around their content. Open **Storefront Builder → Theme Pages → Content Listing** or **Content Detail** to edit slots declared by your content templates. **Preview content type** selects the type's real listing URL or a public example entry. Detail preview requires an entry visible to anonymous visitors. Saving slot content applies to all content types using the same template; choosing another preview type does not create a separate layout.
+
+The Slots API accepts the scanner's exact `page_key`, including `__content-listing`, `__content-detail` and `__custom-page`. Individual CMS pages are edited through **Pages**. The Theme Editor manifest includes `preview_targets`, each with a type key, label and localized preview path and URL. Unavailable previews have null paths and URLs.
+
+Page content takes precedence over global content, with the current locale before a locale-neutral record in each scope. Global fallback is intentional even for slots declared inside a page. Publishing a `content-top` slot with `page_key: "global"` can show it on every page that declares that slot key. Use the exact page key for content that belongs only on one template.
+
 In **Storefront Builder → Content Types**, the **Relationships** column lists the configured relationship labels and target types available to your role. The list also shows the type description and its visible active-entry count. Use **Add Filter → Linked target type** to find types linked to a particular kind of record. **Content entries** browses across readable types or narrows the list to one selected type. Entry rows show the name, description, linked records, publication status and dates.
 
 Open a type and choose **Add relationship** in the **Fields** card. Choose the target kinds, whether a record is required, and whether each entry may link one or several records. New relationships derive their display name from the target kind. An optional distinction allows a custom label. Saved relationship codes and labels remain stable. Remove an unused relationship from the **Relationships** section. A relationship used by an entry or saved revision stays in place.

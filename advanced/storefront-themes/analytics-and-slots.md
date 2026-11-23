@@ -128,6 +128,10 @@ A module receives the surrounding surface's variables plus whatever it computes 
 
 ### Owner-authored content slots
 
+Owner content resolves current page + current locale, current page + no locale, `global` + current locale, then `global` + no locale. Global fallback also applies to page-declared slots. A `content-top` record published under `global` can appear on every page declaring that key. Use the exact scanned page key for template-specific content, including `__content-listing`, `__content-detail` and `__custom-page`.
+
+Content templates share slot content across their routable content types. The Theme Pages editor lets you select a preview type and opens its actual listing URL or a public example entry. Preview selection does not change slot scope. CMS pages are edited individually through Pages; their shared shell is hidden from Theme Pages.
+
 Besides module contributions, a slot also renders any CMS content a shop manager has assigned to its key in the admin block builder (for the current tenant + locale). Slots are discovered automatically by scanning `@storefrontSlot('key')` across the theme's blades — that scan is the source of truth, so `theme.json`'s `"slots"` map is informational only. The bundled theme gives **every** editable page a consistent pair of owner regions plus a few page-specific zones, which powers the admin "Theme Pages" area:
 
 - `content-top` / `content-bottom` — the standard top-of-content and bottom-of-content regions on **every** editable page: catalog (`products`, `product`, `categories`, `category`), `cart`, `checkout`, `favorites`, all account pages (`account/index`, `account/profile`, `account/orders`, `account/order`, `account/shipping-addresses`, `account/billing-addresses`, `account/quick-order`, `account/catalog-export`), `__custom-page`, `proposal-preview`, `guest-order`, `customer-selection`, and the auth pages (`login`, `register`, `forgot-password`, `reset-password`, `verify-email`, `logout` — top only).

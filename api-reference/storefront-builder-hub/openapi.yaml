@@ -2358,12 +2358,19 @@ paths:
       tags:
         - Slots
       summary: Store
+      description: >-
+        Use the exact scanned page_key, including __content-listing,
+        __content-detail or __custom-page. Global content intentionally falls
+        back on every page declaring the same slot_key.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example: {}
+              example:
+                slot_key: content-top
+                page_key: __content-listing
+                status: draft
       parameters:
         - name: Content-Type
           in: header
@@ -2395,12 +2402,19 @@ paths:
       tags:
         - Slots
       summary: Update
+      description: >-
+        Use the exact scanned page_key, including __content-listing,
+        __content-detail or __custom-page. Global content intentionally falls
+        back on every page declaring the same slot_key.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              example: {}
+              example:
+                slot_key: content-top
+                page_key: __content-listing
+                status: draft
       parameters:
         - name: Content-Type
           in: header
@@ -2437,6 +2451,11 @@ paths:
       tags:
         - Theme Editor
       summary: Manifest
+      description: >-
+        Content templates expose preview_targets with key, label, preview_path
+        and preview_url for each routable public type. A missing public detail
+        sample has null preview paths. Preview selection does not change
+        template slot scope.
       responses:
         '200':
           description: Successful response
