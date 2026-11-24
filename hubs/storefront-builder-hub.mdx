@@ -29,7 +29,7 @@ Assignments reuse the existing Theme Pages slot documents and page/language prec
 | --- | --- | --- |
 | GET, POST | `/menus` | Paginated menu list and creation. |
 | GET, PUT, DELETE | `/menus/{id}` | Read, edit or delete an unused menu. Handles remain immutable. |
-| GET | `/menus/{id}/usage` | Page, slot and tenant section references. |
+| GET | `/menus/{id}/usage` | Page, block, slot and tenant section references. |
 | GET | `/menus/resolve/{handle}` | Visitor-safe resolved menu preview. |
 | GET | `/builder/menus/categories` | Product category search and selected-label hydration. |
 | GET | `/builder/menus/targets` | Content targets by `kind`, with type/field selection and flat pagination. |
@@ -39,6 +39,8 @@ Assignments reuse the existing Theme Pages slot documents and page/language prec
 Target search requires menu and content-type view permissions; entry discovery additionally requires content-entry view. Position reads require menu and slot view. Position writes require menu view and the action-specific slot create/update/delete grant. Rule-based product collections are a separate feature.
 
 Menu query and top-level menu-field validation return 400. Invalid nested `items_json` returns structured 422 errors, including `errors.items_json` and an opaque `error_reference`. Target discovery and position request validation use 422. Missing menus or unavailable content targets return 404; deleting an in-use menu or saving a conflicting position returns 409.
+
+Saving pages, blocks, theme slots and tenant-owned reusable sections rejects newly introduced menu-widget references to missing menus with 422. Previously saved missing references can remain during edits or be removed. Usage results distinguish `page`, `block`, `slot` and `section`; block details require `storefront-builder-hub.blocks.view`. Without access to a source, its usage retains its kind with an empty ID and the label **Restricted usage**.
 
 ### Menu item targets
 

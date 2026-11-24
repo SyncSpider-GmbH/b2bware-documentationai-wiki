@@ -191,7 +191,7 @@ paths:
             application/json: {}
     post:
       tags:
-        - Blocks
+      - Blocks
       summary: Store
       requestBody:
         content:
@@ -200,16 +200,21 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
   /api/v1/apps/storefront-builder-hub/blocks/render-types/list:
     get:
       tags:
@@ -248,7 +253,7 @@ paths:
             application/json: {}
     put:
       tags:
-        - Blocks
+      - Blocks
       summary: Update
       requestBody:
         content:
@@ -257,21 +262,26 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
     delete:
       tags:
         - Blocks
@@ -1885,16 +1895,14 @@ paths:
             application/json: {}
     post:
       tags:
-        - Library Sections
+      - Library Sections
       summary: Store
-      description: >-
-        Save one web section, printable group, or email section in section_json.
-        The server determines kind from the root. Email frames have tenant scope
-        and a section root with props.emailFramePart set to header or footer.
-        Email content sections have tenant scope and props.emailSection set to true.
-        For a document group that uses
-        the destination dataset, send dataset_root and dataset_render_mode (each
-        or once).
+      description: Save one web section, printable group, or email section in section_json. The server determines
+        kind from the root. Email frames have tenant scope and a section root with props.emailFramePart set
+        to header or footer. Email content sections have tenant scope and props.emailSection set to true.
+        For a document group that uses the destination dataset, send dataset_root and dataset_render_mode
+        (each or once). For tenant-owned sections, newly introduced menu-widget references must identify an existing menu; a missing
+        handle returns 422. Updates may retain or remove previously saved missing references.
       requestBody:
         content:
           application/json:
@@ -1902,16 +1910,19 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
   /api/v1/apps/storefront-builder-hub/library-sections/{id}:
     get:
       tags:
@@ -1930,12 +1941,12 @@ paths:
             application/json: {}
     put:
       tags:
-        - Library Sections
+      - Library Sections
       summary: Update
-      description: >-
-        Update entry metadata or content. Keep the saved kind. For printable
-        groups, dataset_root and dataset_render_mode can be set or cleared
-        together.
+      description: Update entry metadata or content. Keep the saved kind. For printable groups, dataset_root
+        and dataset_render_mode can be set or cleared together. For tenant-owned sections, newly introduced menu-widget references must
+        identify an existing menu; a missing handle returns 422. Updates may retain or remove previously saved
+        missing references.
       requestBody:
         content:
           application/json:
@@ -1943,21 +1954,24 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
     delete:
       tags:
         - Library Sections
@@ -2064,7 +2078,7 @@ paths:
             application/json: {}
     post:
       tags:
-        - Pages
+      - Pages
       summary: Store
       requestBody:
         content:
@@ -2073,16 +2087,21 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
   /api/v1/apps/storefront-builder-hub/pages/link-targets:
     get:
       tags:
@@ -2137,7 +2156,7 @@ paths:
             application/json: {}
     put:
       tags:
-        - Pages
+      - Pages
       summary: Update
       requestBody:
         content:
@@ -2146,21 +2165,26 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
     delete:
       tags:
         - Pages
@@ -2357,12 +2381,12 @@ paths:
             application/json: {}
     post:
       tags:
-        - Slots
+      - Slots
       summary: Store
-      description: >-
-        Use the exact scanned page_key, including __content-listing,
-        __content-detail or __custom-page. Global content intentionally falls
-        back on every page declaring the same slot_key.
+      description: Use the exact scanned page_key, including __content-listing, __content-detail or __custom-page.
+        Global content intentionally falls back on every page declaring the same slot_key. Newly introduced
+        menu-widget references must identify an existing menu; a missing handle returns 422. Updates may retain
+        or remove previously saved missing references.
       requestBody:
         content:
           application/json:
@@ -2373,16 +2397,19 @@ paths:
                 page_key: __content-listing
                 status: draft
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
   /api/v1/apps/storefront-builder-hub/slots/{id}:
     get:
       tags:
@@ -2401,12 +2428,12 @@ paths:
             application/json: {}
     put:
       tags:
-        - Slots
+      - Slots
       summary: Update
-      description: >-
-        Use the exact scanned page_key, including __content-listing,
-        __content-detail or __custom-page. Global content intentionally falls
-        back on every page declaring the same slot_key.
+      description: Use the exact scanned page_key, including __content-listing, __content-detail or __custom-page.
+        Global content intentionally falls back on every page declaring the same slot_key. Newly introduced
+        menu-widget references must identify an existing menu; a missing handle returns 422. Updates may retain
+        or remove previously saved missing references.
       requestBody:
         content:
           application/json:
@@ -2417,21 +2444,24 @@ paths:
                 page_key: __content-listing
                 status: draft
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
     delete:
       tags:
         - Slots
@@ -3724,8 +3754,8 @@ paths:
       tags:
       - Menus
       summary: Delete unused menu
-      description: Requires menus.delete. Returns 409 while any page, slot or tenant library section uses
-        the handle.
+      description: Requires menus.delete. Returns 409 while any page, block, slot or tenant library section
+        uses the handle.
       parameters:
       - name: id
         in: path
@@ -3749,8 +3779,8 @@ paths:
               example:
                 message: Menu not found
         '409':
-          description: The menu is still referenced by a page, slot or reusable section. Remove its assignments
-            before deleting it.
+          description: The menu is still referenced by a page, block, slot or reusable section. Remove its
+            assignments before deleting it.
           content:
             application/json:
               schema:
@@ -3828,8 +3858,9 @@ paths:
       tags:
       - Menus
       summary: Menu usages
-      description: Requires menus.view. Lists page, slot and tenant section references; names are redacted
-        when the actor lacks source read permission.
+      description: Requires menus.view. Lists page, block, slot and tenant section references. Block details
+        require blocks.view; references remain visible with an empty id and a Restricted usage title when
+        the actor lacks permission to read the source.
       parameters:
       - name: id
         in: path
@@ -3840,7 +3871,45 @@ paths:
         '200':
           description: Successful response
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - kind
+                      - id
+                      - title
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                          - page
+                          - block
+                          - slot
+                          - section
+                        id:
+                          type: string
+                          description: Empty when the source cannot be read.
+                        title:
+                          type: string
+                          description: Restricted usage when the source cannot be read.
+                        slot_key:
+                          type: string
+                        page_key:
+                          type: string
+                        locale:
+                          type: string
+                          nullable: true
+                  total:
+                    type: integer
+                    minimum: 0
         '422':
           description: The request could not be processed.
         '404':
