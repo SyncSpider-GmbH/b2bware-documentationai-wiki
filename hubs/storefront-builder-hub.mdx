@@ -13,6 +13,52 @@ PDF export is asynchronous: you queue an export, poll its status, and download t
 
 **Base URL:** `api/v1/apps/storefront-builder-hub/`
 
+## Navigation menus and positions
+
+Use **Storefront Builder → Menus** to create, search and edit reusable navigation. The menu widget opens the same editor. Saving a menu changes every use immediately; closing or switching an unsaved draft requires confirmation.
+
+Combine storefront pages, builder pages, product categories, content-type listings, content entries, category/tag terms and custom URLs. Dynamic product and content-category sources can follow an entire tree or selected subtree with 1–6 generated levels and optional root inclusion. Content categories retain their managed order. A widget or position separately controls visible levels. Existing product trees retain their historical flat behavior unless explicitly changed to a hierarchical tree.
+
+Internal targets store references and resolve their current labels and URLs. Content terms include the content type, complete field definition path and exact term key. Publication, scheduling, archive state and visitor access govern both menu previews and storefront output. Category/tag links use the existing field-scoped listing filters.
+
+In **Menu positions**, assign the same menu to the header, mobile navigation, individual footer columns/legal links or a supported sidebar. Available positions come from actual slots in the active theme. Mobile navigation inherits the main assignment unless overridden. Custom themes must expose the corresponding menu-capable slots once. Each assignment can include an optional heading, horizontal or vertical layout, and 1–6 visible levels. Horizontal menus can also show scroll arrows.
+
+Assignments reuse the existing Theme Pages slot documents and page/language precedence. The screen identifies inherited sources, custom Builder content, unavailable positions, parent-region shadowing and page overrides. Explicit hiding suppresses default content. Reset affects only the selected scope. Existing custom content needs confirmed conversion; stale fingerprints and duplicate slot records return 409. Editing menus and replacing theme slots require separate permissions. In-use menus cannot be deleted; usage labels are redacted when the actor lacks source read access.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET, POST | `/menus` | Paginated menu list and creation. |
+| GET, PUT, DELETE | `/menus/{id}` | Read, edit or delete an unused menu. Handles remain immutable. |
+| GET | `/menus/{id}/usage` | Page, slot and tenant section references. |
+| GET | `/menus/resolve/{handle}` | Visitor-safe resolved menu preview. |
+| GET | `/builder/menus/categories` | Product category search and selected-label hydration. |
+| GET | `/builder/menus/targets` | Content targets by `kind`, with type/field selection and flat pagination. |
+| GET | `/builder/menus/positions` | Theme positions, effective source and current fingerprint. |
+| PUT | `/builder/menus/positions` | Publish `menu`/`hidden` or remove the exact-scope assignment with `inherit`. |
+
+Target search requires menu and content-type view permissions; entry discovery additionally requires content-entry view. Position reads require menu and slot view. Position writes require menu view and the action-specific slot create/update/delete grant. Rule-based product collections are a separate feature.
+
+Menu query and top-level menu-field validation return 400. Invalid nested `items_json` returns structured 422 errors, including `errors.items_json` and an opaque `error_reference`. Target discovery and position request validation use 422. Missing menus or unavailable content targets return 404; deleting an in-use menu or saving a conflicting position returns 409.
+
+### Menu item targets
+
+Every item has a stable `id`, a `type` and an optional ordered `children` array. Optional `label` overrides the target's display name; `title_attr`, `css_class` and `target_blank` control link presentation. An item ID contains up to 64 letters, numbers, underscores or dashes. A menu supports up to 500 items and 12 nested levels; generated trees share the resolved-item limit.
+
+| `type` | Target fields |
+| --- | --- |
+| `custom` | `url` and a display `label`. Use HTTP(S), a root-relative path, an anchor, `mailto:` or `tel:`. |
+| `page`, `builder_page` | `url_key` from the corresponding page picker. |
+| `category` | Positive `category_id` from the product-category picker. |
+| `category_tree` | Optional `category_id` selects a subtree; omit it or use null for all roots. Set `hierarchy: "tree"`, `depth: 1–6` and optional `include_root`. Existing items without `hierarchy` retain their flat behavior. |
+| `content_type` | Positive `content_type_id` links to the type's listing. |
+| `content_entry` | `content_type_id` and the entry picker's canonical string `entry_id`. |
+| `content_term` | `content_type_id`, qualified `field` and exact `term`. Optional `include_descendants` includes descendant content when filtering a category. |
+| `content_term_tree` | `content_type_id`, qualified `field`, `depth: 1–6` and optional exact `subtree` and `include_root`. |
+
+Tree depth counts visible levels from the selected subtree. With `include_root: true`, the selected root is the first level; otherwise its direct children form the first level. A term link opens a filtered listing; it does not automatically insert that listing's entries as menu children.
+
+`GET /builder/menus/targets` accepts `kind=content_type|content_entry|content_term|content_term_tree`, plus `content_type_id` and `field` where required. Search and pagination use `search`, `page` and `per_page` (1–100). Results use flat `data`, `total`, `current_page` and `total_pages` fields. Rows contain `value`, `label` and `available`; type rows also contain selectable `taxonomies` with `code`, `label` and `kind`. Supply `selected` to hydrate an existing selection outside the current search or page. This extra row does not increase the filtered total. Missing or inaccessible selections return a neutral unavailable label.
+
 ## Managed content categories and tags
 
 **Content → [Content Type]** opens the existing entries list directly. The navigation above the list and taxonomy managers switches between **Entries** and each configured category/tag field, even before entries exist. Fields stay out of the main sidebar and keep their configured names and identities. Categories form ordered trees; tags form ordered flat lists. Create terms, rename them, move category subtrees, reorder siblings or roots, and search. Drag and drop has Move-dialog and up/down-button alternatives.
