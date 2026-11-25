@@ -26,6 +26,8 @@ Choose **File Feed** to import a source file or export a CSV. Existing File Feed
 - **Export** writes products, customers, companies, or orders. Choose the entity, the CSV columns, and the schedule. Use a protected download for internal files. Only a product export can use a public feed URL.
 - **Google Shopping** has its own entry in the connector gallery. It starts with an outbound product profile and lets you change the field mappings. Enter the target country and confirm which product attribute provides the brand. Use the TSV URL in Merchant Center's scheduled file fetch. See [Google's text feed requirements](https://support.google.com/merchants/answer/14998273?hl=en).
 
+Google Shopping uses public checkout prices. Set a price for each product or variant you want to list.
+
 ### Export files
 
 Open **Integration detail → Sync Runs**, then select an export run to see its status and download links. A scheduled run publishes a full snapshot, including a header-only file when no products match. Tests, cancelled runs, failed runs, and partial runs leave the published file unchanged.
@@ -38,7 +40,7 @@ On **Integration detail → File Runs** you see each processed file: status, tim
 
 ### Profiles and samples
 
-During setup, operators upload samples, match or compile profiles, and optionally use AI-assisted profiling. Attribute creation from the profile can seed AttributesHub when permitted. Day-to-day operators mostly monitor **File Runs** and re-trigger sync after new files land.
+During setup, operators upload samples, match or compile profiles, and optionally use AI-assisted profiling. The account needs MediaHub to upload a new sample. Reuse the storage and file references returned with the sample when configuring an uploaded source. Attribute creation from the profile can seed AttributesHub when permitted. Day-to-day operators mostly monitor **File Runs** and re-trigger sync after new files land.
 
 ## Response Relay
 
