@@ -177,6 +177,7 @@ tags:
   - name: Theme Slots
   - name: Notification Email Designs
   - name: Content relationships
+  - name: Menus
 paths:
   /api/v1/apps/storefront-builder-hub/blocks:
     get:
@@ -190,7 +191,7 @@ paths:
             application/json: {}
     post:
       tags:
-        - Blocks
+      - Blocks
       summary: Store
       requestBody:
         content:
@@ -199,16 +200,21 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
   /api/v1/apps/storefront-builder-hub/blocks/render-types/list:
     get:
       tags:
@@ -247,7 +253,7 @@ paths:
             application/json: {}
     put:
       tags:
-        - Blocks
+      - Blocks
       summary: Update
       requestBody:
         content:
@@ -256,21 +262,26 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
     delete:
       tags:
         - Blocks
@@ -1884,16 +1895,14 @@ paths:
             application/json: {}
     post:
       tags:
-        - Library Sections
+      - Library Sections
       summary: Store
-      description: >-
-        Save one web section, printable group, or email section in section_json.
-        The server determines kind from the root. Email frames have tenant scope
-        and a section root with props.emailFramePart set to header or footer.
-        Email content sections have tenant scope and props.emailSection set to true.
-        For a document group that uses
-        the destination dataset, send dataset_root and dataset_render_mode (each
-        or once).
+      description: Save one web section, printable group, or email section in section_json. The server determines
+        kind from the root. Email frames have tenant scope and a section root with props.emailFramePart set
+        to header or footer. Email content sections have tenant scope and props.emailSection set to true.
+        For a document group that uses the destination dataset, send dataset_root and dataset_render_mode
+        (each or once). For tenant-owned sections, newly introduced menu-widget references must identify an existing menu; a missing
+        handle returns 422. Updates may retain or remove previously saved missing references.
       requestBody:
         content:
           application/json:
@@ -1901,16 +1910,19 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
   /api/v1/apps/storefront-builder-hub/library-sections/{id}:
     get:
       tags:
@@ -1929,12 +1941,12 @@ paths:
             application/json: {}
     put:
       tags:
-        - Library Sections
+      - Library Sections
       summary: Update
-      description: >-
-        Update entry metadata or content. Keep the saved kind. For printable
-        groups, dataset_root and dataset_render_mode can be set or cleared
-        together.
+      description: Update entry metadata or content. Keep the saved kind. For printable groups, dataset_root
+        and dataset_render_mode can be set or cleared together. For tenant-owned sections, newly introduced menu-widget references must
+        identify an existing menu; a missing handle returns 422. Updates may retain or remove previously saved
+        missing references.
       requestBody:
         content:
           application/json:
@@ -1942,21 +1954,24 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
     delete:
       tags:
         - Library Sections
@@ -2063,7 +2078,7 @@ paths:
             application/json: {}
     post:
       tags:
-        - Pages
+      - Pages
       summary: Store
       requestBody:
         content:
@@ -2072,16 +2087,21 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
   /api/v1/apps/storefront-builder-hub/pages/link-targets:
     get:
       tags:
@@ -2136,7 +2156,7 @@ paths:
             application/json: {}
     put:
       tags:
-        - Pages
+      - Pages
       summary: Update
       requestBody:
         content:
@@ -2145,21 +2165,26 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
+      description: Newly introduced menu-widget references must identify an existing menu; a missing handle
+        returns 422. Updates may retain or remove previously saved missing references.
     delete:
       tags:
         - Pages
@@ -2356,12 +2381,12 @@ paths:
             application/json: {}
     post:
       tags:
-        - Slots
+      - Slots
       summary: Store
-      description: >-
-        Use the exact scanned page_key, including __content-listing,
-        __content-detail or __custom-page. Global content intentionally falls
-        back on every page declaring the same slot_key.
+      description: Use the exact scanned page_key, including __content-listing, __content-detail or __custom-page.
+        Global content intentionally falls back on every page declaring the same slot_key. Newly introduced
+        menu-widget references must identify an existing menu; a missing handle returns 422. Updates may retain
+        or remove previously saved missing references.
       requestBody:
         content:
           application/json:
@@ -2372,16 +2397,19 @@ paths:
                 page_key: __content-listing
                 status: draft
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
   /api/v1/apps/storefront-builder-hub/slots/{id}:
     get:
       tags:
@@ -2400,12 +2428,12 @@ paths:
             application/json: {}
     put:
       tags:
-        - Slots
+      - Slots
       summary: Update
-      description: >-
-        Use the exact scanned page_key, including __content-listing,
-        __content-detail or __custom-page. Global content intentionally falls
-        back on every page declaring the same slot_key.
+      description: Use the exact scanned page_key, including __content-listing, __content-detail or __custom-page.
+        Global content intentionally falls back on every page declaring the same slot_key. Newly introduced
+        menu-widget references must identify an existing menu; a missing handle returns 422. Updates may retain
+        or remove previously saved missing references.
       requestBody:
         content:
           application/json:
@@ -2416,21 +2444,24 @@ paths:
                 page_key: __content-listing
                 status: draft
       parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: Builder content introduces a menu handle that does not exist, or contains another invalid
+            widget configuration.
     delete:
       tags:
         - Slots
@@ -3427,3 +3458,819 @@ paths:
                   revisions: {type: integer, minimum: 0}
                   terms: {type: integer, minimum: 1}
                   removal_policy: {type: string, enum: [archive_preserving_assignments]}
+  /api/v1/apps/storefront-builder-hub/menus:
+    get:
+      tags:
+      - Menus
+      summary: List menus
+      description: Requires menus.view. Flat pagination uses page/per_page, JSON filters and name/handle
+        sorting.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '422':
+          description: The request could not be processed.
+        '400':
+          description: Invalid request fields. Returns error, messages and code=400.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                - messages
+                - code
+                properties:
+                  error:
+                    type: string
+                  messages:
+                    type: array
+                    items:
+                      type: string
+                  code:
+                    type: integer
+                    enum:
+                    - 400
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          default: 25
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Sort by id, name, handle or creation date; prefix with - for descending order.
+    post:
+      tags:
+      - Menus
+      summary: Create menu
+      description: Requires menus.create. Handle is immutable after creation. Nested typed content references
+        and live category trees are supported.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                name: Main navigation
+                handle: main-navigation
+                items_json:
+                - id: home
+                  type: custom
+                  label: Home
+                  url: /
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                handle:
+                  type: string
+                  maxLength: 64
+                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+                  description: Optional on creation; generated from name when omitted. Immutable after
+                    creation.
+                description:
+                  type: string
+                  nullable: true
+                  maxLength: 1000
+                items_json:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: object
+                    required:
+                    - id
+                    - type
+                  description: Ordered nested menu items. See the target-specific fields in the StorefrontBuilderHub
+                    menu guide. Maximum stored and resolved nesting is 12 levels; dynamic trees generate
+                    at most 6 levels.
+        required: true
+      parameters:
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      responses:
+        '201':
+          description: Menu created
+          content:
+            application/json: {}
+        '422':
+          description: Invalid nested items_json configuration. Returns field errors and an opaque error_reference.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - message
+                - messages
+                - errors
+                - error_reference
+                properties:
+                  message:
+                    type: string
+                  messages:
+                    type: array
+                    items:
+                      type: string
+                  errors:
+                    type: object
+                    properties:
+                      items_json:
+                        type: array
+                        items:
+                          type: string
+                  error_reference:
+                    type: string
+        '400':
+          description: Invalid top-level menu fields or a duplicate handle. Returns error, messages and
+            code=400.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                - messages
+                - code
+                properties:
+                  error:
+                    type: string
+                  messages:
+                    type: array
+                    items:
+                      type: string
+                  code:
+                    type: integer
+                    enum:
+                    - 400
+  /api/v1/apps/storefront-builder-hub/menus/{id}:
+    get:
+      tags:
+      - Menus
+      summary: Get menu
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '422':
+          description: The request could not be processed.
+        '404':
+          description: Menu not found.
+          content:
+            application/json:
+              example:
+                message: Menu not found
+    put:
+      tags:
+      - Menus
+      summary: Update menu
+      description: Requires menus.update. Saving updates every active use immediately.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                name: Main navigation
+                items_json: []
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                description:
+                  type: string
+                  nullable: true
+                  maxLength: 1000
+                items_json:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: object
+                    required:
+                    - id
+                    - type
+                  description: Ordered nested menu items. See the target-specific fields in the StorefrontBuilderHub
+                    menu guide. Maximum stored and resolved nesting is 12 levels; dynamic trees generate
+                    at most 6 levels.
+        required: true
+      parameters:
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: id
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '422':
+          description: Invalid nested items_json configuration. Returns field errors and an opaque error_reference.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - message
+                - messages
+                - errors
+                - error_reference
+                properties:
+                  message:
+                    type: string
+                  messages:
+                    type: array
+                    items:
+                      type: string
+                  errors:
+                    type: object
+                    properties:
+                      items_json:
+                        type: array
+                        items:
+                          type: string
+                  error_reference:
+                    type: string
+        '400':
+          description: Invalid top-level menu fields, including attempts to change the immutable handle.
+            Returns error, messages and code=400.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                - messages
+                - code
+                properties:
+                  error:
+                    type: string
+                  messages:
+                    type: array
+                    items:
+                      type: string
+                  code:
+                    type: integer
+                    enum:
+                    - 400
+        '404':
+          description: Menu not found.
+          content:
+            application/json:
+              example:
+                message: Menu not found
+    delete:
+      tags:
+      - Menus
+      summary: Delete unused menu
+      description: Requires menus.delete. Returns 409 while any page, block, slot or tenant library section
+        uses the handle.
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '422':
+          description: The request could not be processed.
+        '400':
+          description: The delete request could not be completed.
+        '404':
+          description: Menu not found.
+          content:
+            application/json:
+              example:
+                message: Menu not found
+        '409':
+          description: The menu is still referenced by a page, block, slot or reusable section. Remove its
+            assignments before deleting it.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - message
+                - total
+                properties:
+                  message:
+                    type: string
+                  total:
+                    type: integer
+                    minimum: 1
+              example:
+                message: This menu is still in use. Remove its assignments before deleting it.
+                total: 2
+  /api/v1/apps/storefront-builder-hub/menus/resolve/{handle}:
+    get:
+      tags:
+      - Menus
+      summary: Resolve menu
+      description: Admin preview of visitor-safe menu data. Optional locale. Content targets follow the
+        same visibility rules as storefront output.
+      parameters:
+      - name: handle
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: locale
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 35
+          pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
+          default: en
+        description: Menu language code; defaults to en.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '422':
+          description: The request could not be processed.
+        '400':
+          description: Invalid request fields. Returns error, messages and code=400.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                - messages
+                - code
+                properties:
+                  error:
+                    type: string
+                  messages:
+                    type: array
+                    items:
+                      type: string
+                  code:
+                    type: integer
+                    enum:
+                    - 400
+        '404':
+          description: Menu not found.
+          content:
+            application/json:
+              example:
+                message: Menu not found
+  /api/v1/apps/storefront-builder-hub/menus/{id}/usage:
+    get:
+      tags:
+      - Menus
+      summary: Menu usages
+      description: Requires menus.view. Lists page, block, slot and tenant section references. Block details
+        require blocks.view; references remain visible with an empty id and a Restricted usage title when
+        the actor lacks permission to read the source.
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - kind
+                      - id
+                      - title
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                          - page
+                          - block
+                          - slot
+                          - section
+                        id:
+                          type: string
+                          description: Empty when the source cannot be read.
+                        title:
+                          type: string
+                          description: Restricted usage when the source cannot be read.
+                        slot_key:
+                          type: string
+                        page_key:
+                          type: string
+                        locale:
+                          type: string
+                          nullable: true
+                  total:
+                    type: integer
+                    minimum: 0
+        '422':
+          description: The request could not be processed.
+        '404':
+          description: Menu not found.
+          content:
+            application/json:
+              example:
+                message: Menu not found
+  /api/v1/apps/storefront-builder-hub/builder/menus/categories:
+    get:
+      tags:
+      - Menus
+      summary: Product category options
+      description: Requires menus.view. Optional search and selected numeric key hydrate the selected
+        permitted category outside the current search.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '422':
+          description: The request could not be processed.
+        '400':
+          description: Invalid request fields. Returns error, messages and code=400.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                - messages
+                - code
+                properties:
+                  error:
+                    type: string
+                  messages:
+                    type: array
+                    items:
+                      type: string
+                  code:
+                    type: integer
+                    enum:
+                    - 400
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - name: selected
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+        description: Include the permitted selected category even outside the search results. Missing
+          or inaccessible selections use an unavailable label.
+  /api/v1/apps/storefront-builder-hub/builder/menus/targets:
+    get:
+      tags:
+      - Menus
+      summary: Content target options
+      description: Requires menus.view and content-types.view. Query kind=content_type|content_entry|content_term|content_term_tree;
+        content_type_id for entries/terms; field for terms; optional search,selected,page,per_page. Entry
+        labels additionally require content-entries.view. Selected results may be returned outside the
+        filtered total. Taxonomy keys remain exact.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                data:
+                - value: '42'
+                  label: Guides
+                  content_type_id: 42
+                  available: true
+                  taxonomies:
+                  - code: topics
+                    label: Topics
+                    kind: category
+                total: 1
+                current_page: 1
+                total_pages: 1
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                - current_page
+                - total_pages
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - value
+                      - label
+                      - available
+                      properties:
+                        value:
+                          type: string
+                        label:
+                          type: string
+                        available:
+                          type: boolean
+                        description:
+                          type: string
+                        content_type_id:
+                          type: integer
+                        entry_id:
+                          type: string
+                        field:
+                          type: string
+                        term:
+                          type: string
+                        taxonomies:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              code:
+                                type: string
+                              label:
+                                type: string
+                              kind:
+                                type: string
+                                enum:
+                                - category
+                                - tags
+                  total:
+                    type: integer
+                    minimum: 0
+                  current_page:
+                    type: integer
+                    minimum: 1
+                  total_pages:
+                    type: integer
+                    minimum: 1
+                  per_page:
+                    type: integer
+                    minimum: 1
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              example:
+                message: Forbidden
+        '422':
+          description: Invalid target-discovery query, such as a missing kind, required type/field or
+            invalid pagination.
+        '404':
+          description: The content type or taxonomy field is missing, inaccessible or unavailable for
+            navigation.
+      parameters:
+      - name: kind
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - content_type
+          - content_entry
+          - content_term
+          - content_term_tree
+      - name: content_type_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+        description: Required for content_entry, content_term and content_term_tree.
+      - name: field
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        description: Required for term targets. Use the qualified field code from the type row taxonomies
+          metadata, including group paths.
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 150
+        description: Search readable target labels and descriptions.
+      - name: selected
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        description: Hydrate a selected key outside the current search/page. Unavailable targets return
+          a neutral label with available=false; an extra selected row does not increase total.
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+  /api/v1/apps/storefront-builder-hub/builder/menus/positions:
+    get:
+      tags:
+      - Menus
+      summary: Menu positions
+      description: Requires menus.view and slots.view. Optional locale and page_key return effective theme
+        positions, inherited source, custom/hidden/default state, shadowing, exact-scope fingerprint and
+        override reset capabilities.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '422':
+          description: Invalid locale or page_key query.
+      parameters:
+      - name: locale
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 35
+          pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
+        description: Language scope. Omit for the language-neutral scope.
+      - name: page_key
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 64
+        description: Optional exact template page key or global. Include a page to inspect page-specific
+          overrides of shared positions.
+    put:
+      tags:
+      - Menus
+      summary: Assign menu position
+      description: Requires menus.view and action-specific slots.create/update/delete. Modes menu/hidden/inherit.
+        Uses ordinary published slot documents. replace_custom=true is required to convert custom content
+        explicitly. Returns 409 for stale fingerprints, duplicate rows or unconfirmed conversion; resetting
+        removes only the chosen page/language scope.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                slot_key: header.navigation
+                page_key: global
+                locale: null
+                mode: menu
+                handle: main-navigation
+                orientation: horizontal
+                depth: 3
+                fingerprint: <fingerprint from positions response>
+                heading: Helpful links
+              required:
+              - slot_key
+              - page_key
+              - mode
+              - fingerprint
+              properties:
+                slot_key:
+                  type: string
+                  maxLength: 64
+                  description: Use a position key from the latest positions response.
+                page_key:
+                  type: string
+                  maxLength: 64
+                  description: Exact template page key or global.
+                locale:
+                  type: string
+                  nullable: true
+                  maxLength: 35
+                  description: Null chooses the language-neutral scope.
+                mode:
+                  type: string
+                  enum:
+                  - menu
+                  - hidden
+                  - inherit
+                handle:
+                  type: string
+                  maxLength: 64
+                  description: Required in menu mode. Must identify an existing menu.
+                orientation:
+                  type: string
+                  enum:
+                  - horizontal
+                  - vertical
+                depth:
+                  type: integer
+                  minimum: 1
+                  maximum: 6
+                heading:
+                  type: string
+                  nullable: true
+                  maxLength: 255
+                  description: Optional heading above the assigned menu. Empty or null removes the heading.
+                scroll_arrows:
+                  type: boolean
+                  description: Show optional scroll controls for horizontal menus.
+                replace_custom:
+                  type: boolean
+                  description: Explicitly confirm conversion of custom Builder content in the exact scope.
+                fingerprint:
+                  type: string
+                  pattern: ^[a-f0-9]{64}$
+                  description: Copy the latest exact-scope fingerprint from the positions response; stale
+                    values return 409.
+        required: true
+      parameters:
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                data:
+                  key: header.navigation
+                  page_key: global
+                  state: menu
+                  menu_handle: main-navigation
+                  available: true
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              example:
+                message: Forbidden
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              example:
+                message: This menu position is not available in the active theme.
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              example:
+                message: This position changed. Reload it before saving.
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              example:
+                message: Select an available menu.

@@ -176,9 +176,9 @@ When a slot sits inside a loop or a record surface (a product card, a product de
 ])
 ```
 
-- The outer argument is a PHP assoc array (the Blade equivalent of a JS object). **v1 only recognises `context`**; unknown top-level keys are ignored so future options can land without breaking themes.
+- The outer argument is a PHP assoc array (the Blade equivalent of a JS object). Supported top-level keys are `context` for data bindings and `menu` for menu-position metadata; other keys are ignored.
 - Inside `context`, key = the Blade variable already in scope (`$product`), value = the field-catalog schema key (`product`, `category`, `order`, `store`, `me`, `cart`). Shorthand `'product'` (list form) means schema = variable name.
-- Runtime rendering is unchanged — surrounding view data is still captured via `get_defined_vars()`. The config is metadata for the Theme Editor only.
+- The `context` declaration only describes Theme Editor bindings; it does not change the view data available to the slot. Menu-position metadata has separate rendering behavior, including the `fallback_key` behavior described below.
 - An undeclared slot simply offers no slot context in the picker (page-level context like `me` / `cart` / `store` still applies).
 
 The default theme declares product context on `product.card.meta` and `product.detail.meta`.
@@ -196,3 +196,19 @@ Your file replaces the module's default blade for that slot. It receives the sam
 The same authoring rules apply to these override files as to any other theme blade: the forbidden directives/functions/facades (§4–§8) are enforced, and both path segments must be lowercase and dash-separated (one nested level, `modules/<slug>/<view>.blade.php`).
 
 ---
+
+## Menu-capable theme positions
+
+Storefront Builder → Menus → Menu positions assigns reusable navigation to actual slots. Declare a literal `menu` object in the slot configuration, alongside optional `context`:
+
+```blade
+@startStorefrontSlot('header.navigation', ['menu' => ['label' => 'Main navigation', 'orientation' => 'horizontal', 'depth' => 3]])
+    @include('partials.nav')
+@endStorefrontSlot
+```
+
+Use literal metadata values. Orientation is horizontal or vertical; depth is 1–6. Optional `parent_slot` identifies a region whose replacement shadows this position. Optional `fallback_key` inherits a different menu position when this slot has no eligible owner document. Both are literal slot keys. The metadata decorates real declarations; `theme.json` remains informational. Uploaded themes are scanned through effective inherited page/layout/includes so partial-only overrides can remove positions.
+
+The default theme declares `header.navigation`, `header.mobile-navigation`, `footer.account`, `footer.shop`, `footer.support`, `footer.legal`, `catalog.sidebar-navigation` and `content.sidebar-navigation`. The mobile position inherits the main assignment; an explicitly empty published mobile document suppresses that inheritance. Footer columns belong to the parent `footer` region. Catalog/content sidebars are page-scoped; header/footer positions are layout-scoped. Header and sidebar navigation remains usable without JavaScript.
+
+Assignments are ordinary Slot builder documents. The position editor supports an optional heading above the menu; horizontal menus can optionally display scroll arrows. Resolution follows page+locale, page+neutral, global+locale, global+neutral. The administration screen shows inherited sources, page overrides, custom documents, unavailable positions and shadowed columns. Menu edits update every use immediately; assignment changes require the corresponding slot permissions. The simple position editor cannot silently replace custom content, and stale fingerprints return 409. Reset removes only the chosen scope. Theme changes preserve assignments for currently unavailable positions.
