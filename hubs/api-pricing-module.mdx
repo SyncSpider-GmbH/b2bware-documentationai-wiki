@@ -47,4 +47,6 @@ Group: `general`. The shop owner edits one setup object.
 
 No provider can target a private address, a loopback address, or a cloud metadata address. A custom provider can instead paste a test response and skip the server. The server drops the password and API key when a redirect changes the host.
 
+A save can send the whole setup or only the fields that changed. Omitted fields stay as they are, and a setup that has never been saved starts from the defaults. Turning live prices on requires the server URL and the login for that service: company, username, and password for BC by Dynavics; an API key for Mesonic by Dataflow; a username and password, or an API key, for a custom service. A custom test response does not need the URL or the login. An invalid setup is rejected.
+
 See also [Hub Settings](/core-concepts/hub-settings).

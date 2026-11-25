@@ -21,11 +21,36 @@ paths:
           description: Schema, values, and defaults
     post:
       summary: Save API Pricing settings
+      description: Omitted setup fields stay as saved. A new setup starts from the defaults. Live prices require the server URL and the login for that service. A custom test response does not. An invalid setup is rejected.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                general:
+                  type: object
+                  properties:
+                    setup:
+                      type: object
+                      properties:
+                        enabled:
+                          type: boolean
+                        provider:
+                          type: string
+                          enum: [mesonic_dataflow, business_central, custom]
+                        base_url:
+                          type: string
+                        use_test_response:
+                          type: boolean
       responses:
         '200':
-          description: Saved
+          description: Saved values. The password and API key are empty in the response.
+        '422':
+          description: The setup is not valid.
   /api/v1/apps/api-pricing-module/settings/general/sample:
     post:
       summary: Load one real price response
