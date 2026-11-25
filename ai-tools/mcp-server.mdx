@@ -211,6 +211,8 @@ Signed-in operators need `subscription-hub.subscriptions.view` to read subscript
 | `list_content_field_types`, `add_content_type_field`, `update_content_type_field`, `remove_content_type_field` | Discover field types and options, and edit fields by code. Relations accept public SKUs or slugs. |
 | `list_content_entries`, `get_content_entry`, `create_content_entry`, `update_content_entry`, `publish_content_entry`, `delete_content_entry` | Entries by `content_type_slug` + `entry_slug`. Pass field values as `fields.{code}` |
 | `get_page_builder_schema`, `list_builder_versions`, `snapshot_page`, `snapshot_document`, `publish_builder_version`, `revert_builder_version` | Builder versions |
+| `get_builder_collection_schema`, `preview_builder_collection` | Discover and preview native product/category collections by SKU, category slug or rules. |
+| `list_storefront_forms`, `get_storefront_form`, `create_storefront_form`, `update_storefront_form` | Manage reusable forms by name, including draft, published and archived status. |
 | `list_url_rewrites`, `get_url_rewrite`, `create_url_rewrite`, `update_url_rewrite`, `delete_url_rewrite` | Storefront URL rewrites keyed by public request path |
 | `generate_missing_seo_paths` | Fill missing storefront paths for products, categories and pages while preserving existing paths |
 
@@ -220,6 +222,8 @@ URL rewrites require `storefront-hub` and its URL Rewrites feature. Read them wi
 
   </Tab>
 </Tabs>
+
+Read [Design storefront pages with MCP](/ai-tools/storefront-builder) for native widgets, semantic rich text, responsive spacing, library reuse and managed forms.
 
 ## Companion AI Skills
 
@@ -234,7 +238,8 @@ The MCP server exposes **tools** (live DataHub calls). **Skills** are separate M
 | Skill | Source | When to use |
 |-------|--------|-------------|
 | **b2bware-mcp** | [b2bware-mcp repo](https://github.com/syncspider/b2bware-mcp) → `.cursor/skills/b2bware-mcp/` | Calling MCP tools correctly (carts, checkout, catalog write, attributes) |
-| **datahub-core** | [datahub-skills](https://github.com/SyncSpider-GmbH/datahub-skills) ZIP | Auth matrix, filtering, includes, pagination, errors |
+| **datahub-builder** | [GitLab skill package](/ai-tools/download-skill) | Editable page design with native widgets, rich text, sections, collections and forms |
+| **datahub-core** | [datahub-skills](https://gitlab.com/sync-spider/datahub-skills) ZIP | Auth matrix, filtering, includes, pagination, errors |
 | **datahub-hubs** | same repo | Full REST reference per hub (endpoints beyond MCP tools) |
 | **datahub-storefront** | same repo | Headless storefront / portal (`installation-key`, guest carts) — **not** Bearer MCP |
 
@@ -248,6 +253,7 @@ Prompt availability depends on the connection. Call `prompts/list` first; the co
 
 | Prompt | Purpose |
 |--------|---------|
+| `storefront_page_design` | Native widgets, rich text, responsive layout, reusable sections, collections and managed forms. Hosted OAuth and API-key connections. |
 | `checkout_safe_flow` | Cart → `preview_checkout` → `checkout` with required IDs |
 | `attribute_full_setup` | Definition, values, assignment (AttributesHub + ProductHub quirks) |
 | `b2b_customer_onboarding` | Company, addresses, customer, company link |
