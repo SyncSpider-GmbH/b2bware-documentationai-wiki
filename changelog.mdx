@@ -3,6 +3,25 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-25" description="BMD order references and customer-note footer" tags={["fix", "integration-hub"]}>
+
+BMD Orders can optionally send the merchant's order reference in `OrderReference`
+(NTCS field 50) and the automatic shop number in a separately configured free
+field. The existing behavior remains the default. Customer-reference mode requires
+`shop_order_number_field`; filenames and export tracking retain the shop number.
+A blank optional merchant reference omits `OrderReference` without losing the
+shop number. Configure subsequent BMD document exports to return that shop number
+before enabling DESADV/PDF imports. Reference text preserves punctuation and
+literal XML-like text instead of interpreting it as markup or entity syntax.
+
+The optional `order_note_field` decision exports the latest customer-visible
+order note to an agreed extended footer field, such as `MCU_AVE_FUSS_ERFASSTEXT`.
+Internal comments are excluded; empty notes omit the element. The default is
+disabled, and missing tenant comment data prevents upload instead of silently
+losing the customer's note.
+
+</Update>
+
 <Update label="2026-11-23" description="Content template editing" tags={["fix", "storefront"]}>
 
 Theme Pages can preview routable content types at their real listing and public entry URLs. The Slots API accepts reserved template page keys. Slot content remains shared by types using the same template; global fallback behavior is now documented explicitly.
