@@ -1341,23 +1341,46 @@ paths:
       tags:
         - File Feed
       summary: Upload Sample
+      description: Upload a sample to the current workspace. Reuse both storage_disk and file_path for the uploaded source.
       requestBody:
+        required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
               type: object
-              example: {}
-      parameters:
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                installation_key:
+                  type: string
       responses:
         '200':
-          description: Successful response
+          description: Sample saved for the current workspace
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                required: [storage_disk, file_path, filename, size, sample_contents]
+                properties:
+                  storage_disk:
+                    type: string
+                    enum: [media-hub]
+                  file_path:
+                    type: string
+                  filename:
+                    type: string
+                  size:
+                    type: integer
+                    minimum: 0
+                  sample_contents:
+                    type: string
+                    maxLength: 200000
+        '403':
+          description: The workspace or upload permission is unavailable
+        '422':
+          description: The uploaded sample failed validation
   /api/v1/apps/integration-hub/file-feed/validate-profile:
     post:
       tags:

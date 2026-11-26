@@ -680,6 +680,11 @@
                     "icon": "boxes-stacked"
                   },
                   {
+                    "title": "API Pricing",
+                    "path": "hubs/api-pricing-module",
+                    "icon": "chart-line"
+                  },
+                  {
                     "title": "DTOneHub",
                     "path": "hubs/dtone-hub",
                     "icon": "mobile"
@@ -1046,6 +1051,12 @@
                 "pages": []
               },
               {
+                "group": "API Pricing",
+                "icon": "chart-line",
+                "openapi": "api-reference/api-pricing-module/openapi.yaml",
+                "pages": []
+              },
+              {
                 "group": "ProcurementHub",
                 "icon": "truck",
                 "openapi": "api-reference/procurement-hub/openapi.yaml",
@@ -1201,6 +1212,11 @@
                     "title": "MCP Server",
                     "path": "ai-tools/mcp-server",
                     "icon": "server"
+                  },
+                  {
+                    "title": "Design storefront pages",
+                    "path": "ai-tools/storefront-builder",
+                    "icon": "paintbrush"
                   }
                 ]
               },

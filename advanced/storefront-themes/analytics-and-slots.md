@@ -31,7 +31,7 @@ It is a **safe no-op** when the store has configured no tracking — it emits no
 
 The platform pushes standard [GA4 e-commerce](https://developers.google.com/analytics/devguides/collection/ga4/ecommerce?client_type=gtm) events to the `dataLayer` for you — a theme assembles **none** of them, so any GTM / GA4 tag or Google Ads conversion works out of the box.
 
-- **Browsing events** fire automatically as the visitor moves through the store: `view_item_list` (catalog + category listings), `view_item` (product page), `view_cart` (cart page) and `begin_checkout` (checkout page). Each carries the relevant products as GA4 `items`.
+- **Browsing events** fire automatically as the visitor moves through the store: `view_item_list` (catalog + category listings), `view_item` (product page), `view_cart` (cart page) and `begin_checkout` (checkout page). Each carries the relevant products as GA4 `items`. Empty carts emit no `view_cart` or `begin_checkout` event and do not reuse products from a previous page.
 - **Interaction events** fire as the visitor acts: `add_to_cart` and `remove_from_cart` ride the cart AJAX runtime, so the default add / remove forms need no extra markup; `select_item` fires when a product in a list is clicked (see the opt-in hook below).
 - **`purchase`** — the conversion Google Ads needs. It is pushed **exactly once** on the order-confirmation page after checkout (works for logged-in customers and guests, and survives the payment-provider round-trip). It **never re-fires** on refresh or when the order is viewed again later, so revenue is never double-counted. It carries the order id, value, tax, shipping, currency and line items.
 - **Item fields.** Every product in an event's `items` array carries `item_id` (SKU, falling back to the id), `item_name`, `price` and `quantity`, plus — when the data exists — `item_category` (the product's primary category), `item_variant` (a configurable product's chosen options, e.g. `Red / XL`) and `item_brand`. **Brand** is read from a product attribute: the store owner names it in the admin (the `item_brand_attribute` setting), and the platform otherwise falls back to an attribute whose code is `brand` or `manufacturer`. You wire none of this — the platform fills the fields from the catalog.
@@ -128,6 +128,10 @@ A module receives the surrounding surface's variables plus whatever it computes 
 
 ### Owner-authored content slots
 
+Owner content resolves current page + current locale, current page + no locale, `global` + current locale, then `global` + no locale. Global fallback also applies to page-declared slots. A `content-top` record published under `global` can appear on every page declaring that key. Use the exact scanned page key for template-specific content, including `__content-listing`, `__content-detail` and `__custom-page`.
+
+Content templates share slot content across their routable content types. The Theme Pages editor lets you select a preview type and opens its actual listing URL or a public example entry. Preview selection does not change slot scope. CMS pages are edited individually through Pages; their shared shell is hidden from Theme Pages.
+
 Besides module contributions, a slot also renders any CMS content a shop manager has assigned to its key in the admin block builder (for the current tenant + locale). Slots are discovered automatically by scanning `@storefrontSlot('key')` across the theme's blades — that scan is the source of truth, so `theme.json`'s `"slots"` map is informational only. The bundled theme gives **every** editable page a consistent pair of owner regions plus a few page-specific zones, which powers the admin "Theme Pages" area:
 
 - `content-top` / `content-bottom` — the standard top-of-content and bottom-of-content regions on **every** editable page: catalog (`products`, `product`, `categories`, `category`), `cart`, `checkout`, `favorites`, all account pages (`account/index`, `account/profile`, `account/orders`, `account/order`, `account/shipping-addresses`, `account/billing-addresses`, `account/quick-order`, `account/catalog-export`), `__custom-page`, `proposal-preview`, `guest-order`, `customer-selection`, and the auth pages (`login`, `register`, `forgot-password`, `reset-password`, `verify-email`, `logout` — top only).
@@ -172,9 +176,9 @@ When a slot sits inside a loop or a record surface (a product card, a product de
 ])
 ```
 
-- The outer argument is a PHP assoc array (the Blade equivalent of a JS object). **v1 only recognises `context`**; unknown top-level keys are ignored so future options can land without breaking themes.
+- The outer argument is a PHP assoc array (the Blade equivalent of a JS object). Supported top-level keys are `context` for data bindings and `menu` for menu-position metadata; other keys are ignored.
 - Inside `context`, key = the Blade variable already in scope (`$product`), value = the field-catalog schema key (`product`, `category`, `order`, `store`, `me`, `cart`). Shorthand `'product'` (list form) means schema = variable name.
-- Runtime rendering is unchanged — surrounding view data is still captured via `get_defined_vars()`. The config is metadata for the Theme Editor only.
+- The `context` declaration only describes Theme Editor bindings; it does not change the view data available to the slot. Menu-position metadata has separate rendering behavior, including the `fallback_key` behavior described below.
 - An undeclared slot simply offers no slot context in the picker (page-level context like `me` / `cart` / `store` still applies).
 
 The default theme declares product context on `product.card.meta` and `product.detail.meta`.
@@ -192,3 +196,19 @@ Your file replaces the module's default blade for that slot. It receives the sam
 The same authoring rules apply to these override files as to any other theme blade: the forbidden directives/functions/facades (§4–§8) are enforced, and both path segments must be lowercase and dash-separated (one nested level, `modules/<slug>/<view>.blade.php`).
 
 ---
+
+## Menu-capable theme positions
+
+Storefront Builder → Menus → Menu positions assigns reusable navigation to actual slots. Declare a literal `menu` object in the slot configuration, alongside optional `context`:
+
+```blade
+@startStorefrontSlot('header.navigation', ['menu' => ['label' => 'Main navigation', 'orientation' => 'horizontal', 'depth' => 3]])
+    @include('partials.nav')
+@endStorefrontSlot
+```
+
+Use literal metadata values. Orientation is horizontal or vertical; depth is 1–6. Optional `parent_slot` identifies a region whose replacement shadows this position. Optional `fallback_key` inherits a different menu position when this slot has no eligible owner document. Both are literal slot keys. The metadata decorates real declarations; `theme.json` remains informational. Uploaded themes are scanned through effective inherited page/layout/includes so partial-only overrides can remove positions.
+
+The default theme declares `header.navigation`, `header.mobile-navigation`, `footer.account`, `footer.shop`, `footer.support`, `footer.legal`, `catalog.sidebar-navigation` and `content.sidebar-navigation`. The mobile position inherits the main assignment; an explicitly empty published mobile document suppresses that inheritance. Footer columns belong to the parent `footer` region. Catalog/content sidebars are page-scoped; header/footer positions are layout-scoped. Header and sidebar navigation remains usable without JavaScript.
+
+Assignments are ordinary Slot builder documents. The position editor supports an optional heading above the menu; horizontal menus can optionally display scroll arrows. Resolution follows page+locale, page+neutral, global+locale, global+neutral. The administration screen shows inherited sources, page overrides, custom documents, unavailable positions and shadowed columns. Menu edits update every use immediately; assignment changes require the corresponding slot permissions. The simple position editor cannot silently replace custom content, and stale fingerprints return 409. Reset removes only the chosen scope. Theme changes preserve assignments for currently unavailable positions.
