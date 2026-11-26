@@ -103,7 +103,7 @@ Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.m
   </Tab>
   <Tab title="Sitemap" icon="map">
 
-The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.xml`, `/sitemap-2.xml`, …). A queued job (`GenerateSitemapJob`, queue `seo` on connection `redis-jobs`, Horizon supervisor `supervisor-seo`) builds the files; a request never builds them. Each URL lists every store language as `xhtml:link` hreflang plus `x-default` (the default language), and `lastmod` when the record has one. Products and categories are collected with the visibility rules of an anonymous visitor, so restricted products and categories are never listed. A variant whose parent is public is left out (its URL redirects to the parent, the canonical page); a variant without a public parent is listed with its own URL.
+The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.xml`, `/sitemap-2.xml`, …). A queued job (`GenerateSitemapJob`, queue `seo` on connection `redis-jobs`, Horizon supervisor `supervisor-seo`) builds the files; a request never builds them. The index and each chunk are stored as MediaHub assets in the dedicated `storefront-hub` collection (via `PlatformMediaAssetService`); the storefront routes serve those assets. A rebuild uploads the new set first, switches the active build only when complete, then deletes the previous MediaHub assets. Each URL lists every store language as `xhtml:link` hreflang plus `x-default` (the default language), and `lastmod` when the record has one. Products and categories are collected with the visibility rules of an anonymous visitor, so restricted products and categories are never listed. A variant whose parent is public is left out (its URL redirects to the parent, the canonical page); a variant without a public parent is listed with its own URL.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -114,7 +114,7 @@ The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.
 
 Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_sitemap_settings`, `update_sitemap_settings`, `preview_sitemap`, `regenerate_sitemap`. In admin: **Store › SEO › Sitemap**.
 
-Catalogue changes mark the sitemap stale and queue one rebuild after `STOREFRONT_SITEMAP_REBUILD_DELAY` seconds (default 300), so a bulk import triggers a single build. When the store host changes (for example a custom domain becomes active), serving the sitemap queues a rebuild on the new host. Run the `seo` worker with the same `APP_URL` / `STOREFRONT_BASE_DOMAIN` as the web process, otherwise the files carry the wrong host. `STOREFRONT_SITEMAP_V2=false` returns to the previous single-file sitemap.
+Catalogue changes mark the sitemap stale and queue one rebuild after `STOREFRONT_SITEMAP_REBUILD_DELAY` seconds (default 300), so a bulk import triggers a single build. When the store host changes (for example a custom domain becomes active), serving the sitemap queues a rebuild on the new host. Run the `seo` worker with the same `APP_URL` / `STOREFRONT_BASE_DOMAIN` as the web process, otherwise the files carry the wrong host. Sitemap XML is not written to a Laravel filesystem disk (`STOREFRONT_SITEMAP_DISK` is removed); storage is MediaHub only. `STOREFRONT_SITEMAP_V2=false` returns to the previous single-file sitemap.
 
   </Tab>
   <Tab title="Sample catalogs" icon="box">
