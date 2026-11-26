@@ -3,6 +3,41 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-25" description="API Pricing module" tags={["feature", "api-pricing-module"]}>
+
+## API Pricing
+
+- A shop can load a real price-service response and choose which fields override the current shop price. Unticked fields leave the existing catalog, group, and special prices in place.
+- Mesonic by Dataflow, BC by Dynavics, and a constrained custom HTTPS request share that mapping. No provider can target a private, loopback, or metadata address. The password and API key are not returned after save.
+- Each shop can download its own API Pricing request logs from the app settings page. The files record the service, host, status, and duration. Passwords and API keys are not written.
+- A settings save keeps fields that were not sent. Live prices require the server URL and the login for the selected service. A custom test response does not. An invalid setup is rejected.
+- See [API Pricing](/hubs/api-pricing-module).
+
+</Update>
+
+<Update label="2026-11-24" description="Reusable storefront menus and theme positions" tags={["feature", "storefront-builder-hub", "storefront"]}>
+
+Manage reusable menus directly in Storefront Builder. Combine pages, content entries, content-type listings and category/tag links with bounded dynamic category trees. Assign menus to supported header, mobile, footer and sidebar positions through the existing Theme Pages slots, with language/page inheritance, explicit hiding, usage protection and concurrency checks. Public resolution respects content publication and visitor access.
+
+</Update>
+
+<Update label="2026-11-23" description="Content template editing" tags={["fix", "storefront"]}>
+
+Theme Pages can preview routable content types at their real listing and public entry URLs. The Slots API accepts reserved template page keys. Slot content remains shared by types using the same template; global fallback behavior is now documented explicitly.
+
+Empty carts render correctly after browsing the catalog, without retaining earlier product events.
+
+</Update>
+
+<Update label="2026-11-22" description="Managed content categories and tags" tags={["feature", "storefront-builder-hub"]}>
+
+## Content categories and tags
+
+- Manage each configured category or tag field directly under its Content Type, including empty types. Categories support ordered trees and subtree moves; tags support a managed ordered list.
+- Renaming and moving preserve assignments. Archival confirms its impact, keeps entries and revisions intact, and supports restoration.
+- Web Pages and Theme Pages can render maintained terms as hierarchy lists, cards or tag links, with explicit descendant filtering. Existing commerce category cards retain their behavior.
+- Matching APIs, MCP tools and curated theme data share the same term definitions. See [StorefrontBuilderHub](/hubs/storefront-builder-hub).
+
 <Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
 
 ## Admin — Store › SEO
@@ -12,6 +47,7 @@ description: Release history and version updates for the B2Bware DataHub platfor
 - URL rewrites moved from **Store Setup** to **Store › SEO**; the old address redirects. The list has a **Language** column and filter, and the dialog can limit a rewrite to one store language. Shop links in the list use the rewrite's language instead of the admin language.
 
 See [SEO](/user-guide/store-setup/seo).
+
 
 </Update>
 
@@ -67,12 +103,27 @@ exactly stop the export before upload.
 
 </Update>
 
+<Update label="2026-11-18" description="MCP storefront design and managed forms" tags={["mcp", "storefront-builder-hub"]}>
+
+- Use native product/category collections and managed forms through MCP.
+- The live builder schema and design workflow explain responsive layout, semantic rich text and reusable sections.
+- Install the companion datahub-builder skill for supported assistants. See [Design storefront pages](/ai-tools/storefront-builder).
+
+</Update>
+
 <Update label="2026-11-16" description="Deploy-friendly admin updates" tags={["feature", "settings-hub"]}>
 
 ## Admin app version and smoother deploys
 
 - Deploys keep previous frontend bundles on the server for a retention window so open admin sessions can keep working until you refresh.
 - On **Settings → Account → Profile** (b2bware) and **Account → Profile** (DataHub), users see the current build time and can **Check again** for a newer frontend build, then **Update** to reload.
+
+</Update>
+
+<Update label="2026-11-16" description="File Feed samples and Google Shopping pricing" tags={["integration-hub", "product-hub"]}>
+
+- New File Feed sample uploads use the account's MediaHub. See [File feed and Response Relay](/user-guide/integrations/file-feed-and-relay).
+- Google Shopping continues to export each variant at its public checkout price. See [ProductHub Settings](/hubs/product-hub#settings).
 
 </Update>
 
