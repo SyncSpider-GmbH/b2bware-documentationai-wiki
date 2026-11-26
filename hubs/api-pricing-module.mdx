@@ -1,0 +1,52 @@
+---
+title: API Pricing
+description: Load a real price-service response and choose which fields override the shop price.
+---
+
+## Overview
+
+API Pricing lets a shop call Mesonic by Dataflow, BC by Dynavics, or a custom HTTPS price service, then map that response onto the shop. Only fields marked as overrides change the current price. Everything else keeps the existing catalog, group, and special price.
+
+**Base URL:** `api/v1/apps/api-pricing-module/`
+
+<Callout kind="info">
+Admin endpoints require Bearer token authentication and admin access. See [Authentication](/authentication).
+</Callout>
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/settings` | Schema, saved values, and defaults |
+| POST | `/settings` | Save every settings group |
+| POST | `/settings/reset` | Reset every group |
+| GET | `/settings/groups/list` | List groups |
+| GET | `/settings/{group}` | Read one group (`general`) |
+| POST | `/settings/{group}` | Save one group |
+| POST | `/settings/{group}/reset` | Reset one group |
+| POST | `/settings/general/sample` | Call the price service with the account number and article number currently on screen |
+| GET | `/logs` | List this shop's API Pricing log files |
+| GET | `/logs/{name}` | Download one daily log file |
+
+The sample call returns `raw` (the JSON) and `paths`. `paths` lists only the end fields. `ItemNo` is the article number on each row. `Prices[].Price` is the price inside every quantity break. The admin offers those fields in a list. It does not save the response.
+
+## Settings
+
+Group: `general`. The shop owner edits one setup object.
+
+| Setting | What it does |
+|---------|----------------|
+| Price service | Mesonic by Dataflow, BC by Dynavics, or Custom |
+| Number to send | Customer number or company number. A missing company number is not replaced with the customer number |
+| Server URL and login | URL plus an API key, or a username and password. The password and API key are not returned after save. Every provider must use a public host. Custom requests must be HTTPS |
+| Where live prices apply | Listings, product page, and cart, each on or off |
+| Request logs | Daily files for this shop. Each line has the service, host, status, and duration. Passwords and API keys are not written |
+| Load response | Sends one real request and shows the JSON |
+| Overrides | Unit price, discount, VAT rate, and list price. Off leaves that part of the current price alone. VAT is not added to the price |
+| Article and quantity fields | Chosen from the end fields in the loaded response. `ItemNo` is the article number. `Prices[].Price` is the price in every quantity break |
+
+No provider can target a private address, a loopback address, or a cloud metadata address. A custom provider can instead paste a test response and skip the server. The server drops the password and API key when a redirect changes the host.
+
+A save can send the whole setup or only the fields that changed. Omitted fields stay as they are, and a setup that has never been saved starts from the defaults. Turning live prices on requires the server URL and the login for that service: company, username, and password for BC by Dynavics; an API key for Mesonic by Dataflow; a username and password, or an API key, for a custom service. A custom test response does not need the URL or the login. An invalid setup is rejected.
+
+See also [Hub Settings](/core-concepts/hub-settings).
