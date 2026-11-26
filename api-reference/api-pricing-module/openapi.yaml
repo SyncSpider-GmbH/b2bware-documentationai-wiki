@@ -1,0 +1,112 @@
+openapi: 3.0.3
+info:
+  title: API Pricing
+  version: 1.0.0
+  description: Shop-configured live prices. Sample calls return the raw JSON and leaf paths.
+servers:
+  - url: https://api.datahub.syncspider.com
+paths:
+  /api/v1/apps/api-pricing-module/settings:
+    get:
+      summary: Get API Pricing settings
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: header
+          name: installation-key
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Schema, values, and defaults
+    post:
+      summary: Save API Pricing settings
+      description: Omitted setup fields stay as saved. A new setup starts from the defaults. Live prices require the server URL and the login for that service. A custom test response does not. An invalid setup is rejected.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                general:
+                  type: object
+                  properties:
+                    setup:
+                      type: object
+                      properties:
+                        enabled:
+                          type: boolean
+                        provider:
+                          type: string
+                          enum: [mesonic_dataflow, business_central, custom]
+                        base_url:
+                          type: string
+                        use_test_response:
+                          type: boolean
+      responses:
+        '200':
+          description: Saved values. The password and API key are empty in the response.
+        '422':
+          description: The setup is not valid.
+  /api/v1/apps/api-pricing-module/settings/general/sample:
+    post:
+      summary: Load one real price response
+      description: Requires an account number and an article number. Refuses private, loopback, and metadata hosts for a custom URL.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider:
+                  type: string
+                base_url:
+                  type: string
+                sample_account_number:
+                  type: string
+                sample_item_number:
+                  type: string
+      responses:
+        '200':
+          description: Raw JSON and leaf paths
+        '400':
+          description: Incomplete connection, forbidden host, or the service did not answer
+        '401':
+          description: Login failed
+        '422':
+          description: Account number or article number is missing
+  /api/v1/apps/api-pricing-module/logs:
+    get:
+      summary: List this shop's API Pricing log files
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: File name, size, and updated time
+  /api/v1/apps/api-pricing-module/logs/{name}:
+    get:
+      summary: Download one daily API Pricing log file
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Plain-text log file
+        '404':
+          description: The file is not one of this shop's logs
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
