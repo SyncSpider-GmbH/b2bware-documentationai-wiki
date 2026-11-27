@@ -108,6 +108,19 @@ When embed is enabled, a public token (`ihpub_â€¦`) and signing secret (`ihsec_â
 
 </Expandable>
 
+### BMD connection checks
+
+BMD authentication verifies access to the ORDER folder by writing, reading back
+and deleting a temporary probe file. Each attempt uses its own random filename
+so overlapping entity syncs or connection checks do not overwrite or delete one
+another's probe. The SFTP account still needs write, read and delete permission
+in the configured ORDER folder; a failed operation fails the connection check.
+
+If writing or reading fails, the connector also attempts to remove that check's
+temporary file without hiding the original error. Cleanup may leave a temporary
+file behind if the server cannot be reached or deletion is denied. Existing
+ORDER files and probes belonging to other checks are left untouched.
+
 ### BMD ORDER reference settings
 
 Configure these decisions on the BMD integration's **Orders** entity. Existing

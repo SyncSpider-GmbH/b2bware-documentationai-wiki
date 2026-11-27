@@ -3,6 +3,16 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-11-27" description="Isolated BMD connection probes" tags={["fix", "integration-hub"]}>
+
+BMD connection checks use separate temporary files for every attempt. Overlapping
+syncs no longer overwrite or delete one another's write-test file. Failed write
+or read operations trigger best-effort cleanup of that attempt's file while
+preserving the original error. Genuine write, read and delete failures still
+fail the connection check.
+
+</Update>
+
 <Update label="2026-11-25" description="BMD order references and customer-note footer" tags={["fix", "integration-hub"]}>
 
 BMD Orders can optionally send the merchant's order reference in `OrderReference`
