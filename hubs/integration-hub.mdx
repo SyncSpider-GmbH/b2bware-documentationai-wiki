@@ -108,6 +108,79 @@ When embed is enabled, a public token (`ihpub_â€¦`) and signing secret (`ihsec_â
 
 </Expandable>
 
+### BMD connection checks
+
+BMD authentication verifies access to the ORDER folder by writing, reading back
+and deleting a temporary probe file. Each attempt uses its own random filename
+so overlapping entity syncs or connection checks do not overwrite or delete one
+another's probe. The SFTP account still needs write, read and delete permission
+in the configured ORDER folder; a failed operation fails the connection check.
+
+If writing or reading fails, the connector also attempts to remove that check's
+temporary file without hiding the original error. Cleanup may leave a temporary
+file behind if the server cannot be reached or deletion is denied. Existing
+ORDER files and probes belonging to other checks are left untouched.
+
+### BMD ORDER reference settings
+
+Configure these decisions on the BMD integration's **Orders** entity. Existing
+integrations retain the shop number in `OrderReference` unless explicitly switched.
+
+| Decision | Type | Default | Behavior |
+|---|---|---|---|
+| `order_reference_source` | select: `shop_order_number`, `customer_order_reference` | `shop_order_number` | Value for `OrderReference` (NTCS customer order number / field 50). Customer-reference mode uses the selected attribute and writes the shop number to a separate extended field. |
+| `customer_order_reference_attribute` | searchable order-attribute select | empty | Merchant reference attribute. An empty value omits the reference element. |
+| `customer_order_reference_field` | text | empty | XML local name in `ExtendedOrderFieldList` for the merchant reference in default shop-number mode. Ignored in customer-reference mode. |
+| `shop_order_number_field` | text | empty | Required in customer-reference mode: agreed XML local name in `ExtendedOrderFieldList` for the automatic shop number. Missing or invalid names stop the export before upload. |
+
+Select `customer_order_reference`, choose the merchant-reference order attribute,
+and set `shop_order_number_field` to the XML field agreed with BMD. For NTCS
+free field 17, use `MCA_AVE_AUFTRKOPF_FREIFELDA5_255`. For example, merchant
+reference `PO-2026-001` on shop order `WEB-1001` produces:
+
+```xml
+<n1:OrderReference>PO-2026-001</n1:OrderReference>
+<n1:ExtendedOrderFieldList>
+  <MCA_AVE_AUFTRKOPF_FREIFELDA5_255>WEB-1001</MCA_AVE_AUFTRKOPF_FREIFELDA5_255>
+</n1:ExtendedOrderFieldList>
+```
+
+If the merchant leaves the optional reference blank, `OrderReference` is omitted
+and the configured free field still contains the shop number. Export filenames and captured
+response identity (`id` / `order_reference`) continue to use the automatic shop
+number, even when a merchant reuses a reference. The automatic number is read
+from the stored order's `order_number`, or its `id` when the template has no
+separate number, independently of the editable field mapping.
+
+Before enabling later DESADV/PDF imports in this mode, configure BMD to return
+the shop number from its separate free field. The existing inbound matcher expects
+the shop number, not the merchant reference; outbound configuration does not change
+that matcher.
+
+### BMD ORDER customer-note footer
+
+The optional `order_note_field` decision on the **Orders** entity defaults to an
+empty string (disabled). Set it to the XML local name agreed with BMD, for example
+`MCU_AVE_FUSS_ERFASSTEXT` for the NTCS order footer. It must differ from the
+configured extended reference field; an invalid or conflicting name stops export.
+
+The export reads the latest customer-visible customer note saved with the order.
+It excludes internal admin comments, system events, deleted comments and notes
+from other orders. Empty notes omit the configured extended field. The original
+line breaks and literal text are preserved. If the required order-comments entity
+cannot be resolved for the current tenant, the export fails before upload rather
+than silently dropping a note. Leaving the decision empty keeps existing exports
+unchanged.
+
+```xml
+<n1:ExtendedOrderFieldList>
+  <MCU_AVE_FUSS_ERFASSTEXT>Please call before delivery.</MCU_AVE_FUSS_ERFASSTEXT>
+</n1:ExtendedOrderFieldList>
+```
+
+Verify the footer on the imported NTCS order and on the relevant document previews
+after configuring the field. The connector does not change BMD print layouts.
+
 ### BMD ORDER discount settings
 
 Configure these decisions on the BMD integration's **Orders** entity.
