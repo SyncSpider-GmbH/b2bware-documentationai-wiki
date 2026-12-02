@@ -1452,3 +1452,202 @@ paths:
           description: Field validation error
         '409':
           description: Keys changed since the preview, or a run is in progress; data holds a fresh preview
+  /api/v1/apps/storefront-hub/seo/rules:
+    get:
+      tags:
+        - Seo
+      summary: Active SEO rule pack
+      description: >
+        Version, language of the pack, check ids with weights and thresholds used by the
+        traffic light. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  version: '1.0.0'
+                  language: en
+                  bands: {green: 70, orange: 40}
+                  checks:
+                    - {id: title_present, group: seo, weight: 10, hard_fail: true}
+
+  /api/v1/apps/storefront-hub/seo/analyze:
+    post:
+      tags:
+        - Seo
+      summary: Analyse a record or draft for SEO
+      description: >
+        Scores a stored record (`id`), a draft of it (`fields` override stored values) or
+        texts without a record. Nothing is stored unless `store` is true for a record
+        analysed without field overrides. Permission storefront-hub.seo.view, 120 requests
+        per minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity]
+              properties:
+                entity: {type: string, enum: [product, category, page, content]}
+                id: {type: string, maxLength: 120}
+                locale: {type: string, maxLength: 20}
+                store: {type: boolean}
+                fields:
+                  type: object
+                  properties:
+                    name: {type: string}
+                    meta_title: {type: string}
+                    meta_description: {type: string}
+                    body: {type: string}
+                    short_description: {type: string}
+                    slug: {type: string}
+                    keyphrase: {type: string}
+                    sku: {type: string}
+                    gtin: {type: string}
+            example:
+              entity: product
+              id: '42'
+              locale: en
+              fields: {meta_title: Rain jacket for outdoor work, meta_description: Waterproof jacket with taped seams., slug: rain-jacket, keyphrase: rain jacket}
+      responses:
+        '200':
+          description: Score, band, checks and text stats
+          content:
+            application/json:
+              example:
+                data:
+                  score: 72
+                  band: green
+                  capped: false
+                  locale: en
+                  pack_version: '1.0.0'
+                  checks:
+                    - {id: title_present, rating: good, hard_fail: true, message: Title is present., params: {}}
+        '400':
+          description: Field validation error
+        '422':
+          description: Unknown entity, locale or record
+
+  /api/v1/apps/storefront-hub/seo/scores:
+    get:
+      tags:
+        - Seo
+      summary: Stored SEO scores for list columns
+      description: >
+        Map of record id to score, band, keyphrase and analysed_at. At most 200 ids.
+        Permission storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, page, content]}}
+        - {name: ids, in: query, required: true, description: 'Comma-separated ids, at most 200', schema: {type: string}}
+        - {name: locale, in: query, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  '42': {score: 72, band: green, keyphrase: rain jacket, analysed_at: '2026-11-22T01:00:00+00:00'}
+        '400':
+          description: Field validation error
+
+  /api/v1/apps/storefront-hub/seo/health:
+    get:
+      tags:
+        - Seo
+      summary: SEO health list and summary
+      description: >
+        Paginated products and categories with a stored score for one store language,
+        plus band counts, average and the most frequent failing checks. Permission
+        storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: false, schema: {type: string, enum: [product, category]}}
+        - {name: locale, in: query, required: false, schema: {type: string}}
+        - {name: band, in: query, required: false, schema: {type: string, enum: [green, orange, red]}}
+        - {name: check, in: query, required: false, description: Failing check id, schema: {type: string}}
+        - {name: search, in: query, required: false, schema: {type: string}}
+        - {name: sort, in: query, required: false, schema: {type: string, enum: [score, '-score', name, '-name', analysed_at, '-analysed_at']}}
+        - {name: page, in: query, required: false, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  - {entity: product, record_id: '42', name: Rain jacket, locale: en, score: 38, band: red, capped: true, keyphrase: rain jacket, failing: [title_present], problems: [{id: title_present, rating: bad, hard_fail: true, message: Add a title., params: {}, text: Add a title.}], pack_version: '1.0.0', analysed_at: '2026-11-22T01:00:00+00:00'}
+                meta: {total: 1, page: 1, per_page: 25, last_page: 1}
+                summary:
+                  bands: {product: {green: 10, orange: 4, red: 1}, category: {green: 3, orange: 0, red: 0}}
+                  total: 18
+                  average: 74
+                  failing: [{id: title_length, count: 5}]
+                state: {status: idle, records: 18, failed: 0, removed: 0, queued_at: null, started_at: null, finished_at: '2026-11-22T01:05:00+00:00', error: null}
+        '400':
+          description: Field validation error
+
+  /api/v1/apps/storefront-hub/seo/health/run:
+    get:
+      tags:
+        - Seo
+      summary: State of the SEO health run
+      description: >
+        status is idle, queued, running, done or failed. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data: {status: done, records: 120, failed: 0, removed: 2, queued_at: '2026-11-22T01:00:00+00:00', started_at: '2026-11-22T01:00:01+00:00', finished_at: '2026-11-22T01:05:00+00:00', error: null}
+    post:
+      tags:
+        - Seo
+      summary: Queue the store-wide SEO health run
+      description: >
+        Scores every product and category in every store language. HTTP 202 when queued,
+        HTTP 200 when a run is already queued or running. Permission storefront-hub.seo.manage,
+        6 requests per minute.
+      responses:
+        '202':
+          description: Run queued
+          content:
+            application/json:
+              example:
+                data: {status: queued, records: null, failed: null, removed: null, queued_at: '2026-11-22T10:00:00+00:00', started_at: null, finished_at: null, error: null}
+        '200':
+          description: A run is already queued or running
+
+  /api/v1/apps/storefront-hub/seo/keyphrase:
+    put:
+      tags:
+        - Seo
+      summary: Set or clear the SEO focus keyphrase
+      description: >
+        Stores the keyphrase for a record and language, re-analyses and returns the new
+        analysis. Send an empty string or null to clear it. Permission storefront-hub.seo.manage,
+        120 requests per minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity, id, keyphrase]
+              properties:
+                entity: {type: string, enum: [product, category, page, content]}
+                id: {type: string, maxLength: 120}
+                locale: {type: string, maxLength: 20}
+                keyphrase: {type: string, nullable: true, maxLength: 120}
+            example: {entity: product, id: '42', locale: en, keyphrase: rain jacket}
+      responses:
+        '200':
+          description: New analysis of the stored record
+        '400':
+          description: Field validation error
+        '422':
+          description: Unknown entity, locale or record

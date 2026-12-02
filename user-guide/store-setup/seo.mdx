@@ -2,6 +2,7 @@
 title: SEO
 description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL rewrites per language, the sitemap, and structured data.
 description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL key patterns, and URL rewrites per language.
+description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL rewrites, and the SEO health traffic light.
 ---
 
 **Store › SEO** collects everything that decides how search engines see the shop. It appears in the sidebar under **Store** when Storefront Hub is installed. Each tab needs its own permission, so a team member only sees the tabs they may use.
@@ -14,7 +15,8 @@ description: Store › SEO in admin — indexing and robots.txt, SEO titles and 
 | **Sitemap** | Choose which pages the sitemap lists, leave paths out, check the last build and preview the next one | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Structured data** | Choose which product attributes search engines receive as schema.org data and check what a shop page sends | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Slug patterns** | Decide how URL keys are built, find keys used twice and regenerate keys with redirects from the old URLs | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **SEO health**, **404 log** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
+| **SEO health** | Traffic light per product and category, failing checks, nightly run and focus keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **404 log** | Shown as *Coming soon* until the feature is released | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL rewrites moved from **Store Setup → URL Rewrites** to **Store › SEO › URL rewrites**. Old links and bookmarks still work: they open the new tab.
@@ -135,6 +137,29 @@ A key that already is a numbered form of the new key (`rain-jacket-17` when `rai
 <Callout kind="alert" collapsed="false">
 Changing many keys on a live shop makes search engines crawl the new addresses. Prefer the first two choices; use **All records** only when the hand-typed keys should follow the pattern too.
 </Callout>
+## SEO health
+
+Each product and category gets a score from 0 to 100 for its SEO title, description, URL key, images and texts in every store language. The bands are **Good** (70–100), **Needs work** (40–69) and **Poor** (0–39). A blocker such as a missing title or an invalid product identifier caps the score at 39 (Poor).
+
+### Where the score appears
+
+- **Store › SEO › SEO health** — overview by band, the most frequent problems, filters (record type, rating, problem, language, search) and a list with the failing checks. **Open** jumps to the SEO tab of the product or category.
+- **Product and category lists** — an **SEO score** column for anyone with `storefront-hub.seo.view`.
+- **Product SEO tab, category SEO tab and content entry SEO card** — a live panel that re-checks while you type. It shows the score, the problems, and a **focus keyphrase** you can save (needs `storefront-hub.seo.manage` and a saved record). The search preview uses the shop host search engines see.
+
+Builder pages are scored only when you open them from drafts; they are not part of the nightly run. Content entries show the live panel but are not stored in the nightly scores either.
+
+### Nightly check
+
+Every night at **02:00 Europe/Vienna** the shop scores every product and category in every store language. **Run check now** (manage) queues the same job; while it runs the status chip shows *Queued* or *Running* and the list refreshes when it finishes. Scores written by an editor overwrite the nightly value for that record and language.
+
+### Common mistakes
+
+| Mistake | Better practice |
+| --- | --- |
+| Chasing a perfect 100 on every product | Fix blockers first (missing title, invalid GTIN), then the highest-weight problems |
+| Setting a focus keyphrase that never appears in the title or description | Put the keyphrase in the SEO title or description, or change the keyphrase |
+| Expecting builder pages or content entries in the health list | Use the live panel on the entry; the nightly list is products and categories only |
 
 ## URL rewrites
 

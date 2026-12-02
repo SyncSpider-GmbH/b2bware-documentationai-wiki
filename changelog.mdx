@@ -143,11 +143,24 @@ See [SEO](/user-guide/store-setup/seo#structured-data) and [Storefront Hub](/hub
 
 </Update>
 
+<Update label="2026-11-22" description="SEO health traffic light" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — SEO health
+
+- **Store › SEO › SEO health** lists product and category scores (0–100) per store language with Good / Needs work / Poor bands, blockers that cap at Poor, filters and the most frequent problems.
+- Product and category lists show an **SEO score** column; product, category and content entry editors show a live panel that re-checks while you type and can save a focus keyphrase.
+- A nightly job at 02:00 Europe/Vienna scores every product and category in every store language; **Run check now** queues the same job.
+- API under `/api/v1/apps/storefront-hub/seo/rules`, `/seo/analyze`, `/seo/scores`, `/seo/health`, `/seo/health/run` and `/seo/keyphrase`, plus MCP tools `get_seo_rules`, `analyze_seo`, `list_seo_health_issues`, `run_seo_health` and `set_seo_keyphrase`.
+
+See [SEO](/user-guide/store-setup/seo).
+
+</Update>
+
 <Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
 
 ## Admin — Store › SEO
 
-- **Store** is now a sidebar group with **Store Setup** and **SEO**. SEO has tabs for **Indexing & robots.txt**, **Meta texts**, **URL rewrites**, **Sitemap**, **Structured data** and **Slug patterns**. SEO health and the 404 log show as *Coming soon* until they ship.
+- **Store** is now a sidebar group with **Store Setup** and **SEO**. SEO has tabs for **Indexing & robots.txt**, **Meta texts**, **URL rewrites**, **Sitemap**, **Structured data**, **Slug patterns** and **SEO health**. The 404 log shows as *Coming soon* until it ships.
 - Meta texts and the editors share one set of texts: the product and category **SEO** tabs edit the text of the admin content language, the content entry editor's SEO card follows the entry language, and the page builder's SEO settings are the page's base text. An edit in either place shows in the other.
 - URL rewrites moved from **Store Setup** to **Store › SEO**; the old address redirects. The list has a **Language** column and filter, and the dialog can limit a rewrite to one store language. Shop links in the list use the rewrite's language instead of the admin language.
 

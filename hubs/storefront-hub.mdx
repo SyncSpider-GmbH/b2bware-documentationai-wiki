@@ -203,6 +203,26 @@ Console: `php artisan seo:slug-duplicates --installation_key=… [--entity=produ
 Permissions: `storefront-hub.seo.view` (read, check, preview) / `storefront-hub.seo.manage` (save, fix, regenerate). In admin: **Store › SEO › Slug patterns**.
 
   </Tab>
+  <Tab title="SEO health" icon="activity">
+
+## SEO health
+
+Traffic light scores (0–100) for products and categories per store language, stored after the nightly run at 02:00 Europe/Vienna and after editor analysis. Bands: green ≥ 70, orange ≥ 40, red below; a hard-fail check caps the score at 39. Builder pages and content entries are analysed live in the editor only.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/seo/rules` | Active rule pack (version, checks, thresholds) |
+| POST | `/seo/analyze` | Score a stored record or a draft (`fields`); optional `store` writes the score |
+| GET | `/seo/scores` | Stored scores for up to 200 ids (`entity`, `ids`, optional `locale`) |
+| GET | `/seo/health` | Paginated health list with summary, filters (`entity`, `locale`, `band`, `check`, `search`, `sort`) |
+| GET | `/seo/health/run` | State of the last / current run |
+| POST | `/seo/health/run` | Queue the store-wide run (202 when queued; 200 when already running) |
+| PUT | `/seo/keyphrase` | Set or clear the focus keyphrase of a record and language |
+
+Permissions: `storefront-hub.seo.view` (read, analyse) / `storefront-hub.seo.manage` (run, keyphrase). In admin: **Store › SEO › SEO health**, list columns and the editor panel. MCP: `get_seo_rules`, `analyze_seo`, `list_seo_health_issues`, `run_seo_health`, `set_seo_keyphrase`. Console: `php artisan seo:health [--sync] [--installation_key=…]`.
+
+
+  </Tab>
   <Tab title="Sample catalogs" icon="box">
 
 Sample catalogs for a new store. These routes use the same admin session as the rest of this hub and do not take an extra permission. `DELETE` removes products that were loaded from a sample catalog. Products created any other way stay.
