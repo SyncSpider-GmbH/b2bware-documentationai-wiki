@@ -1,8 +1,6 @@
 ---
 title: SEO
-description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL rewrites per language, the sitemap, and structured data.
-description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL key patterns, and URL rewrites per language.
-description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL rewrites, and the SEO health traffic light.
+description: Store › SEO in admin — indexing, meta texts, URL rewrites, sitemap, structured data, slug patterns, SEO health, and the 404 log.
 ---
 
 **Store › SEO** collects everything that decides how search engines see the shop. It appears in the sidebar under **Store** when Storefront Hub is installed. Each tab needs its own permission, so a team member only sees the tabs they may use.
@@ -16,7 +14,7 @@ description: Store › SEO in admin — indexing and robots.txt, SEO titles and 
 | **Structured data** | Choose which product attributes search engines receive as schema.org data and check what a shop page sends | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Slug patterns** | Decide how URL keys are built, find keys used twice and regenerate keys with redirects from the old URLs | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **SEO health** | Traffic light per product and category, failing checks, nightly run and focus keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **404 log** | Shown as *Coming soon* until the feature is released | `storefront-hub.seo.view` |
+| **404 log** | Storefront URLs that returned not found, hit counts, and redirects into working pages | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (redirects also need `storefront-hub.url-rewrites.manage`) |
 
 <Callout kind="info" collapsed="false">
 URL rewrites moved from **Store Setup → URL Rewrites** to **Store › SEO › URL rewrites**. Old links and bookmarks still work: they open the new tab.
@@ -182,6 +180,19 @@ The sitemap lists only what a visitor who is not logged in can open: public prod
 **Preview of the next build** lists the first 50 URLs with the saved settings. Filter by page type; hover **2 languages** to see each language URL.
 
 If the shop is hidden from search engines, the tab says so: the sitemap is still built, but robots.txt does not announce it.
+**Export CSV** downloads every rewrite. **Import CSV** creates or updates **custom** rows only (system product, category and page rows are skipped). A dry-run preview shows how many rows would be created, updated or skipped before you confirm. **Generate missing paths** can run in the background for large catalogs; refresh the list when it finishes.
+
+## 404 log
+
+When a shopper opens a storefront path that does not exist, the shop records it. Bot and scanner traffic is counted separately and does not inflate the human hit total when the bot filter is on.
+
+**Store › SEO › 404 log** lists the paths with the most hits first. You can:
+
+- **Redirect** — create a custom URL rewrite from the missing path to a working one (301 or 302). Needs `storefront-hub.url-rewrites.manage`.
+- **Dismiss** — remove the row from the log without creating a rewrite.
+- **Purge older than 90 days** — delete rows whose last hit is outside the retention window.
+
+Redirected rows show a *Redirected* chip. Open **URL rewrites** to edit the rewrite afterwards.
 
 ## Common mistakes
 
@@ -195,6 +206,8 @@ If the shop is hidden from search engines, the tab says so: the sitemap is still
 | Excluding a path with its language prefix (`de-de/products/...`) | Write the path without language prefix; the exclusion applies to every language |
 | Switching on **Block keys used twice** before cleaning up | Fix duplicate URL keys first; the switch is refused while duplicates exist |
 | Regenerating **All records** to tidy up a live shop | Regenerate generated keys only; hand-typed keys were usually chosen on purpose |
+| Ignoring high-hit 404 paths after a catalog rename | Redirect the old path from the 404 log before search engines drop the page |
+| Importing CSV rows that overwrite product system rewrites | Only custom rows are imported; change product slugs via generate-paths or the product SEO tab |
 
 ## Related
 

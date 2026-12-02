@@ -111,7 +111,10 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 | POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `locale`, `description`) |
 | PUT | `/url-rewrites/{id}` | Update a **custom** rewrite |
 | DELETE | `/url-rewrites/{id}` | Delete a rewrite (custom or system) |
-| POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from the slug patterns (default name/title, kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. |
+| POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from the slug patterns (default name/title, kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. Pass `async=true` to queue the job on the SEO queue (202 when queued). |
+| GET | `/url-rewrites/generate-paths` | Async generate-paths run state (`idle` / `queued` / `running` / `done` / `failed`). |
+| GET | `/url-rewrites/export` | CSV of every rewrite (`request_path`, `target_path`, `redirect_type`, `description`). |
+| POST | `/url-rewrites/import` | Create or update **custom** rewrites from CSV (`csv`, optional `dry_run`). System rows are skipped. Max 2000 rows. |
 
 An optional `locale` (a store language such as `de-de`) limits a rewrite to URLs in that language. It wins over the rewrite for every language (no `locale`) on the same path; other languages keep the rewrite for every language. A request path is unique per language: a second rewrite for the same path and language answers **409**, and a `locale` that is not a store language answers **422**. Filter the list with `filter[locale]`.
 
@@ -220,6 +223,23 @@ Traffic light scores (0–100) for products and categories per store language, s
 | PUT | `/seo/keyphrase` | Set or clear the focus keyphrase of a record and language |
 
 Permissions: `storefront-hub.seo.view` (read, analyse) / `storefront-hub.seo.manage` (run, keyphrase). In admin: **Store › SEO › SEO health**, list columns and the editor panel. MCP: `get_seo_rules`, `analyze_seo`, `list_seo_health_issues`, `run_seo_health`, `set_seo_keyphrase`. Console: `php artisan seo:health [--sync] [--installation_key=…]`.
+
+  </Tab>
+  <Tab title="404 log" icon="alert-triangle">
+
+## SEO 404 log
+
+Aggregated storefront URLs that returned not found (Mongo `storefront_seo_404_log`). Bot hits are counted separately. Default retention is 90 days.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/seo/not-found` | Paginated log (`search`, `channel`, `sort`, `page`, `per_page`) with hit summary |
+| GET | `/seo/not-found/{id}` | One log row |
+| POST | `/seo/not-found/{id}/redirect` | Create a **custom** URL rewrite from the logged path (`target_path`, optional `redirect_type`, `description`) |
+| DELETE | `/seo/not-found/{id}` | Dismiss one log row |
+| POST | `/seo/not-found/purge` | Delete rows older than `retention_days` (default 90) |
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`; redirect also needs `storefront-hub.url-rewrites.manage`. In admin: **Store › SEO › 404 log**. MCP: `list_seo_not_found`, `redirect_seo_not_found`, `delete_seo_not_found`, `purge_seo_not_found`, `export_url_rewrites`, `import_url_rewrites`.
 
 
   </Tab>
