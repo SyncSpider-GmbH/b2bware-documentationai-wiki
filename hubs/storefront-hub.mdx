@@ -75,6 +75,21 @@ One domain per store. Ingress serves only verified (`active`) domains.
 | GET | `/proposals/{quote}/preview-url` | Customer-facing preview URL for a proposal/quote |
 
   </Tab>
+  <Tab title="Structured data" icon="code">
+
+Product pages send a `Product` JSON-LD node built by the platform (`@storefrontSeo`). Structured data v2 adds, from the mapping in `tenant_config` `seo.structured_data.product`: `brand` (`Brand`), `gtin8` / `gtin12` / `gtin13` / `gtin14` (only with a valid check digit), `mpn`, `color`, `material`, `size`, `weight` (`QuantitativeValue` with `KGM` / `GRM` / `LBR` / `ONZ`), `countryOfOrigin`, and every attribute visible on the product page as `additionalProperty` (`PropertyValue`), except mapped and excluded codes. A variant's value wins over its parent's. Without saved settings every property is `auto`: a common attribute code is detected, and the brand uses the analytics brand attribute (`analytics.item_brand_attribute`) first.
+
+Offers keep the price gate: no `Offer` when visitors without login cannot see prices or the price is not above 0. Each Offer gains `itemCondition`, optional `priceValidUntil` and the store as `seller`. A configurable product shown without a chosen variant becomes a `ProductGroup` (`productGroupID` = parent SKU, `variesBy`) with up to 50 public variants in `hasVariant`, each a `Product` with SKU, identifiers, image, `?variant=` URL and its own Offer. A page with a chosen variant stays a `Product` with `inProductGroupWithID`.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/structured-data` | `settings` (`auto_include_pdp_attributes`, `exclude_attribute_codes`, `mappings`, `offer`), `resolved` (attribute each property reads after `auto`), mappable `attributes` (relation attributes are left out), `properties`, `item_conditions`, `product_fields`, `enabled`. |
+| PUT | `/seo/structured-data` | Change any of those settings; `mappings` change only the properties sent. A mapping is `auto`, `none`, `field:sku` or `attribute:<code>`. HTTP 400 for field errors, 422 for an unknown property, attribute or field. |
+| GET | `/seo/preview` | `entity` = `product` / `category` (with `id`) or `path` (store path without language prefix), optional `locale`. Loads the page as a guest from the primary store host and returns `status`, `head` (title, meta, canonical / hreflang links), `json_ld`, product `fields` (source, value, emitted, note) and `warnings` (`code`, `level` error / warning / info, `message`). HTTP 422 for an unknown record, locale or unsafe path, 409 while the store has no host. 30 requests per minute. |
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_structured_data_mapping`, `update_structured_data_mapping`, `preview_structured_data`. In admin: **Store › SEO › Structured data**. `STOREFRONT_STRUCTURED_DATA_V2=false` restores the previous Product node; saved settings stay.
+
+  </Tab>
   <Tab title="URL rewrites" icon="link">
 
 Magento-style redirects on the **storefront host** (tenant subdomain or custom domain), not the admin. Paths are locale-stripped for storage and matching (e.g. `en-us/products/x` → `products/x`).

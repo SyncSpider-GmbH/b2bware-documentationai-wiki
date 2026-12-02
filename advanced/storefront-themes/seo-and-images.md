@@ -31,7 +31,7 @@ SEO text follows the URL locale. A product's or category's `seo.meta_title` and 
 
 | Page                                  | Title / description source                                            | Structured data                     |
 | ------------------------------------- | --------------------------------------------------------------------- | ----------------------------------- |
-| Product (`product.blade.php`)         | `seo.meta_title` / `seo.meta_description` (→ name / short description) | `Product` (+ price-gated `Offer`)   |
+| Product (`product.blade.php`)         | `seo.meta_title` / `seo.meta_description` (→ name / short description) | `Product` or `ProductGroup` with brand, GTIN, attributes (+ price-gated `Offer`) |
 | Category (`category.blade.php`)       | `seo.meta_title` / `seo.meta_description` (→ name / description)       | `CollectionPage` + `ItemList`       |
 | Products index (`products.blade.php`) | store defaults                                                        | `ItemList`                          |
 | Content entry (`__content-detail.blade.php`) | `seo_title` / `seo_description` (→ first text field / first rich-text field) | `BlogPosting`                       |
@@ -55,6 +55,8 @@ The 404 page (`pages/not-found.blade.php`) gets `noindex, follow` and no canonic
 ### Price visibility
 
 Structured data respects the price-visibility gate (§9.6): when the store hides prices until login, **no** prices appear in any `Offer`, `product:price:*` or `og:availability` tag. You get this automatically — never echo a raw price into a `<meta>` or `<script>` yourself.
+
+Which attributes fill brand, GTIN, MPN, colour, material, size, weight and country of origin is a store setting (admin **Store › SEO › Structured data**), not theme code. Do not add a second Product node for them.
 
 ### Indexing, robots.txt & sitemap.xml
 

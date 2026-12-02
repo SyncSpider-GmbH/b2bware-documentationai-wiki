@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen pro Shop-Sprache, URL-Rewrites pro Sprache und die Sitemap.
+description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel und -Beschreibungen pro Shop-Sprache, URL-Rewrites pro Sprache, die Sitemap und strukturierte Daten.
 ---
 
 **Store › SEO** bündelt alles, was bestimmt, wie Suchmaschinen den Shop sehen. Der Bereich erscheint in der Sidebar unter **Store**, wenn Storefront Hub installiert ist. Jeder Tab braucht eine eigene Berechtigung, sodass ein Teammitglied nur die Tabs sieht, die es nutzen darf.
@@ -8,10 +8,11 @@ description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel un
 | Tab | Was Sie dort tun | Berechtigung |
 | --- | --- | --- |
 | **Indexing & robots.txt** | Suchmaschinen für den ganzen Shop zulassen oder sperren, die Shop-Beschreibung setzen und die robots.txt prüfen, die der Shop ausliefert | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **Meta texts** | SEO-Titel und -Beschreibung von Produkten und Kategorien pro Shop-Sprache bearbeiten | `product-hub.translations.view` / `product-hub.translations.update` |
+| **Meta texts** | SEO-Titel und -Beschreibung von Produkten, Kategorien, Builder-Seiten und Content-Einträgen pro Shop-Sprache bearbeiten | Produkte und Kategorien `product-hub.translations.view` / `.update`; Seiten `storefront-builder-hub.pages.update`; Content-Einträge `storefront-builder-hub.content-entries.view` / `.update` |
 | **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
 | **Sitemap** | Festlegen, welche Seiten die Sitemap enthält, Pfade ausschließen, den letzten Build prüfen und den nächsten in der Vorschau ansehen | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
+| **Structured data** | Festlegen, welche Produktattribute Suchmaschinen als schema.org-Daten erhalten, und prüfen, was eine Shop-Seite sendet | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Slug patterns**, **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › URL rewrites** umgezogen. Alte Links und Lesezeichen funktionieren weiter: Sie öffnen den neuen Tab.
@@ -25,7 +26,7 @@ URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › 
 
 ## Meta texts
 
-Wählen Sie **Products** oder **Categories** und dann eine **Language**:
+Wählen Sie **Products**, **Categories**, **Pages** oder **Content entries** (bei Content-Einträgen zusätzlich den **Content type**; nur Typen mit aktiviertem SEO erscheinen) und dann eine **Language**:
 
 - **Base text (all languages)** bearbeitet Titel und Beschreibung, die am Datensatz gespeichert sind. Jede Sprache ohne eigenen Text verwendet sie.
 - Eine **Shop-Sprache** bearbeitet nur diese Sprache. Lassen Sie ein Feld leer, um auf den Basistext zurückzufallen.
@@ -34,7 +35,50 @@ Wählen Sie **Products** oder **Categories** und dann eine **Language**:
 
 Der Bearbeiten-Dialog zählt Zeichen (Titel werden in Suchergebnissen nach etwa 60 Zeichen abgeschnitten, Beschreibungen nach etwa 160) und zeigt eine Suchergebnis-Vorschau mit der Shop-URL in dieser Sprache, auf dem Host, den Suchmaschinen sehen (Ihre eigene Domain, sobald sie aktiv ist, sonst die Shop-Subdomain).
 
-Die Texte sind dieselben Werte wie die SEO-Felder des Datensatzes und die Translations Table: Eine Änderung hier ist dort sichtbar und umgekehrt.
+### Dieselben Texte wie in den Editoren
+
+Meta texts hat keine eigenen Texte. Der Tab liest und schreibt die Felder, die auch die Editoren verwenden. Eine Änderung an einer Stelle ist deshalb an der anderen sichtbar, in jeder Sprache:
+
+| Datensatz | Wo Sie denselben Text sonst bearbeiten |
+| --- | --- |
+| Produkt, Kategorie | Der Tab **SEO** des Produkts bzw. der Kategorie. Er bearbeitet den Text der **Admin-Inhaltssprache** (Sprachauswahl im Header): in einer anderen Shop-Sprache deren eigenen Text, mit dem Basistext als Platzhalter; in der Systemsprache den Basistext, oder den eigenen Text der Systemsprache, falls es einen gibt. Ein Hinweis über den Feldern nennt die Sprache. URL-Key und Bild gelten immer für alle Sprachen. |
+| Builder-Seite | Page Builder › **Actions › SEO** bearbeitet den Basistext. Texte pro Sprache bearbeiten Sie in Meta texts (der Dialog verlinkt dorthin). |
+| Content-Eintrag | Die Karte **SEO** im Content-Eintrag-Editor. Sie folgt dem **Language**-Umschalter des Eintrags: Eine Sprache bearbeitet ihren eigenen Text; *Default* bearbeitet den Basistext, oder den eigenen Text der Systemsprache, falls es einen gibt (der Shop zeigt diesen Text in der Systemsprache). Ein Hinweis über den Feldern nennt die Sprache. |
+
+<Callout kind="info" collapsed="false">
+Den Seitentitel (`<title>`) einer Content-Eintrag-Seite setzt das Theme. SEO-Titel und -Beschreibung werden für die Meta-Beschreibung, Open Graph und die Suchergebnis-Vorschau verwendet.
+</Callout>
+
+## Structured data
+
+Produktseiten beschreiben das Produkt für Suchmaschinen in schema.org-Markup (JSON-LD): Name, Bilder, Preis und Verfügbarkeit, mit diesem Tab zusätzlich Marke, Kennungen und Attribute. Suchmaschinen nutzen das für Rich Results, etwa Preis und Lagerstand direkt im Suchergebnis.
+
+**Product data** legt fest, woher jede Eigenschaft kommt: **Brand**, **GTIN / EAN**, **Manufacturer part number (MPN)**, **Colour**, **Material**, **Size**, **Weight** und **Country of origin**.
+
+- **Automatic** wählt ein Attribut mit passendem Code (zum Beispiel `brand`, `ean`, `gtin13`, `color`, `farbe`). Für die Marke wird zuerst das Marken-Attribut aus den Analytics-Einstellungen verwendet. Der Hinweis unter dem Feld nennt das gefundene Attribut oder sagt, dass nichts gesendet wird.
+- **Do not send** lässt die Eigenschaft weg.
+- **Product SKU** (nur GTIN und MPN) verwendet die Artikelnummer.
+- Ein Attribut aus der Liste verwendet genau dieses Attribut.
+
+Eine Variante verwendet zuerst ihren eigenen Wert und den Wert des Elternprodukts, wenn sie keinen hat. GTINs werden nur mit 8, 12, 13 oder 14 Ziffern und gültiger Prüfziffer gesendet; das Gewicht braucht eine Zahl mit `kg`, `g`, `lb` oder `oz`.
+
+**Product page attributes** — mit **Send attributes shown on the product page** wird jedes Attribut, das auf der Produktseite sichtbar ist, als Eigenschaft (`additionalProperty`) gesendet, außer den oben zugeordneten. **Never send these attributes** schließt einzelne Attribute aus, zum Beispiel interne Notizen.
+
+**Offer** — **Condition** (neu, gebraucht, generalüberholt, beschädigt), **Price valid for (days)** (leer lassen, um kein Enddatum zu senden) und **Name the store as seller**. Preise werden nur gesendet, wenn Besucher ohne Login sie sehen und der Preis über 0 liegt; kundenspezifische Preise erscheinen so nie in Suchergebnissen.
+
+Ein Produkt mit Varianten (konfigurierbares Produkt) wird als Produktgruppe gesendet: Jede öffentliche Variante steht mit eigener SKU, Kennungen, Bild, Link und Preis darin. Ist auf der Seite eine Variante gewählt, wird diese Variante als Teil der Gruppe gesendet.
+
+### Live preview
+
+**Live preview** lädt eine Shop-Seite so wie eine Suchmaschine: als Besucher ohne Login, über die Shop-Adresse, die Suchmaschinen sehen. **Product**, **Category**, **Page**, **Content entry** oder **Store path** wählen, den Datensatz suchen, die **Language** wählen und **Check page** klicken. Das Ergebnis zeigt:
+
+- den HTTP-Status und die geladene URL,
+- **Warnings**, zum Beispiel *noindex*, fehlender Canonical-Link, kein Offer (Preise ausgeblendet oder kein Preis), keine Marke, keine GTIN oder MPN, eine ungültige GTIN, kein Bild oder ein zu langer Titel,
+- Titel, Beschreibung, Robots, Canonical, Anzahl der Sprachen und die schema.org-Typen der Seite,
+- bei Produkten jede Eigenschaft mit dem verwendeten Attribut, dem Wert und ob sie gesendet wurde,
+- das vollständige JSON-LD.
+
+Die Vorschau zeigt die gespeicherten Einstellungen; vor dem Prüfen einer Änderung speichern.
 
 ## URL rewrites
 
@@ -63,7 +107,9 @@ Ist der Shop für Suchmaschinen gesperrt, weist der Tab darauf hin: Die Sitemap 
 | Fehler | Besser |
 | --- | --- |
 | Den Basistext in eine Sprache übersetzen | Den Basistext in der Standardsprache lassen und andere Sprachen als eigene Texte anlegen |
+| Im SEO-Tab eines Produkts arbeiten, während der Header eine andere Sprache zeigt, und erwarten, dass sich der Basistext ändert | Den Sprachhinweis über den Feldern prüfen; für den anderen Text die Inhaltssprache umstellen |
 | Indexierung im Live-Shop ausschalten, um eine Seite zu „verstecken“ | Die Indexierung gilt für den ganzen Shop; Einstellungen auf Seitenebene nutzen oder die Seite depublizieren |
+| Der GTIN ein Attribut mit internen Nummern zuordnen | Nur echte GTIN-/EAN-Codes zuordnen; ungültige Codes werden weggelassen und die Vorschau warnt davor |
 | Denselben Rewrite für jede Sprache anlegen | Ein Rewrite für alle Sprachen reicht; einen Sprach-Rewrite nur dort anlegen, wo diese Sprache ein anderes Ziel braucht |
 | Einen Pfad mit Sprachpräfix ausschließen (`de-de/products/...`) | Den Pfad ohne Sprachpräfix eintragen; der Ausschluss gilt für alle Sprachen |
 

@@ -119,11 +119,25 @@ See [SEO](/user-guide/store-setup/seo#sitemap) and [Storefront Hub](/hubs/storef
 
 </Update>
 
+<Update label="2026-11-21" description="Structured data v2" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — structured data v2
+
+- Product pages send brand, GTIN (only valid codes), MPN, colour, material, size, weight, country of origin and the attributes shown on the product page in their schema.org data. Offers add condition, an optional price end date and the store as seller, and still only appear when visitors without login see a price above 0.
+- Products with variants are sent as a product group with every public variant, its identifiers and its own price.
+- **Store › SEO › Structured data** in admin: choose the attribute for each property (automatic, none, SKU or any attribute), exclude attributes and set the Offer options. **Live preview** loads a shop page as a search engine does and lists warnings, the data each property used and the full JSON-LD.
+- Admin API `GET|PUT /seo/structured-data`, `GET /seo/preview` and MCP tools `get_structured_data_mapping`, `update_structured_data_mapping`, `preview_structured_data`.
+
+See [SEO](/user-guide/store-setup/seo#structured-data) and [Storefront Hub](/hubs/storefront-hub).
+
+</Update>
+
 <Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
 
 ## Admin — Store › SEO
 
-- **Store** is now a sidebar group with **Store Setup** and **SEO**. SEO has tabs for **Indexing & robots.txt** (store-wide switch, store description, live robots.txt preview), **Meta texts** (SEO title and description of products and categories per store language, with filters for missing texts, character counters and a search result preview) and **URL rewrites**. Sitemap, structured data, slug patterns, SEO health and the 404 log show as *Coming soon* until they ship.
+- **Store** is now a sidebar group with **Store Setup** and **SEO**. SEO has tabs for **Indexing & robots.txt** (store-wide switch, store description, live robots.txt preview), **Meta texts** (SEO title and description of products, categories, builder pages and content entries per store language, with filters for missing texts, character counters and a search result preview), **URL rewrites**, **Sitemap** and **Structured data**. Slug patterns, SEO health and the 404 log show as *Coming soon* until they ship.
+- Meta texts and the editors share one set of texts: the product and category **SEO** tabs edit the text of the admin content language, the content entry editor's SEO card follows the entry language, and the page builder's SEO settings are the page's base text. An edit in either place shows in the other.
 - URL rewrites moved from **Store Setup** to **Store › SEO**; the old address redirects. The list has a **Language** column and filter, and the dialog can limit a rewrite to one store language. Shop links in the list use the rewrite's language instead of the admin language.
 
 See [SEO](/user-guide/store-setup/seo).
