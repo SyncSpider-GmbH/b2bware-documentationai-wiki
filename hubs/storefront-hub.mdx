@@ -241,6 +241,22 @@ Aggregated storefront URLs that returned not found (Mongo `storefront_seo_404_lo
 
 Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`; redirect also needs `storefront-hub.url-rewrites.manage`. In admin: **Store › SEO › 404 log**. MCP: `list_seo_not_found`, `redirect_seo_not_found`, `delete_seo_not_found`, `purge_seo_not_found`, `export_url_rewrites`, `import_url_rewrites`.
 
+  </Tab>
+  <Tab title="Keyword research" icon="search">
+
+## SEO keyword research (DataForSEO)
+
+Optional platform-metered keyword research. Credentials are platform env only (`DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` or `DATAFORSEO_API_KEY`). Kill switch: `STOREFRONT_SEO_DATAFORSEO_ENABLED`. Responses are transformed DTOs only (no raw upstream payloads). Fail closed when disabled, unconfigured, or over daily quota. **Tenant admin UI and `status.reason` never expose env names or the vendor** — merchants only see “Keyword research is not available yet. Contact support.”
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/seo/dataforseo/status` | Availability + quota snapshot |
+| POST | `/seo/dataforseo/keywords` | Suggest keywords (`seed`, optional `language_code`, `location_code`, `limit`) |
+| POST | `/seo/dataforseo/rank` | Organic SERP snapshot (`keyword`, optional location/language/`depth`) |
+| POST | `/seo/dataforseo/audit` | On-page instant audit (`url`) |
+
+Permissions: `storefront-hub.seo.view`. In admin: **Store › SEO › Keyword research**. MCP: `suggest_seo_keywords`, `check_seo_rank`, `audit_seo_page`.
+
 
   </Tab>
   <Tab title="Sample catalogs" icon="box">

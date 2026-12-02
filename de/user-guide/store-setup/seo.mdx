@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO im Admin — Indexierung, Meta-Texte, URL-Rewrites, Sitemap, strukturierte Daten, URL-Schlüssel, SEO-Ampel und 404-Protokoll.
+description: Store › SEO im Admin — Indexierung, Meta-Texte, URL-Rewrites, Sitemap, strukturierte Daten, URL-Schlüssel, Keyword-Recherche, SEO-Ampel und 404-Protokoll.
 ---
 
 **Store › SEO** bündelt alles, was bestimmt, wie Suchmaschinen den Shop sehen. Der Bereich erscheint in der Sidebar unter **Store**, wenn Storefront Hub installiert ist. Jeder Tab braucht eine eigene Berechtigung, sodass ein Teammitglied nur die Tabs sieht, die es nutzen darf.
@@ -14,6 +14,7 @@ description: Store › SEO im Admin — Indexierung, Meta-Texte, URL-Rewrites, S
 | **Structured data** | Festlegen, welche Produktattribute Suchmaschinen als schema.org-Daten erhalten, und prüfen, was eine Shop-Seite sendet | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Slug patterns** | Festlegen, wie URL-Schlüssel gebildet werden, doppelt vergebene Schlüssel finden und Schlüssel mit Weiterleitung von der alten Adresse neu erzeugen | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **SEO health** | Ampel pro Produkt und Kategorie, fehlende Checks, nächtlicher Lauf und Fokus-Keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Keyword research** | Verwandte Keywords mit Suchvolumen, Wettbewerb und CPC vorschlagen (plattformseitig kontingentiert; Tageslimit) | `storefront-hub.seo.view` |
 | **404 log** | Shop-URLs, die „nicht gefunden“ lieferten, Trefferzahlen und Weiterleitungen auf funktionierende Seiten | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (Weiterleitungen brauchen zusätzlich `storefront-hub.url-rewrites.manage`) |
 
 <Callout kind="info" collapsed="false">
@@ -182,6 +183,12 @@ Die Sitemap enthält nur, was ein nicht angemeldeter Besucher öffnen kann: öff
 Ist der Shop für Suchmaschinen gesperrt, weist der Tab darauf hin: Die Sitemap wird trotzdem erstellt, aber die robots.txt nennt sie nicht.
 **Export CSV** lädt alle Rewrites herunter. **Import CSV** legt nur **eigene** (custom) Zeilen an oder aktualisiert sie (System-Zeilen von Produkten, Kategorien und Seiten werden übersprungen). Eine Vorschau zeigt, wie viele Zeilen angelegt, aktualisiert oder übersprungen würden, bevor Sie bestätigen. **Generate missing paths** kann bei großen Katalogen im Hintergrund laufen; aktualisieren Sie die Liste, wenn der Lauf fertig ist.
 
+## Keyword research
+
+**Store › SEO › Keyword research** schlägt zu einer Seed-Phrase verwandte Suchbegriffe vor. Jeder erfolgreiche Vorschlag zählt gegen das Tageskontingent Ihres Shops. Wenn die Keyword-Recherche noch nicht verfügbar ist, zeigt der Tab eine kurze Meldung, Support zu kontaktieren — es entstehen keine Kosten und kein Upstream-Aufruf.
+
+Die Ergebnisse zeigen nur Keyword, Suchvolumen, Wettbewerb und CPC. Nutzen Sie sie als Ideen für Fokus-Keyphrases und Meta-Texte; der Katalog ändert sich dadurch nicht.
+
 ## 404 log
 
 Wenn ein Shopper einen Storefront-Pfad öffnet, der nicht existiert, protokolliert der Shop das. Bot- und Scanner-Traffic wird getrennt gezählt und bläht die menschlichen Treffer nicht auf, solange der Bot-Filter an ist.
@@ -208,6 +215,7 @@ Weitergeleitete Zeilen zeigen den Chip *Redirected*. Unter **URL rewrites** bear
 | **All records** neu erzeugen, um einen Live-Shop aufzuräumen | Nur erzeugte Schlüssel neu erzeugen; eingetippte Schlüssel wurden meist bewusst gewählt |
 | 404-Pfade mit vielen Treffern nach einer Katalog-Umbenennung ignorieren | Den alten Pfad zuerst aus dem 404-Protokoll weiterleiten, bevor Suchmaschinen die Seite fallen lassen |
 | CSV-Import, der Produkt-System-Rewrites überschreiben soll | Importiert werden nur custom-Zeilen; Produkt-Slugs über Generate missing paths oder den Produkt-SEO-Tab ändern |
+| Das Tageskontingent mit sehr breiten Seeds verbrauchen | Mit einem präzisen Seed starten und dann verfeinern; gleiche Seeds nutzen den Cache erneut |
 
 ## Verwandtes
 

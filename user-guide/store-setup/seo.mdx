@@ -1,6 +1,6 @@
 ---
 title: SEO
-description: Store › SEO in admin — indexing, meta texts, URL rewrites, sitemap, structured data, slug patterns, SEO health, and the 404 log.
+description: Store › SEO in admin — indexing, meta texts, URL rewrites, sitemap, structured data, slug patterns, keyword research, SEO health, and the 404 log.
 ---
 
 **Store › SEO** collects everything that decides how search engines see the shop. It appears in the sidebar under **Store** when Storefront Hub is installed. Each tab needs its own permission, so a team member only sees the tabs they may use.
@@ -13,6 +13,7 @@ description: Store › SEO in admin — indexing, meta texts, URL rewrites, site
 | **Sitemap** | Choose which pages the sitemap lists, leave paths out, check the last build and preview the next one | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Structured data** | Choose which product attributes search engines receive as schema.org data and check what a shop page sends | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Slug patterns** | Decide how URL keys are built, find keys used twice and regenerate keys with redirects from the old URLs | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Keyword research** | Suggest related keywords with search volume, competition and CPC (platform-metered; daily quota) | `storefront-hub.seo.view` |
 | **SEO health** | Traffic light per product and category, failing checks, nightly run and focus keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **404 log** | Storefront URLs that returned not found, hit counts, and redirects into working pages | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (redirects also need `storefront-hub.url-rewrites.manage`) |
 
@@ -182,6 +183,12 @@ The sitemap lists only what a visitor who is not logged in can open: public prod
 If the shop is hidden from search engines, the tab says so: the sitemap is still built, but robots.txt does not announce it.
 **Export CSV** downloads every rewrite. **Import CSV** creates or updates **custom** rows only (system product, category and page rows are skipped). A dry-run preview shows how many rows would be created, updated or skipped before you confirm. **Generate missing paths** can run in the background for large catalogs; refresh the list when it finishes.
 
+## Keyword research
+
+**Store › SEO › Keyword research** suggests related search terms for a seed phrase. Each successful suggestion counts against a daily quota for your store. When keyword research is not available yet, the tab shows a short message to contact support — nothing is charged and no upstream call runs.
+
+Results show keyword, search volume, competition and CPC only. Use them as ideas for focus keyphrases and meta texts; they do not change your catalog by themselves.
+
 ## 404 log
 
 When a shopper opens a storefront path that does not exist, the shop records it. Bot and scanner traffic is counted separately and does not inflate the human hit total when the bot filter is on.
@@ -208,6 +215,7 @@ Redirected rows show a *Redirected* chip. Open **URL rewrites** to edit the rewr
 | Regenerating **All records** to tidy up a live shop | Regenerate generated keys only; hand-typed keys were usually chosen on purpose |
 | Ignoring high-hit 404 paths after a catalog rename | Redirect the old path from the 404 log before search engines drop the page |
 | Importing CSV rows that overwrite product system rewrites | Only custom rows are imported; change product slugs via generate-paths or the product SEO tab |
+| Burning the daily keyword quota on broad seeds | Start with one precise seed, then refine; repeated identical seeds reuse the cache |
 
 ## Related
 
