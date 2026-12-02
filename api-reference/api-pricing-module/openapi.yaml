@@ -89,7 +89,7 @@ paths:
       responses:
         '200':
           description: File name, size, and updated time
-  /api/v1/apps/api-pricing-module/logs/{name}:
+  /api/v1/apps/api-pricing-module/logs/{name}/download:
     get:
       summary: Download one daily API Pricing log file
       security:

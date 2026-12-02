@@ -3,6 +3,18 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-02" description="API Pricing log download" tags={["fix", "api-pricing-module"]}>
+
+Downloading a daily API Pricing log no longer uses a URL that ends in `.log`. The production server was rejecting that suffix before the API could answer, and the browser reported it as a CORS error.
+
+</Update>
+
+<Update label="2026-12-02" description="API Pricing request body" tags={["feature", "api-pricing-module"]}>
+
+The shop owner can edit the JSON that API Pricing posts to the price service. A webshop code is typed in that JSON as a fixed value. The contact, the article list, and the quantity can be variables that are filled for each shopper. A body left unchanged keeps the request that service already uses. A shopper with no number is included only after the JSON is changed and saved.
+
+</Update>
+
 <Update label="2026-11-27" description="Isolated BMD connection probes" tags={["fix", "integration-hub"]}>
 
 BMD connection checks use separate temporary files for every attempt. Overlapping

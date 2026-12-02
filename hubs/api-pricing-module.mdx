@@ -26,7 +26,7 @@ Admin endpoints require Bearer token authentication and admin access. See [Authe
 | POST | `/settings/{group}/reset` | Reset one group |
 | POST | `/settings/general/sample` | Call the price service with the account number and article number currently on screen |
 | GET | `/logs` | List this shop's API Pricing log files |
-| GET | `/logs/{name}` | Download one daily log file |
+| GET | `/logs/{name}/download` | Download one daily log file. `{name}` is `api-pricing-YYYY-MM-DD.log`. The URL does not end in `.log`, because the production server rejects that suffix before the API can add CORS headers |
 
 The sample call returns `raw` (the JSON) and `paths`. `paths` lists only the end fields. `ItemNo` is the article number on each row. `Prices[].Price` is the price inside every quantity break. The admin offers those fields in a list. It does not save the response.
 
@@ -39,13 +39,30 @@ Group: `general`. The shop owner edits one setup object.
 | Price service | Mesonic by Dataflow, BC by Dynavics, or Custom |
 | Number to send | Customer number or company number. A missing company number is not replaced with the customer number |
 | Server URL and login | URL plus an API key, or a username and password. The password and API key are not returned after save. Every provider must use a public host. Custom requests must be HTTPS |
+| Request body | The JSON posted to the price service. Each service starts from the body it already sends. A fixed value, such as a webshop code, is typed in the JSON. A variable is replaced with the live value. A body left unchanged keeps that original request |
 | Where live prices apply | Listings, product page, and cart, each on or off |
 | Request logs | Daily files for this shop. Each line has the service, host, status, and duration. Passwords and API keys are not written |
 | Load response | Sends one real request and shows the JSON |
 | Overrides | Unit price, discount, VAT rate, and list price. Off leaves that part of the current price alone. VAT is not added to the price |
 | Article and quantity fields | Chosen from the end fields in the loaded response. `ItemNo` is the article number. `Prices[].Price` is the price in every quantity break |
 
-No provider can target a private address, a loopback address, or a cloud metadata address. A custom provider can instead paste a test response and skip the server. The server drops the password and API key when a redirect changes the host.
+The request body can use these variables. Each one has to be the whole value.
+
+```json
+{
+  "WebshopCode": "Shopware",
+  "ContactNo": "{{contact}}",
+  "Items": "{{items}}"
+}
+```
+
+`WebshopCode` is a fixed value. Type the code their system expects, such as Shopware or SHOPIFYCA. It is separate from the Business Central company, which stays in the request URL.
+
+`contact` is the customer number or the company number. Example: `KT-0090218`. A shopper with no number sends an empty string. `items` is the list of article numbers. Example: `["0012TDGO22"]`. `quantity` is the quantity on the page or cart line, or 0 on a listing. Example: `1`.
+
+A shopper who has a number is sent with that number. A shopper who has no number keeps the catalog price until the shop owner changes the JSON and saves. After that change, the same JSON is sent with an empty contact when the body includes `contact`. The price service decides whether that contact is a debtor. The debtor number stored on the webshop stays in the price service.
+
+No provider can target a private address, a loopback address, or a cloud metadata address. A custom provider can instead paste a test response and skip the server. The server drops the password and API key when a redirect changes the host. The request body cannot change the URL or the login.
 
 A save can send the whole setup or only the fields that changed. Omitted fields stay as they are, and a setup that has never been saved starts from the defaults. Turning live prices on requires the server URL and the login for that service: company, username, and password for BC by Dynavics; an API key for Mesonic by Dataflow; a username and password, or an API key, for a custom service. A custom test response does not need the URL or the login. An invalid setup is rejected.
 
