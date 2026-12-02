@@ -100,7 +100,7 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 
 An optional `locale` (a store language such as `de-de`) limits a rewrite to URLs in that language. It wins over the rewrite for every language (no `locale`) on the same path; other languages keep the rewrite for every language. A request path is unique per language: a second rewrite for the same path and language answers **409**, and a `locale` that is not a store language answers **422**. Filter the list with `filter[locale]`.
 
-Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store Setup → URL Rewrites**.
+Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store › SEO › URL rewrites** (the old **Store Setup → URL Rewrites** link redirects there).
 
 #### SEO meta texts per language
 
@@ -121,6 +121,22 @@ Read and write the SEO title and description of products, categories, builder pa
 Every row carries `path`, the storefront path without locale (`products/<slug>`, `categories/<slug>`, the page `url_key`, or the content type's URL pattern filled with the entry slug), or `null` when the record has no URL. Content entry ids are `<content type id>:<entry id>`; only types with SEO enabled are listed, and the list returns `content_types[]` and the `content_type` shown. The list also returns `locales` (`default` and `available[]` with `code` and `label`), so a client can offer the store languages without reading Settings. `storefront_origin` is the store host search engines see (the custom domain when it is active, otherwise the shop subdomain), for search result previews. A `locale` that is not a store language answers **422**.
 
 Permissions: products and categories `product-hub.translations.view` / `.update`; pages read without a permission and write with `storefront-builder-hub.pages.update`; content entries `storefront-builder-hub.content-entries.view` / `.update`. MCP: `list_seo_meta_texts`, `update_seo_meta_text` (`entity` `product`, `category`, `page` or `content`).
+
+  </Tab>
+  <Tab title="Sitemap" icon="map">
+
+The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.xml`, `/sitemap-2.xml`, …). A queued job (`GenerateSitemapJob`, queue `seo` on connection `redis-jobs`, Horizon supervisor `supervisor-seo`) builds the files; a request never builds them. The index and each chunk are stored as MediaHub assets in the dedicated `storefront-hub` collection (via `PlatformMediaAssetService`); the storefront routes serve those assets. A rebuild uploads the new set first, switches the active build only when complete, then deletes the previous MediaHub assets. Each URL lists every store language as `xhtml:link` hreflang plus `x-default` (the default language), and `lastmod` when the record has one. Products and categories are collected with the visibility rules of an anonymous visitor, so restricted products and categories are never listed. A variant whose parent is public is left out (its URL redirects to the parent, the canonical page); a variant without a public parent is listed with its own URL.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/sitemap` | Settings, limits, the public `sitemap_url` and the last build (`state`: `status` never / queued / running / ready / failed, `stale`, `url_count`, `files`, `error`). |
+| PUT | `/seo/sitemap` | Change any of `page_types` (`products`, `categories`, `pages`, `content`: boolean), `hreflang`, `lastmod`, `exclude_paths` (up to 100 store paths without language prefix, `*` matches any characters, stored as `/path`), `max_urls_per_file` (1,000-45,000). Queues a rebuild. HTTP 400 for field errors, 422 for an invalid pattern or page type. |
+| GET | `/seo/sitemap/preview` | First `limit` (1-200, default 50) URLs of the next build with the saved settings; optional `type`. `alternates` maps store locale to URL. |
+| POST | `/seo/sitemap/regenerate` | Queue a rebuild (HTTP 202). HTTP 409 while the store has no host. 10 requests per minute. |
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_sitemap_settings`, `update_sitemap_settings`, `preview_sitemap`, `regenerate_sitemap`. In admin: **Store › SEO › Sitemap**.
+
+Catalogue changes mark the sitemap stale and queue one rebuild after `STOREFRONT_SITEMAP_REBUILD_DELAY` seconds (default 300), so a bulk import triggers a single build. When the store host changes (for example a custom domain becomes active), serving the sitemap queues a rebuild on the new host. Run the `seo` worker with the same `APP_URL` / `STOREFRONT_BASE_DOMAIN` as the web process, otherwise the files carry the wrong host. Sitemap XML is not written to a Laravel filesystem disk (`STOREFRONT_SITEMAP_DISK` is removed); storage is MediaHub only. `STOREFRONT_SITEMAP_V2=false` returns to the previous single-file sitemap.
 
   </Tab>
   <Tab title="SEO" icon="search">

@@ -1,0 +1,74 @@
+---
+title: SEO
+description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL rewrites per language, and the sitemap.
+---
+
+**Store › SEO** collects everything that decides how search engines see the shop. It appears in the sidebar under **Store** when Storefront Hub is installed. Each tab needs its own permission, so a team member only sees the tabs they may use.
+
+| Tab | What you do there | Permission |
+| --- | --- | --- |
+| **Indexing & robots.txt** | Allow or block search engines for the whole store, set the store description, and check the robots.txt the shop serves | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Meta texts** | Edit the SEO title and description of products and categories per store language | `product-hub.translations.view` / `product-hub.translations.update` |
+| **URL rewrites** | Redirect old paths, for every language or for one store language | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
+| **Sitemap** | Choose which pages the sitemap lists, leave paths out, check the last build and preview the next one | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Structured data**, **Slug patterns**, **SEO health**, **404 log** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
+
+<Callout kind="info" collapsed="false">
+URL rewrites moved from **Store Setup → URL Rewrites** to **Store › SEO › URL rewrites**. Old links and bookmarks still work: they open the new tab.
+</Callout>
+
+## Indexing & robots.txt
+
+- **Allow search engines to index your store** — the store-wide switch. Off adds `noindex` to every page and blocks crawling in robots.txt. A chip shows the value the shop uses right now; *Default, not saved yet* means nobody has chosen yet and the shop uses the platform default.
+- **Store description** — the fallback meta description for pages without their own (up to 320 characters; search results usually show about 160).
+- **robots.txt preview** — exactly what the shop serves at `/robots.txt`, with the sitemap line while indexing is on. Use **Refresh** after saving.
+
+## Meta texts
+
+Pick **Products** or **Categories**, then a **Language**:
+
+- **Base text (all languages)** edits the title and description stored on the record. Every language without its own text uses it.
+- A **store language** edits that language only. Leave a field empty to fall back to the base text.
+
+**Show** narrows the list to records *without own text in this language* or *without any text*, so you can work through what is missing. **Search** matches name, SKU and slug.
+
+The edit dialog counts characters (titles are cut off after about 60 characters in search results, descriptions after about 160) and shows a search result preview with the shop URL in that language, on the host search engines see (your custom domain when it is active, otherwise the shop subdomain).
+
+The texts are the same values as the record's SEO fields and the Translations Table: a change here is visible there, and the other way round.
+
+## URL rewrites
+
+The list shows a **Language** column: *All languages* or the one store language a rewrite is limited to. Filter by language at the top. In the dialog, **Language** limits a new or edited rewrite to one store language; leave it empty for every language. A rewrite for one language wins over the rewrite for every language on the same path. Links in the list open the shop URL in the rewrite's language.
+
+## Sitemap
+
+The shop serves `/sitemap.xml` for search engines. It is an index that points to one or more sitemap files; each file lists the shop URLs with every language version (hreflang) and the date a page last changed. The files are stored in MediaHub (storefront collection) and served through the shop URLs. robots.txt announces the index while indexing is on.
+
+The sitemap lists only what a visitor who is not logged in can open: public products and categories, published pages and content entries. Products and categories limited to certain customers or groups are left out. A variant is listed through its main product, because its own address opens the main product page; a variant whose main product is not public has its own page and is listed.
+
+- **What the sitemap lists** — switch **Products**, **Categories**, **Pages** and **Content entries** on or off.
+- **List every language version (hreflang)** — each URL names its translations, so search engines show visitors the right language. Keep it on for shops with more than one language.
+- **Include last modified dates** — helps search engines recrawl changed pages first.
+- **Leave out these paths** — one store path per line, without language prefix, for example `products/old-*`. `*` matches any characters. Up to 100 lines.
+- **URLs per sitemap file** — larger shops are split into several files (1,000 to 45,000 URLs each).
+
+**Save** queues a new sitemap; the page follows the build and shows **Queued**, **Building**, then **Up to date**. **Current sitemap** shows the sitemap URL, when it was built, how many URLs it holds and its files. *Out of date* means products, categories or settings changed since then; a rebuild is already queued and runs a few minutes after the last change, so a large import causes one build. **Rebuild now** queues one at once.
+
+**Preview of the next build** lists the first 50 URLs with the saved settings. Filter by page type; hover **2 languages** to see each language URL.
+
+If the shop is hidden from search engines, the tab says so: the sitemap is still built, but robots.txt does not announce it.
+
+## Common mistakes
+
+| Mistake | Better practice |
+| --- | --- |
+| Translating the base text into one language | Keep the base text in the default language and add other languages as their own texts |
+| Turning indexing off on a live shop to "hide" one page | Indexing is store-wide; use page-level settings or unpublish the page |
+| Creating the same rewrite for each language | One rewrite for every language is enough; add a language rewrite only where that language needs a different target |
+| Excluding a path with its language prefix (`de-de/products/...`) | Write the path without language prefix; the exclusion applies to every language |
+
+## Related
+
+- [Store Setup](/user-guide/store-setup/overview)
+- [Storefront Hub](/hubs/storefront-hub)
+- [SEO and images in themes](/advanced/storefront-themes/seo-and-images)

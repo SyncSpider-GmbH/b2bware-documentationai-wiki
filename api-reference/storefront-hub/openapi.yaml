@@ -165,6 +165,135 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/sitemap:
+    get:
+      tags:
+        - Seo
+      summary: Get sitemap settings and last build
+      description: >
+        Settings, limits, the public sitemap index URL and the last build. state.stale is
+        true when settings or the catalogue changed since that build; a rebuild is then
+        queued on queue seo. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  enabled: true
+                  indexable: true
+                  sitemap_url: https://shop.example.com/sitemap.xml
+                  settings:
+                    page_types: {products: true, categories: true, pages: true, content: true}
+                    hreflang: true
+                    lastmod: true
+                    exclude_paths: [/products/old-*]
+                    max_urls_per_file: 45000
+                  limits: {min_urls_per_file: 1000, max_urls_per_file: 45000, max_exclude_patterns: 100}
+                  state:
+                    status: ready
+                    stale: false
+                    host: shop.example.com
+                    generated_at: '2026-11-21T21:30:15+00:00'
+                    queued_at: '2026-11-21T21:30:09+00:00'
+                    url_count: 10406
+                    files:
+                      - {name: sitemap-1.xml, url: https://shop.example.com/sitemap-1.xml, urls: 10406, bytes: 4708352}
+                    error: null
+    put:
+      tags:
+        - Seo
+      summary: Update sitemap settings
+      description: >
+        Send at least one field. Saving queues a rebuild. exclude_paths are store paths
+        without language prefix; * matches any characters, entries are stored as /path.
+        Field validation errors return HTTP 400, an invalid pattern or unknown page type
+        HTTP 422; nothing is written in either case. Permission storefront-hub.seo.manage.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                page_types:
+                  type: object
+                  properties:
+                    products: {type: boolean}
+                    categories: {type: boolean}
+                    pages: {type: boolean}
+                    content: {type: boolean}
+                hreflang:
+                  type: boolean
+                lastmod:
+                  type: boolean
+                exclude_paths:
+                  type: array
+                  maxItems: 100
+                  items: {type: string, maxLength: 200}
+                max_urls_per_file:
+                  type: integer
+                  minimum: 1000
+                  maximum: 45000
+              example:
+                page_types: {content: false}
+                exclude_paths: [products/old-*]
+      responses:
+        '200':
+          description: Overview after saving, same shape as GET (state.status queued)
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-hub/seo/sitemap/preview:
+    get:
+      tags:
+        - Seo
+      summary: Preview the next sitemap build
+      description: >
+        The first limit URLs the next build would list with the saved settings. alternates
+        maps each store locale to its URL (empty list when hreflang is off or the page has
+        one language). Permission storefront-hub.seo.view.
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [products, categories, pages, content]
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  host: shop.example.com
+                  urls:
+                    - type: products
+                      loc: https://shop.example.com/de-de/products/3296
+                      lastmod: '2026-07-06T09:37:25+00:00'
+                      alternates:
+                        de-de: https://shop.example.com/de-de/products/3296
+                        en-001: https://shop.example.com/en-001/products/3296
+  /api/v1/apps/storefront-hub/seo/sitemap/regenerate:
+    post:
+      tags:
+        - Seo
+      summary: Queue a sitemap rebuild
+      description: >
+        Queues a build on queue seo and returns the overview; the request never builds
+        inline. Throttled to 10 requests per minute. Permission storefront-hub.seo.manage.
+      responses:
+        '202':
+          description: Rebuild queued; overview with state.status queued
+          content:
+            application/json: {}
+        '409':
+          description: The store has no host to build sitemap URLs on
+          content:
+            application/json: {}
   /api/v1/apps/storefront-hub/settings:
     get:
       tags:
