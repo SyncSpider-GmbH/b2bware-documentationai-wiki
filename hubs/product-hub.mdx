@@ -131,6 +131,8 @@ makes it manual and rate changes will no longer overwrite it. See
 | POST | `/translations/job/run` | Trigger AI translation job |
 | GET | `/translations/job/progress` | Check translation job progress |
 
+A translation row names the record (`model_type`, `model_id`), the language (`language_code`, e.g. `de_DE`) and the field (`attribute_code`). Products accept `name`, `description`, `short_description`, `seo.meta_title` and `seo.meta_description`; categories accept `name`, `description`, `seo.meta_title` and `seo.meta_description`. The storefront uses the row whose language matches the URL locale.
+
 **Customer Groups**
 
 | Method | Endpoint | Description |

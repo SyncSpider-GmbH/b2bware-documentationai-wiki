@@ -93,6 +93,19 @@ Empty carts render correctly after browsing the catalog, without retaining earli
 
 </Update>
 
+<Update label="2026-11-21" description="Translated SEO text and language-specific URL rewrites" tags={["feature", "storefront-hub", "product-hub", "mcp-hub"]}>
+
+## StorefrontHub — SEO in every store language
+
+- A product's or category's SEO title and description can be translated per store language in the Translations Table (`seo.meta_title`, `seo.meta_description`; MCP `upsert_translation` with `meta_title` / `meta_description`). The page title, `<meta name="description">`, Open Graph and JSON-LD use the translation for the URL locale; a language without one keeps the base text.
+- A URL rewrite can be limited to one store language with `locale` (e.g. `de-de`). For a URL in that language it wins over the rewrite for every language; other languages keep the rewrite for every language. A request path is unique per language. Existing rewrites apply to every language, as before.
+- New `GET/PUT /api/v1/apps/storefront-hub/seo/meta-texts/{product|category|page|content}` lists and edits SEO titles and descriptions per store language, with filters for records that still lack their own text. It reads and writes the same fields as the editors (product and category SEO tab, page builder SEO settings, content entry SEO card), so an edit in one place shows in the other in every language. Each row has its storefront `path`. MCP tools: `list_seo_meta_texts`, `update_seo_meta_text`.
+- Content entry pages publish their SEO title and description (meta description, Open Graph, canonical) for the URL locale; the `<title>` stays with the theme.
+- Template update: existing stores pick it up when the app update is accepted in admin.
+- See [SEO & images](/advanced/storefront-themes/seo-and-images).
+
+</Update>
+
 <Update label="2026-11-20" description="Account deletion scheduler" tags={["fix", "auth-hub"]}>
 
 ## AuthHub — account deletion scheduler

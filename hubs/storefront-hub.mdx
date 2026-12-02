@@ -93,12 +93,34 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 |--------|----------|-------------|
 | GET | `/url-rewrites` | List URL rewrites |
 | GET | `/url-rewrites/{id}` | Get one rewrite |
-| POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `description`) |
+| POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `locale`, `description`) |
 | PUT | `/url-rewrites/{id}` | Update a **custom** rewrite |
 | DELETE | `/url-rewrites/{id}` | Delete a rewrite (custom or system) |
 | POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from name/title (kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. |
 
+An optional `locale` (a store language such as `de-de`) limits a rewrite to URLs in that language. It wins over the rewrite for every language (no `locale`) on the same path; other languages keep the rewrite for every language. A request path is unique per language: a second rewrite for the same path and language answers **409**, and a `locale` that is not a store language answers **422**. Filter the list with `filter[locale]`.
+
 Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store Setup → URL Rewrites**.
+
+#### SEO meta texts per language
+
+Read and write the SEO title and description of products, categories, builder pages and content entries per store language. Each entity keeps the storage its editor uses, so a change here shows up in the editor and the other way round, in every language:
+
+| Entity | Base text | Text per language | Editor |
+|--------|-----------|-------------------|--------|
+| `product`, `category` | `seo.meta_title` / `seo.meta_description` on the record | Translations Table rows `seo.meta_title` / `seo.meta_description` | SEO tab of the product or category; it edits the text of the admin content language |
+| `page` | `content_json.seo` (`meta_title`, `meta_description`) | Translations Table rows `seo.meta_title` / `seo.meta_description` for the page | Page builder › Actions › SEO (base text) |
+| `content` | Entry `seo_title` / `seo_description` | Entry `i18n.<locale>.seo_title` / `seo_description` | SEO card of the content entry editor; it follows the entry's language switcher |
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/meta-texts/{entity}` | List `product`, `category`, `page` or `content` rows with base text and the text per language. Query: `locale`, `status` (`all`, `untranslated`, `empty`; needs `locale`), `search` (name, slug, SKU), `content_type` (entity `content`; defaults to the first SEO-enabled type), `page`, `per_page` (max 100) |
+| GET | `/seo/meta-texts/{entity}/{id}` | One row |
+| PUT | `/seo/meta-texts/{entity}/{id}` | Write `meta_title` / `meta_description` (max 120 / 320 characters). Without `locale` the base text is written; with a store language the translation. An empty value removes the translation, so that language uses the base text again. |
+
+Every row carries `path`, the storefront path without locale (`products/<slug>`, `categories/<slug>`, the page `url_key`, or the content type's URL pattern filled with the entry slug), or `null` when the record has no URL. Content entry ids are `<content type id>:<entry id>`; only types with SEO enabled are listed, and the list returns `content_types[]` and the `content_type` shown. The list also returns `locales` (`default` and `available[]` with `code` and `label`), so a client can offer the store languages without reading Settings. `storefront_origin` is the store host search engines see (the custom domain when it is active, otherwise the shop subdomain), for search result previews. A `locale` that is not a store language answers **422**.
+
+Permissions: products and categories `product-hub.translations.view` / `.update`; pages read without a permission and write with `storefront-builder-hub.pages.update`; content entries `storefront-builder-hub.content-entries.view` / `.update`. MCP: `list_seo_meta_texts`, `update_seo_meta_text` (`entity` `product`, `category`, `page` or `content`).
 
   </Tab>
   <Tab title="SEO" icon="search">

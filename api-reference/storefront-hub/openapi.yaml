@@ -18,6 +18,7 @@ tags:
   - name: Info
   - name: Proposals
   - name: Seo
+  - name: SEO
   - name: Settings
   - name: Theme Translation Keys
   - name: Theme Uploads
@@ -657,6 +658,11 @@ paths:
                   type: integer
                   enum: [301, 302]
                   example: 301
+                locale:
+                  type: string
+                  nullable: true
+                  description: Store language the rewrite applies to (e.g. de-de). Empty applies to every language. A request path is unique per language.
+                  example: de-de
                 description:
                   type: string
                   nullable: true
@@ -665,6 +671,7 @@ paths:
                 request_path: products/old-slug
                 target_path: products/new-slug
                 redirect_type: 301
+                locale: null
                 description: Optional note
       parameters:
         - name: Content-Type
@@ -714,6 +721,11 @@ paths:
                   type: integer
                   enum: [301, 302]
                   example: 301
+                locale:
+                  type: string
+                  nullable: true
+                  description: Store language the rewrite applies to (e.g. de-de). Empty applies to every language. A request path is unique per language.
+                  example: de-de
                 description:
                   type: string
                   nullable: true
@@ -722,6 +734,7 @@ paths:
                 request_path: products/old-slug
                 target_path: products/new-slug
                 redirect_type: 301
+                locale: null
                 description: Optional note
       parameters:
         - name: Content-Type
@@ -768,3 +781,160 @@ paths:
           description: Summary of updated/skipped counts per entity type
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/meta-texts/{entity}:
+    get:
+      tags:
+        - SEO
+      summary: List SEO meta texts
+      description: >
+        Products, categories, builder pages or content entries with their base
+        SEO title/description and the text per store language. These are the
+        same values the editors use: products and categories `seo.meta_title` /
+        `seo.meta_description` plus Translations Table rows; pages
+        `content_json.seo` plus Translations Table rows; content entries
+        `seo_title` / `seo_description` plus the entry's `i18n.<locale>`.
+        `status` needs `locale`: `untranslated` lists records without their own
+        text in that language, `empty` records without any text (own or base).
+        Permissions: products and categories product-hub.translations.view,
+        pages none, content entries storefront-builder-hub.content-entries.view.
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category, page, content]
+        - name: locale
+          in: query
+          schema:
+            type: string
+          example: de-de
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, untranslated, empty]
+        - name: content_type
+          in: query
+          description: >
+            Content type id (entity `content` only). Defaults to the first
+            content type with SEO enabled.
+          schema:
+            type: integer
+        - name: search
+          in: query
+          description: Matches name, slug and (products) SKU.
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            maximum: 100
+      responses:
+        '200':
+          description: >
+            `data[]` rows (`id`, `entity`, `name`, `sku`, `slug`, `path` (the
+            storefront path without locale, or null), `base`, `translations`
+            keyed by store language; content rows also `content_type`), `meta`
+            pagination, `locales` (`default`, `available[]`) and
+            `storefront_origin`, the store host search engines see (custom
+            domain when active). For `content` also `content_types[]` (`id`,
+            `label`, `slug`, the SEO-enabled types) and `content_type`, the
+            type listed.
+          content:
+            application/json: {}
+        '400':
+          description: Invalid query parameters
+        '422':
+          description: The language is not a store language
+  /api/v1/apps/storefront-hub/seo/meta-texts/{entity}/{id}:
+    get:
+      tags:
+        - SEO
+      summary: Get SEO meta texts of one record
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category, page, content]
+        - name: id
+          in: path
+          required: true
+          description: Record id; content entries use `<content type id>:<entry id>`.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One row in the list shape
+          content:
+            application/json: {}
+        '404':
+          description: Record not found
+    put:
+      tags:
+        - SEO
+      summary: Update SEO meta texts
+      description: >
+        Without `locale` the base text is written (products and categories
+        `seo.meta_title`/`seo.meta_description`, pages `content_json.seo`,
+        content entries `seo_title`/`seo_description`). With a store language
+        the text for that language is written; an empty value removes it so
+        the language falls back to the base text. Fields left out are not
+        changed. Permissions: products and categories
+        product-hub.translations.update, pages
+        storefront-builder-hub.pages.update, content entries
+        storefront-builder-hub.content-entries.update.
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category, page, content]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locale:
+                  type: string
+                  nullable: true
+                  example: de-de
+                meta_title:
+                  type: string
+                  nullable: true
+                  maxLength: 120
+                meta_description:
+                  type: string
+                  nullable: true
+                  maxLength: 320
+              example:
+                locale: de-de
+                meta_title: Regenjacke für die Arbeit
+                meta_description: Wasserdichte, atmungsaktive Arbeitsjacke.
+      responses:
+        '200':
+          description: The updated row
+          content:
+            application/json: {}
+        '400':
+          description: Invalid body
+        '404':
+          description: Record not found
+        '422':
+          description: >
+            The language is not a store language, or the content entry id is
+            malformed or its type has SEO disabled
