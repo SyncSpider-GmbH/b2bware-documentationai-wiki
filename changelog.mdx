@@ -67,6 +67,19 @@ Empty carts render correctly after browsing the catalog, without retaining earli
 - Web Pages and Theme Pages can render maintained terms as hierarchy lists, cards or tag links, with explicit descendant filtering. Existing commerce category cards retain their behavior.
 - Matching APIs, MCP tools and curated theme data share the same term definitions. See [StorefrontBuilderHub](/hubs/storefront-builder-hub).
 
+
+</Update>
+
+<Update label="2026-11-21" description="Explicit store indexing and robots.txt" tags={["feature", "storefront", "seo", "mcp"]}>
+
+## Store indexing is explicit
+
+- New stores start with **noindex**: pages send a `noindex` robots tag, `robots.txt` blocks all crawlers and the sitemap is empty until the merchant allows indexing under **Store Setup → Features**. Existing stores keep their current behaviour.
+- Every storefront host, including custom domains, serves the dynamic `robots.txt`. When indexing is allowed it disallows cart, checkout, account and sign-in paths and lists the sitemap. The admin host always answers `Disallow: /`.
+- New admin endpoints `GET` / `PUT /seo/settings` and `GET /seo/robots-txt`, and MCP tools `get_seo_settings`, `update_seo_settings`, `get_robots_txt`. See [StorefrontHub → SEO](/hubs/storefront-hub).
+- Meta descriptions built from rich text no longer include script, style or comment content, and words from adjacent paragraphs stay apart.
+
+
 </Update>
 
 <Update label="2026-11-20" description="Account deletion scheduler" tags={["fix", "auth-hub"]}>
