@@ -257,6 +257,23 @@ Optional platform-metered keyword research. Credentials are platform env only (`
 
 Permissions: `storefront-hub.seo.view`. In admin: **Store › SEO › Keyword research**. MCP: `suggest_seo_keywords`, `check_seo_rank`, `audit_seo_page`.
 
+  </Tab>
+  <Tab title="SEO MCP" icon="terminal">
+
+## SEO MCP contract
+
+Storefront Hub SEO tools are declared only in `packages/Utility/McpHub/manifest/tools.json`. After editing, run `php artisan mcp-hub:generate-artifacts` and `php artisan mcp-hub:check-permission-parity`. DataForSEO tools return transformed DTOs only — never raw `tasks` / `status_code` / `xpath` payloads.
+
+| Tool | Permission | Notes |
+| --- | --- | --- |
+| `get_seo_rules`, `analyze_seo`, `list_seo_health_issues` | `storefront-hub.seo.view` | Traffic light |
+| `run_seo_health`, `set_seo_keyphrase` | `storefront-hub.seo.manage` | Traffic light writes |
+| `suggest_seo_keywords`, `check_seo_rank`, `audit_seo_page` | `storefront-hub.seo.view` | DataForSEO; fail closed |
+| `list_url_rewrites`, `get_url_rewrite` | `storefront-hub.url-rewrites.view` | Rewrites |
+| `create_url_rewrite`, `update_url_rewrite`, `delete_url_rewrite`, `generate_missing_seo_paths` | `storefront-hub.url-rewrites.manage` | Rewrites |
+| `list_seo_not_found`, `redirect_seo_not_found`, `delete_seo_not_found`, `purge_seo_not_found` | `storefront-hub.seo.*` (+ rewrite manage for redirect) | 404 log (MR9) |
+| `export_url_rewrites`, `import_url_rewrites` | `storefront-hub.url-rewrites.*` | CSV (MR9) |
+
 
   </Tab>
   <Tab title="Sample catalogs" icon="box">
