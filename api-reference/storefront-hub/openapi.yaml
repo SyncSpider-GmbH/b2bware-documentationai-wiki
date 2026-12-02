@@ -17,6 +17,8 @@ tags:
   - name: Demo Catalogs
   - name: Info
   - name: Proposals
+  - name: Seo
+  - name: SEO
   - name: Settings
   - name: Theme Translation Keys
   - name: Theme Uploads
@@ -163,6 +165,135 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/sitemap:
+    get:
+      tags:
+        - Seo
+      summary: Get sitemap settings and last build
+      description: >
+        Settings, limits, the public sitemap index URL and the last build. state.stale is
+        true when settings or the catalogue changed since that build; a rebuild is then
+        queued on queue seo. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  enabled: true
+                  indexable: true
+                  sitemap_url: https://shop.example.com/sitemap.xml
+                  settings:
+                    page_types: {products: true, categories: true, pages: true, content: true}
+                    hreflang: true
+                    lastmod: true
+                    exclude_paths: [/products/old-*]
+                    max_urls_per_file: 45000
+                  limits: {min_urls_per_file: 1000, max_urls_per_file: 45000, max_exclude_patterns: 100}
+                  state:
+                    status: ready
+                    stale: false
+                    host: shop.example.com
+                    generated_at: '2026-11-21T21:30:15+00:00'
+                    queued_at: '2026-11-21T21:30:09+00:00'
+                    url_count: 10406
+                    files:
+                      - {name: sitemap-1.xml, url: https://shop.example.com/sitemap-1.xml, urls: 10406, bytes: 4708352}
+                    error: null
+    put:
+      tags:
+        - Seo
+      summary: Update sitemap settings
+      description: >
+        Send at least one field. Saving queues a rebuild. exclude_paths are store paths
+        without language prefix; * matches any characters, entries are stored as /path.
+        Field validation errors return HTTP 400, an invalid pattern or unknown page type
+        HTTP 422; nothing is written in either case. Permission storefront-hub.seo.manage.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                page_types:
+                  type: object
+                  properties:
+                    products: {type: boolean}
+                    categories: {type: boolean}
+                    pages: {type: boolean}
+                    content: {type: boolean}
+                hreflang:
+                  type: boolean
+                lastmod:
+                  type: boolean
+                exclude_paths:
+                  type: array
+                  maxItems: 100
+                  items: {type: string, maxLength: 200}
+                max_urls_per_file:
+                  type: integer
+                  minimum: 1000
+                  maximum: 45000
+              example:
+                page_types: {content: false}
+                exclude_paths: [products/old-*]
+      responses:
+        '200':
+          description: Overview after saving, same shape as GET (state.status queued)
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-hub/seo/sitemap/preview:
+    get:
+      tags:
+        - Seo
+      summary: Preview the next sitemap build
+      description: >
+        The first limit URLs the next build would list with the saved settings. alternates
+        maps each store locale to its URL (empty list when hreflang is off or the page has
+        one language). Permission storefront-hub.seo.view.
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [products, categories, pages, content]
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  host: shop.example.com
+                  urls:
+                    - type: products
+                      loc: https://shop.example.com/de-de/products/3296
+                      lastmod: '2026-07-06T09:37:25+00:00'
+                      alternates:
+                        de-de: https://shop.example.com/de-de/products/3296
+                        en-001: https://shop.example.com/en-001/products/3296
+  /api/v1/apps/storefront-hub/seo/sitemap/regenerate:
+    post:
+      tags:
+        - Seo
+      summary: Queue a sitemap rebuild
+      description: >
+        Queues a build on queue seo and returns the overview; the request never builds
+        inline. Throttled to 10 requests per minute. Permission storefront-hub.seo.manage.
+      responses:
+        '202':
+          description: Rebuild queued; overview with state.status queued
+          content:
+            application/json: {}
+        '409':
+          description: The store has no host to build sitemap URLs on
+          content:
+            application/json: {}
   /api/v1/apps/storefront-hub/settings:
     get:
       tags:
@@ -295,6 +426,114 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/structured-data:
+    get:
+      tags:
+        - Seo
+      summary: Get the product structured data mapping
+      description: >
+        Settings, the attribute each schema.org property reads after auto detection
+        (resolved), the mappable product attributes and the allowed values.
+        Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  enabled: true
+                  settings:
+                    auto_include_pdp_attributes: true
+                    exclude_attribute_codes: [internal_note]
+                    mappings: {brand: auto, gtin: 'attribute:ean', mpn: 'field:sku', color: auto, material: none, size: auto, weight: auto, countryOfOrigin: auto}
+                    offer: {item_condition: new, price_valid_days: 30, seller: true}
+                  resolved:
+                    brand: {source: auto, attribute_code: manufacturer, field: null}
+                    gtin: {source: 'attribute:ean', attribute_code: ean, field: null}
+                    mpn: {source: 'field:sku', attribute_code: null, field: sku}
+                  attributes:
+                    - {code: ean, name: EAN, type: text, visible_on_product_page: false}
+                  properties: [brand, gtin, mpn, color, material, size, weight, countryOfOrigin]
+                  item_conditions: [new, used, refurbished, damaged]
+                  product_fields: [sku]
+    put:
+      tags:
+        - Seo
+      summary: Update the product structured data mapping
+      description: >
+        Send at least one field; mappings change only the properties sent. A mapping is
+        auto, none, field:sku or attribute:<attribute code>. Field validation errors return
+        HTTP 400, an unknown property, attribute or field HTTP 422; nothing is written in
+        either case. Permission storefront-hub.seo.manage.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                auto_include_pdp_attributes: {type: boolean}
+                exclude_attribute_codes:
+                  type: array
+                  maxItems: 200
+                  items: {type: string}
+                mappings:
+                  type: object
+                  additionalProperties: {type: string}
+                offer:
+                  type: object
+                  properties:
+                    item_condition: {type: string, enum: [new, used, refurbished, damaged]}
+                    price_valid_days: {type: integer, nullable: true, minimum: 1, maximum: 365}
+                    seller: {type: boolean}
+      responses:
+        '200':
+          description: The updated mapping, same shape as GET.
+        '400':
+          description: Field validation error
+        '422':
+          description: Unknown property, attribute or field
+  /api/v1/apps/storefront-hub/seo/preview:
+    get:
+      tags:
+        - Seo
+      summary: SEO preview of one storefront page
+      description: >
+        Loads the page from the primary store host as a visitor without login and returns
+        its head, JSON-LD, the structured data fields of a product and warnings. Nothing is
+        saved. Permission storefront-hub.seo.view; 30 requests per minute.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, path]}}
+        - {name: id, in: query, required: false, description: Product or category id, schema: {type: string}}
+        - {name: path, in: query, required: false, description: 'Store path without language prefix, for example about-us', schema: {type: string}}
+        - {name: locale, in: query, required: false, description: Store language; default the store default language, schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  locale: en
+                  url: https://shop.example.com/en/products/winter-jacket
+                  status: 200
+                  location: null
+                  audience: guest
+                  head:
+                    title: Winter jacket | Example Store
+                    meta: [{name: description, content: Warm jacket for outdoor work.}, {name: robots, content: 'index, follow'}]
+                    links: [{rel: canonical, href: https://shop.example.com/en/products/winter-jacket}, {rel: alternate, href: https://shop.example.com/de/products/winter-jacket, hreflang: de}]
+                  json_ld: [{'@context': https://schema.org, '@type': ProductGroup, name: Winter jacket, productGroupID: JACKET}]
+                  fields:
+                    gtin: {source: auto, attribute_code: ean, value: '4006381333932', emitted: false, note: 'Not 8, 12, 13 or 14 digits with a valid check digit; left out.'}
+                  warnings:
+                    - {code: invalid_gtin, level: warning, message: The GTIN/EAN "4006381333932" is not valid and was left out.}
+        '409':
+          description: The store has no public address yet
+        '422':
+          description: Unknown record or locale, or a path outside the store
   /api/v1/apps/storefront-hub/theme-translation-keys:
     get:
       tags:
@@ -543,6 +782,84 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/settings:
+    get:
+      tags:
+        - Seo
+      summary: Get store SEO settings
+      description: >
+        Store-wide indexing and default meta description. robots is the value in effect
+        (index or noindex); robots_explicit is false while nothing is stored and the
+        implicit index applies.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  robots: noindex
+                  robots_explicit: true
+                  indexable: false
+                  meta_description: Wholesale workwear for trade customers.
+    put:
+      tags:
+        - Seo
+      summary: Update store SEO settings
+      description: >
+        Send robots and/or meta_description. New stores start with noindex. Validation
+        errors return HTTP 400 and write nothing.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                robots:
+                  type: string
+                  enum: [index, noindex]
+                meta_description:
+                  type: string
+                  nullable: true
+                  maxLength: 320
+              example:
+                robots: index
+                meta_description: Wholesale workwear for trade customers.
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: The updated settings
+          content:
+            application/json: {}
+        '400':
+          description: Validation failed
+          content:
+            application/json: {}
+  /api/v1/apps/storefront-hub/seo/robots-txt:
+    get:
+      tags:
+        - Seo
+      summary: Preview robots.txt
+      description: >
+        The robots.txt the primary storefront host serves. sitemap_url is null while the
+        store is noindex.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  url: https://shop.example.com/robots.txt
+                  sitemap_url: https://shop.example.com/sitemap.xml
+                  indexable: true
+                  body: "User-agent: *\nAllow: /\nDisallow: /*/cart\n\nSitemap: https://shop.example.com/sitemap.xml\n"
   /api/v1/apps/storefront-hub/url-rewrites:
     get:
       tags:
@@ -578,6 +895,11 @@ paths:
                   type: integer
                   enum: [301, 302]
                   example: 301
+                locale:
+                  type: string
+                  nullable: true
+                  description: Store language the rewrite applies to (e.g. de-de). Empty applies to every language. A request path is unique per language.
+                  example: de-de
                 description:
                   type: string
                   nullable: true
@@ -586,6 +908,7 @@ paths:
                 request_path: products/old-slug
                 target_path: products/new-slug
                 redirect_type: 301
+                locale: null
                 description: Optional note
       parameters:
         - name: Content-Type
@@ -635,6 +958,11 @@ paths:
                   type: integer
                   enum: [301, 302]
                   example: 301
+                locale:
+                  type: string
+                  nullable: true
+                  description: Store language the rewrite applies to (e.g. de-de). Empty applies to every language. A request path is unique per language.
+                  example: de-de
                 description:
                   type: string
                   nullable: true
@@ -643,6 +971,7 @@ paths:
                 request_path: products/old-slug
                 target_path: products/new-slug
                 redirect_type: 301
+                locale: null
                 description: Optional note
       parameters:
         - name: Content-Type
@@ -689,3 +1018,636 @@ paths:
           description: Summary of updated/skipped counts per entity type
           content:
             application/json: {}
+  /api/v1/apps/storefront-hub/seo/meta-texts/{entity}:
+    get:
+      tags:
+        - SEO
+      summary: List SEO meta texts
+      description: >
+        Products, categories, builder pages or content entries with their base
+        SEO title/description and the text per store language. These are the
+        same values the editors use: products and categories `seo.meta_title` /
+        `seo.meta_description` plus Translations Table rows; pages
+        `content_json.seo` plus Translations Table rows; content entries
+        `seo_title` / `seo_description` plus the entry's `i18n.<locale>`.
+        `status` needs `locale`: `untranslated` lists records without their own
+        text in that language, `empty` records without any text (own or base).
+        Permissions: products and categories product-hub.translations.view,
+        pages none, content entries storefront-builder-hub.content-entries.view.
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category, page, content]
+        - name: locale
+          in: query
+          schema:
+            type: string
+          example: de-de
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, untranslated, empty]
+        - name: content_type
+          in: query
+          description: >
+            Content type id (entity `content` only). Defaults to the first
+            content type with SEO enabled.
+          schema:
+            type: integer
+        - name: search
+          in: query
+          description: Matches name, slug and (products) SKU.
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            maximum: 100
+      responses:
+        '200':
+          description: >
+            `data[]` rows (`id`, `entity`, `name`, `sku`, `slug`, `path` (the
+            storefront path without locale, or null), `base`, `translations`
+            keyed by store language; content rows also `content_type`), `meta`
+            pagination, `locales` (`default`, `available[]`) and
+            `storefront_origin`, the store host search engines see (custom
+            domain when active). For `content` also `content_types[]` (`id`,
+            `label`, `slug`, the SEO-enabled types) and `content_type`, the
+            type listed.
+          content:
+            application/json: {}
+        '400':
+          description: Invalid query parameters
+        '422':
+          description: The language is not a store language
+  /api/v1/apps/storefront-hub/seo/meta-texts/{entity}/{id}:
+    get:
+      tags:
+        - SEO
+      summary: Get SEO meta texts of one record
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category, page, content]
+        - name: id
+          in: path
+          required: true
+          description: Record id; content entries use `<content type id>:<entry id>`.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One row in the list shape
+          content:
+            application/json: {}
+        '404':
+          description: Record not found
+    put:
+      tags:
+        - SEO
+      summary: Update SEO meta texts
+      description: >
+        Without `locale` the base text is written (products and categories
+        `seo.meta_title`/`seo.meta_description`, pages `content_json.seo`,
+        content entries `seo_title`/`seo_description`). With a store language
+        the text for that language is written; an empty value removes it so
+        the language falls back to the base text. Fields left out are not
+        changed. Permissions: products and categories
+        product-hub.translations.update, pages
+        storefront-builder-hub.pages.update, content entries
+        storefront-builder-hub.content-entries.update.
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [product, category, page, content]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locale:
+                  type: string
+                  nullable: true
+                  example: de-de
+                meta_title:
+                  type: string
+                  nullable: true
+                  maxLength: 120
+                meta_description:
+                  type: string
+                  nullable: true
+                  maxLength: 320
+              example:
+                locale: de-de
+                meta_title: Regenjacke für die Arbeit
+                meta_description: Wasserdichte, atmungsaktive Arbeitsjacke.
+      responses:
+        '200':
+          description: The updated row
+          content:
+            application/json: {}
+        '400':
+          description: Invalid body
+        '404':
+          description: Record not found
+        '422':
+          description: >
+            The language is not a store language, or the content entry id is
+            malformed or its type has SEO disabled
+  /api/v1/apps/storefront-hub/seo/slug-patterns:
+    get:
+      tags:
+        - Seo
+      summary: Get the URL key patterns
+      description: >
+        Patterns per entity, the options, the placeholders each entity allows, the
+        placeholders of which a pattern needs at least one (naming_tokens), the defaults
+        and the limits. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  settings:
+                    patterns: {product: '{brand}-{name}', category: '{name}', page: '{title}', content: '{title}'}
+                    umlauts: true
+                    max_length: 80
+                    enforce_unique: false
+                  tokens:
+                    product: [name, sku, brand, id]
+                    category: [name, parent, id]
+                    page: [title, id]
+                    content: [title, type, id]
+                  naming_tokens:
+                    product: [name, sku, id]
+                    category: [name, id]
+                    page: [title, id]
+                    content: [title, id]
+                  defaults: {product: '{name}', category: '{name}', page: '{title}', content: '{title}'}
+                  limits: {min_max_length: 20, max_max_length: 200, max_pattern_length: 120}
+    put:
+      tags:
+        - Seo
+      summary: Update the URL key patterns
+      description: >
+        Send at least one field; fields left out are kept and an empty pattern restores the
+        default. A pattern may only use the placeholders of its entity, needs one naming
+        placeholder and may not contain / ? # outside placeholders. Switching on
+        enforce_unique while records share a key returns HTTP 422 with the duplicate count
+        per entity. Permission storefront-hub.seo.manage.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                patterns:
+                  type: object
+                  properties:
+                    product: {type: string, maxLength: 120, nullable: true}
+                    category: {type: string, maxLength: 120, nullable: true}
+                    page: {type: string, maxLength: 120, nullable: true}
+                    content: {type: string, maxLength: 120, nullable: true}
+                umlauts: {type: boolean}
+                max_length: {type: integer, minimum: 20, maximum: 200}
+                enforce_unique: {type: boolean}
+      responses:
+        '200':
+          description: The updated settings, same shape as GET.
+        '400':
+          description: Field validation error
+        '422':
+          description: Invalid pattern, or duplicates block enforce_unique
+          content:
+            application/json:
+              example:
+                message: Fix the duplicate URL keys first; saves of these records would fail otherwise.
+                duplicates: {product: 3, category: 0, page: 1}
+  /api/v1/apps/storefront-hub/seo/slugs/check:
+    get:
+      tags:
+        - Seo
+      summary: Check a URL key
+      description: >
+        Normalises a typed key with the saved options and lists records of the same kind and
+        URL rewrites that already use it (at most five). A rewrite that starts at the key's
+        path is a conflict because rewrites win over live paths; the record's own old path
+        is not. Builder page keys are also checked against reserved store paths.
+        Permission storefront-hub.seo.view, 120 requests per minute.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, page, content]}}
+        - {name: slug, in: query, required: true, schema: {type: string, maxLength: 300}}
+        - {name: id, in: query, required: false, description: Record being edited; its own key is no conflict., schema: {type: string}}
+        - {name: content_type, in: query, required: false, description: Content type id or slug; required for content., schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  input: Rain Jacket
+                  slug: rain-jacket
+                  changed: true
+                  valid: true
+                  reserved: false
+                  available: false
+                  conflicts:
+                    - {entity: product, id: '3296', name: Rain Jacket}
+                  suggestion: rain-jacket-2
+                  message: '"rain-jacket" is already used by product "Rain Jacket".'
+        '400':
+          description: Field validation error
+  /api/v1/apps/storefront-hub/seo/slugs/preview:
+    get:
+      tags:
+        - Seo
+      summary: Preview the key a pattern gives one record
+      description: >
+        Renders the saved pattern, or the pattern sent, for one record and makes it unique.
+        protected is true when the current key was typed by hand (it differs from
+        seo.slug_generated); only the all scope of the regeneration replaces it. Nothing is
+        saved. Permission storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, page, content]}}
+        - {name: id, in: query, required: true, schema: {type: string}}
+        - {name: pattern, in: query, required: false, schema: {type: string, maxLength: 120}}
+        - {name: content_type, in: query, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  id: '3296'
+                  name: Rain Jacket
+                  current: rain-jacket
+                  pattern: '{name}-{sku}'
+                  rendered: rain-jacket-rj-01
+                  suggested: rain-jacket-rj-01
+                  generated: false
+                  protected: true
+                  path: products/rain-jacket-rj-01
+        '422':
+          description: Unknown record or content type, or an invalid pattern
+  /api/v1/apps/storefront-hub/seo/slugs/duplicates:
+    get:
+      tags:
+        - Seo
+      summary: List records sharing a URL key
+      description: >
+        Groups of products, categories (same parent) or builder pages with the same key,
+        oldest record first. Without entity all three are returned.
+        Permission storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: false, schema: {type: string, enum: [product, category, page]}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  - entity: product
+                    groups:
+                      - slug: rain-jacket
+                        records:
+                          - {id: '3296', name: Rain Jacket}
+                          - {id: '11554', name: Rain Jacket (copy)}
+                    group_count: 1
+                    record_count: 2
+  /api/v1/apps/storefront-hub/seo/slugs/duplicates/fix:
+    post:
+      tags:
+        - Seo
+      summary: Fix duplicate URL keys
+      description: >
+        Keeps the oldest record of each group on its key and moves the others to
+        {key}-{id}, at most 200 records per call; remaining counts the rest. The old key
+        stays with the record that keeps it, so no redirect is left behind. slug limits
+        the fix to one group, dry_run lists the renames without saving.
+        Permission storefront-hub.seo.manage, 10 requests per minute.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity]
+              properties:
+                entity: {type: string, enum: [product, category, page]}
+                slug: {type: string, nullable: true, maxLength: 300}
+                dry_run: {type: boolean}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  fixed: 1
+                  failed: 0
+                  remaining: 0
+                  changes:
+                    - {id: '11554', name: Rain Jacket (copy), from: rain-jacket, to: rain-jacket-11554}
+  /api/v1/apps/storefront-hub/seo/slugs/regenerate:
+    get:
+      tags:
+        - Seo
+      summary: Get the state of the last regeneration
+      description: >
+        status is idle, queued, running, done or failed. A run that has not reported back
+        two hours after it was queued or started is shown as failed so a new run can start.
+        Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  status: done
+                  entity: product
+                  scope: generated
+                  changes: 42
+                  updated: 42
+                  failed: 0
+                  queued_at: '2026-11-21T22:00:00+00:00'
+                  started_at: '2026-11-21T22:00:02+00:00'
+                  finished_at: '2026-11-21T22:00:09+00:00'
+                  error: null
+    post:
+      tags:
+        - Seo
+      summary: Preview or start a URL key regeneration
+      description: >
+        Applies the saved pattern to products, categories or builder pages. scope missing
+        fills records without a key, generated (default) also replaces keys the generator
+        wrote, all replaces every key. Without confirm only the diff (first 50 changes) and
+        its token are returned. With the token of an unchanged diff the run is queued
+        (HTTP 202) and every changed key gets a 301 from the old path; HTTP 200 when there
+        is nothing to change, 409 when the keys changed since the preview or a run is in
+        progress. Keys that start a URL rewrite of another record count as taken; a
+        current key that is a free numbered form of the new key ({key}-17) is kept.
+        Permission storefront-hub.seo.manage, 20 requests per minute.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity]
+              properties:
+                entity: {type: string, enum: [product, category, page]}
+                scope: {type: string, enum: [missing, generated, all]}
+                confirm: {type: string, minLength: 32, maxLength: 32, nullable: true}
+      responses:
+        '200':
+          description: The diff (no confirm) or nothing to change
+          content:
+            application/json:
+              example:
+                data:
+                  preview:
+                    entity: product
+                    scope: generated
+                    pattern: '{brand}-{name}'
+                    total: 120
+                    changes: 42
+                    unchanged: 70
+                    protected: 8
+                    samples:
+                      - {id: '3296', name: Rain Jacket, from: rain-jacket, to: nordwind-rain-jacket}
+                    token: 3f1c0d2a9b8e7f6a5d4c3b2a19087f6e
+                  state: {status: idle}
+        '202':
+          description: Queued; poll GET for the state
+        '400':
+          description: Field validation error
+        '409':
+          description: Keys changed since the preview, or a run is in progress; data holds a fresh preview
+  /api/v1/apps/storefront-hub/seo/rules:
+    get:
+      tags:
+        - Seo
+      summary: Active SEO rule pack
+      description: >
+        Version, language of the pack, check ids with weights and thresholds used by the
+        traffic light. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  version: '1.0.0'
+                  language: en
+                  bands: {green: 70, orange: 40}
+                  checks:
+                    - {id: title_present, group: seo, weight: 10, hard_fail: true}
+
+  /api/v1/apps/storefront-hub/seo/analyze:
+    post:
+      tags:
+        - Seo
+      summary: Analyse a record or draft for SEO
+      description: >
+        Scores a stored record (`id`), a draft of it (`fields` override stored values) or
+        texts without a record. Nothing is stored unless `store` is true for a record
+        analysed without field overrides. Permission storefront-hub.seo.view, 120 requests
+        per minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity]
+              properties:
+                entity: {type: string, enum: [product, category, page, content]}
+                id: {type: string, maxLength: 120}
+                locale: {type: string, maxLength: 20}
+                store: {type: boolean}
+                fields:
+                  type: object
+                  properties:
+                    name: {type: string}
+                    meta_title: {type: string}
+                    meta_description: {type: string}
+                    body: {type: string}
+                    short_description: {type: string}
+                    slug: {type: string}
+                    keyphrase: {type: string}
+                    sku: {type: string}
+                    gtin: {type: string}
+            example:
+              entity: product
+              id: '42'
+              locale: en
+              fields: {meta_title: Rain jacket for outdoor work, meta_description: Waterproof jacket with taped seams., slug: rain-jacket, keyphrase: rain jacket}
+      responses:
+        '200':
+          description: Score, band, checks and text stats
+          content:
+            application/json:
+              example:
+                data:
+                  score: 72
+                  band: green
+                  capped: false
+                  locale: en
+                  pack_version: '1.0.0'
+                  checks:
+                    - {id: title_present, rating: good, hard_fail: true, message: Title is present., params: {}}
+        '400':
+          description: Field validation error
+        '422':
+          description: Unknown entity, locale or record
+
+  /api/v1/apps/storefront-hub/seo/scores:
+    get:
+      tags:
+        - Seo
+      summary: Stored SEO scores for list columns
+      description: >
+        Map of record id to score, band, keyphrase and analysed_at. At most 200 ids.
+        Permission storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, page, content]}}
+        - {name: ids, in: query, required: true, description: 'Comma-separated ids, at most 200', schema: {type: string}}
+        - {name: locale, in: query, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  '42': {score: 72, band: green, keyphrase: rain jacket, analysed_at: '2026-11-22T01:00:00+00:00'}
+        '400':
+          description: Field validation error
+
+  /api/v1/apps/storefront-hub/seo/health:
+    get:
+      tags:
+        - Seo
+      summary: SEO health list and summary
+      description: >
+        Paginated products and categories with a stored score for one store language,
+        plus band counts, average and the most frequent failing checks. Permission
+        storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: false, schema: {type: string, enum: [product, category]}}
+        - {name: locale, in: query, required: false, schema: {type: string}}
+        - {name: band, in: query, required: false, schema: {type: string, enum: [green, orange, red]}}
+        - {name: check, in: query, required: false, description: Failing check id, schema: {type: string}}
+        - {name: search, in: query, required: false, schema: {type: string}}
+        - {name: sort, in: query, required: false, schema: {type: string, enum: [score, '-score', name, '-name', analysed_at, '-analysed_at']}}
+        - {name: page, in: query, required: false, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  - {entity: product, record_id: '42', name: Rain jacket, locale: en, score: 38, band: red, capped: true, keyphrase: rain jacket, failing: [title_present], problems: [{id: title_present, rating: bad, hard_fail: true, message: Add a title., params: {}, text: Add a title.}], pack_version: '1.0.0', analysed_at: '2026-11-22T01:00:00+00:00'}
+                meta: {total: 1, page: 1, per_page: 25, last_page: 1}
+                summary:
+                  bands: {product: {green: 10, orange: 4, red: 1}, category: {green: 3, orange: 0, red: 0}}
+                  total: 18
+                  average: 74
+                  failing: [{id: title_length, count: 5}]
+                state: {status: idle, records: 18, failed: 0, removed: 0, queued_at: null, started_at: null, finished_at: '2026-11-22T01:05:00+00:00', error: null}
+        '400':
+          description: Field validation error
+
+  /api/v1/apps/storefront-hub/seo/health/run:
+    get:
+      tags:
+        - Seo
+      summary: State of the SEO health run
+      description: >
+        status is idle, queued, running, done or failed. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data: {status: done, records: 120, failed: 0, removed: 2, queued_at: '2026-11-22T01:00:00+00:00', started_at: '2026-11-22T01:00:01+00:00', finished_at: '2026-11-22T01:05:00+00:00', error: null}
+    post:
+      tags:
+        - Seo
+      summary: Queue the store-wide SEO health run
+      description: >
+        Scores every product and category in every store language. HTTP 202 when queued,
+        HTTP 200 when a run is already queued or running. Permission storefront-hub.seo.manage,
+        6 requests per minute.
+      responses:
+        '202':
+          description: Run queued
+          content:
+            application/json:
+              example:
+                data: {status: queued, records: null, failed: null, removed: null, queued_at: '2026-11-22T10:00:00+00:00', started_at: null, finished_at: null, error: null}
+        '200':
+          description: A run is already queued or running
+
+  /api/v1/apps/storefront-hub/seo/keyphrase:
+    put:
+      tags:
+        - Seo
+      summary: Set or clear the SEO focus keyphrase
+      description: >
+        Stores the keyphrase for a record and language, re-analyses and returns the new
+        analysis. Send an empty string or null to clear it. Permission storefront-hub.seo.manage,
+        120 requests per minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity, id, keyphrase]
+              properties:
+                entity: {type: string, enum: [product, category, page, content]}
+                id: {type: string, maxLength: 120}
+                locale: {type: string, maxLength: 20}
+                keyphrase: {type: string, nullable: true, maxLength: 120}
+            example: {entity: product, id: '42', locale: en, keyphrase: rain jacket}
+      responses:
+        '200':
+          description: New analysis of the stored record
+        '400':
+          description: Field validation error
+        '422':
+          description: Unknown entity, locale or record

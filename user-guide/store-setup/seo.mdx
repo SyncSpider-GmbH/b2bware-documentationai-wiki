@@ -1,0 +1,224 @@
+---
+title: SEO
+description: Store › SEO in admin — indexing, meta texts, URL rewrites, sitemap, structured data, slug patterns, keyword research, SEO health, and the 404 log.
+---
+
+**Store › SEO** collects everything that decides how search engines see the shop. It appears in the sidebar under **Store** when Storefront Hub is installed. Each tab needs its own permission, so a team member only sees the tabs they may use.
+
+| Tab | What you do there | Permission |
+| --- | --- | --- |
+| **Indexing & robots.txt** | Allow or block search engines for the whole store, set the store description, and check the robots.txt the shop serves | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Meta texts** | Edit the SEO title and description of products, categories, builder pages and content entries per store language | Products and categories `product-hub.translations.view` / `.update`; pages `storefront-builder-hub.pages.update`; content entries `storefront-builder-hub.content-entries.view` / `.update` |
+| **URL rewrites** | Redirect old paths, for every language or for one store language | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
+| **Sitemap** | Choose which pages the sitemap lists, leave paths out, check the last build and preview the next one | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Structured data** | Choose which product attributes search engines receive as schema.org data and check what a shop page sends | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Slug patterns** | Decide how URL keys are built, find keys used twice and regenerate keys with redirects from the old URLs | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Keyword research** | Suggest related keywords with search volume, competition and CPC (platform-metered; daily quota) | `storefront-hub.seo.view` |
+| **SEO health** | Traffic light per product and category, failing checks, nightly run and focus keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **404 log** | Storefront URLs that returned not found, hit counts, and redirects into working pages | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (redirects also need `storefront-hub.url-rewrites.manage`) |
+
+<Callout kind="info" collapsed="false">
+URL rewrites moved from **Store Setup → URL Rewrites** to **Store › SEO › URL rewrites**. Old links and bookmarks still work: they open the new tab.
+</Callout>
+
+## Indexing & robots.txt
+
+- **Allow search engines to index your store** — the store-wide switch. Off adds `noindex` to every page and blocks crawling in robots.txt. A chip shows the value the shop uses right now; *Default, not saved yet* means nobody has chosen yet and the shop uses the platform default.
+- **Store description** — the fallback meta description for pages without their own (up to 320 characters; search results usually show about 160).
+- **robots.txt preview** — exactly what the shop serves at `/robots.txt`, with the sitemap line while indexing is on. Use **Refresh** after saving.
+
+## Meta texts
+
+Pick **Products**, **Categories**, **Pages** or **Content entries** (for content entries also the **Content type**; only types with SEO enabled are listed), then a **Language**:
+
+- **Base text (all languages)** edits the title and description stored on the record. Every language without its own text uses it.
+- A **store language** edits that language only. Leave a field empty to fall back to the base text.
+
+**Show** narrows the list to records *without own text in this language* or *without any text*, so you can work through what is missing. **Search** matches name, SKU and slug.
+
+The edit dialog counts characters (titles are cut off after about 60 characters in search results, descriptions after about 160) and shows a search result preview with the shop URL in that language, on the host search engines see (your custom domain when it is active, otherwise the shop subdomain).
+
+### Same texts as in the editors
+
+Meta texts has no texts of its own. It reads and writes the fields the editors use, so a change in one place shows in the other, in every language:
+
+| Record | Where else you edit the same text |
+| --- | --- |
+| Product, category | The **SEO** tab of the product or category. It edits the text of the **admin content language** (the language picker in the header): in another store language that language's own text, with the base text as placeholder; in the system language the base text, or the system language's own text when it has one. A message above the fields names the language. URL key and image always apply to every language. |
+| Builder page | Page builder › **Actions › SEO** edits the base text. Texts per language are edited in Meta texts (the dialog links there). |
+| Content entry | The **SEO** card of the content entry editor. It follows the entry's **Language** switcher: a language edits its own text; *Default* edits the base text, or the system language's own text when it has one (the shop shows that text in the system language). A hint above the fields names the language. |
+
+<Callout kind="info" collapsed="false">
+The page title (`<title>`) of a content entry page comes from the theme. The SEO title and description are used for the meta description, Open Graph and search result previews.
+</Callout>
+
+## Structured data
+
+Product pages tell search engines about the product in schema.org markup (JSON-LD): name, images, price and availability, and with this tab also brand, identifiers and attributes. Search engines use it for rich results such as price and stock in the search listing.
+
+**Product data** sets where each property comes from: **Brand**, **GTIN / EAN**, **Manufacturer part number (MPN)**, **Colour**, **Material**, **Size**, **Weight** and **Country of origin**.
+
+- **Automatic** picks an attribute with a matching code (for example `brand`, `ean`, `gtin13`, `color`, `farbe`). For the brand it first uses the brand attribute chosen for analytics. The hint below the field names the attribute it found, or says nothing is sent.
+- **Do not send** leaves the property out.
+- **Product SKU** (GTIN and MPN only) uses the product number.
+- An attribute from the list uses that attribute.
+
+A variant uses its own value first and its parent's value when it has none. GTINs are only sent when they have 8, 12, 13 or 14 digits with a valid check digit; weight needs a number with `kg`, `g`, `lb` or `oz`.
+
+**Product page attributes** — with **Send attributes shown on the product page** on, every attribute visible on the product page is added as a property (`additionalProperty`), except the ones mapped above. **Never send these attributes** excludes single attributes, for example internal notes.
+
+**Offer** — **Condition** (new, used, refurbished, damaged), **Price valid for (days)** (leave empty to send no end date) and **Name the store as seller**. Prices are only sent when visitors without login can see them and the price is above 0, so customer-specific prices never appear in search results.
+
+A product with variants (configurable product) is sent as a product group: every public variant is listed with its own SKU, identifiers, image, link and price. When a variant is selected on the page, that variant is sent and named as part of the group.
+
+### Live preview
+
+**Live preview** loads a shop page the way a search engine does, as a visitor without login, from the shop address search engines see. Choose **Product**, **Category**, **Page**, **Content entry** or **Store path**, search the record, pick the **Language** and select **Check page**. The result shows:
+
+- the HTTP status and the URL that was loaded,
+- **Warnings**, for example *noindex*, missing canonical link, no Offer (prices hidden or no price), no brand, no GTIN or MPN, an invalid GTIN, no image or a long title,
+- title, description, robots, canonical, number of languages and the schema types on the page,
+- for products, each property with the attribute it used, its value and whether it was sent,
+- the full JSON-LD.
+
+The preview shows saved settings; save first to check a change.
+## Slug patterns
+
+The URL key (slug) is the last part of a shop address, for example `rain-jacket` in `/products/rain-jacket`. This tab decides how keys are built when the shop creates them, and helps you clean up keys that already exist.
+
+### URL patterns
+
+Each type has one pattern made of placeholders and optional text, for example `{brand}-{name}`. Select a placeholder below the field to add it.
+
+| Type | Placeholders | Default |
+| --- | --- | --- |
+| Products | `{name}`, `{sku}`, `{brand}`, `{id}` | `{name}` |
+| Categories | `{name}`, `{parent}` (name of the parent category), `{id}` | `{name}` |
+| Pages | `{title}`, `{id}` | `{title}` |
+| Content entries | `{title}`, `{type}` (content type), `{id}` | `{title}` |
+
+- Every pattern needs a placeholder that names the record: `{name}`, `{sku}` or `{id}` for products, `{name}` or `{id}` for categories, `{title}` or `{id}` for pages and content entries.
+- `/`, `?` and `#` are not allowed outside placeholders. Leave a field empty to go back to the default.
+- `{brand}` reads the product attribute with the code `brand`, `manufacturer`, `marke` or `hersteller`. A placeholder without a value is left out.
+- The key is written in lowercase with hyphens. If it is taken, the record ID is added (`rain-jacket-3296`).
+
+Patterns are used whenever the shop builds a key: **Generate missing paths** in URL rewrites and **Regenerate URL keys** below. Keys typed in the editors are not changed. Content entries keep the key set in the content editor; their pattern is used for the preview and checks.
+
+**Try it on a record** shows, for one product, category, page or content entry, the current key, the key the pattern in the field gives and the shop path. It updates while you type.
+
+### Options
+
+- **Spell out umlauts** — `ä` becomes `ae`, `ö` `oe`, `ü` `ue` and `ß` `ss` (`grüne-jacke` → `gruene-jacke`). Off, `ä` becomes `a`. On by default.
+- **Maximum length** — 20 to 200 characters (default 80). Longer keys are cut at a hyphen.
+- **Block keys used twice** — saving a product, category or page on a key that another one of the same type already uses fails with a message. Fix duplicates first; the setting cannot be switched on while duplicates exist.
+
+Select **Save** to keep pattern and option changes.
+
+**Check a URL key** shows how a key is written, whether a record or a redirect already uses it, and a free alternative. A key where a redirect starts is not free: visitors would be sent to the redirect target.
+
+### Duplicate URL keys
+
+Records of the same type that share a key cannot all be reached: the shop opens only one of them. The list shows each shared key with its records, oldest first. **Fix** renames the records of one key, **Fix all** those of a type (up to 200 at a time; run it again if more are left). The oldest record keeps the key; the others get the key followed by their ID. Links to the old key keep opening the record that kept it.
+
+### Regenerate URL keys
+
+Applies the saved pattern to existing products, categories or pages.
+
+1. Choose the **Type** and **Which records**:
+   - **Only records without a key**
+   - **Records without a key or with a generated key** — keys created by the shop; keys typed by hand are kept
+   - **All records** — also replaces keys typed by hand
+2. Select **Show changes**. You see how many keys change, stay the same or are kept because they were typed by hand, and the first 50 changes with the current and the new key.
+3. Select **Change … keys** and confirm. The keys are changed in the background; **Last run** shows the progress and the result.
+
+A key that already is a numbered form of the new key (`rain-jacket-17` when `rain-jacket` is taken) stays. Every changed key gets a 301 redirect from the old address, so links and search results keep working. If keys changed after you opened the preview, the change is refused and a new preview is shown; check it and confirm again. Save pattern changes before you regenerate.
+
+<Callout kind="alert" collapsed="false">
+Changing many keys on a live shop makes search engines crawl the new addresses. Prefer the first two choices; use **All records** only when the hand-typed keys should follow the pattern too.
+</Callout>
+## SEO health
+
+Each product and category gets a score from 0 to 100 for its SEO title, description, URL key, images and texts in every store language. The bands are **Good** (70–100), **Needs work** (40–69) and **Poor** (0–39). A blocker such as a missing title or an invalid product identifier caps the score at 39 (Poor).
+
+### Where the score appears
+
+- **Store › SEO › SEO health** — overview by band, the most frequent problems, filters (record type, rating, problem, language, search) and a list with the failing checks. **Open** jumps to the SEO tab of the product or category.
+- **Product and category lists** — an **SEO score** column for anyone with `storefront-hub.seo.view`.
+- **Product SEO tab, category SEO tab and content entry SEO card** — a live panel that re-checks while you type. It shows the score, the problems, and a **focus keyphrase** you can save (needs `storefront-hub.seo.manage` and a saved record). The search preview uses the shop host search engines see.
+
+Builder pages are scored only when you open them from drafts; they are not part of the nightly run. Content entries show the live panel but are not stored in the nightly scores either.
+
+### Nightly check
+
+Every night at **02:00 Europe/Vienna** the shop scores every product and category in every store language. **Run check now** (manage) queues the same job; while it runs the status chip shows *Queued* or *Running* and the list refreshes when it finishes. Scores written by an editor overwrite the nightly value for that record and language.
+
+### Common mistakes
+
+| Mistake | Better practice |
+| --- | --- |
+| Chasing a perfect 100 on every product | Fix blockers first (missing title, invalid GTIN), then the highest-weight problems |
+| Setting a focus keyphrase that never appears in the title or description | Put the keyphrase in the SEO title or description, or change the keyphrase |
+| Expecting builder pages or content entries in the health list | Use the live panel on the entry; the nightly list is products and categories only |
+
+## URL rewrites
+
+The list shows a **Language** column: *All languages* or the one store language a rewrite is limited to. Filter by language at the top. In the dialog, **Language** limits a new or edited rewrite to one store language; leave it empty for every language. A rewrite for one language wins over the rewrite for every language on the same path. Links in the list open the shop URL in the rewrite's language.
+
+## Sitemap
+
+The shop serves `/sitemap.xml` for search engines. It is an index that points to one or more sitemap files; each file lists the shop URLs with every language version (hreflang) and the date a page last changed. The files are stored in MediaHub (storefront collection) and served through the shop URLs. robots.txt announces the index while indexing is on.
+
+The sitemap lists only what a visitor who is not logged in can open: public products and categories, published pages and content entries. Products and categories limited to certain customers or groups are left out. A variant is listed through its main product, because its own address opens the main product page; a variant whose main product is not public has its own page and is listed.
+
+- **What the sitemap lists** — switch **Products**, **Categories**, **Pages** and **Content entries** on or off.
+- **List every language version (hreflang)** — each URL names its translations, so search engines show visitors the right language. Keep it on for shops with more than one language.
+- **Include last modified dates** — helps search engines recrawl changed pages first.
+- **Leave out these paths** — one store path per line, without language prefix, for example `products/old-*`. `*` matches any characters. Up to 100 lines.
+- **URLs per sitemap file** — larger shops are split into several files (1,000 to 45,000 URLs each).
+
+**Save** queues a new sitemap; the page follows the build and shows **Queued**, **Building**, then **Up to date**. **Current sitemap** shows the sitemap URL, when it was built, how many URLs it holds and its files. *Out of date* means products, categories or settings changed since then; a rebuild is already queued and runs a few minutes after the last change, so a large import causes one build. **Rebuild now** queues one at once.
+
+**Preview of the next build** lists the first 50 URLs with the saved settings. Filter by page type; hover **2 languages** to see each language URL.
+
+If the shop is hidden from search engines, the tab says so: the sitemap is still built, but robots.txt does not announce it.
+**Export CSV** downloads every rewrite. **Import CSV** creates or updates **custom** rows only (system product, category and page rows are skipped). A dry-run preview shows how many rows would be created, updated or skipped before you confirm. **Generate missing paths** can run in the background for large catalogs; refresh the list when it finishes.
+
+## Keyword research
+
+**Store › SEO › Keyword research** suggests related search terms for a seed phrase. Each successful suggestion counts against a daily quota for your store. When keyword research is not available yet, the tab shows a short message to contact support — nothing is charged and no upstream call runs.
+
+Results show keyword, search volume, competition and CPC only. Use them as ideas for focus keyphrases and meta texts; they do not change your catalog by themselves.
+
+## 404 log
+
+When a shopper opens a storefront path that does not exist, the shop records it. Bot and scanner traffic is counted separately and does not inflate the human hit total when the bot filter is on.
+
+**Store › SEO › 404 log** lists the paths with the most hits first. You can:
+
+- **Redirect** — create a custom URL rewrite from the missing path to a working one (301 or 302). Needs `storefront-hub.url-rewrites.manage`.
+- **Dismiss** — remove the row from the log without creating a rewrite.
+- **Purge older than 90 days** — delete rows whose last hit is outside the retention window.
+
+Redirected rows show a *Redirected* chip. Open **URL rewrites** to edit the rewrite afterwards.
+
+## Common mistakes
+
+| Mistake | Better practice |
+| --- | --- |
+| Translating the base text into one language | Keep the base text in the default language and add other languages as their own texts |
+| Editing a product's SEO tab while the header shows another language and expecting the base text to change | Check the language message above the fields; switch the content language to edit the other text |
+| Turning indexing off on a live shop to "hide" one page | Indexing is store-wide; use page-level settings or unpublish the page |
+| Mapping the GTIN to an attribute with internal numbers | Map only real GTIN / EAN codes; invalid codes are left out and the preview warns about them |
+| Creating the same rewrite for each language | One rewrite for every language is enough; add a language rewrite only where that language needs a different target |
+| Excluding a path with its language prefix (`de-de/products/...`) | Write the path without language prefix; the exclusion applies to every language |
+| Switching on **Block keys used twice** before cleaning up | Fix duplicate URL keys first; the switch is refused while duplicates exist |
+| Regenerating **All records** to tidy up a live shop | Regenerate generated keys only; hand-typed keys were usually chosen on purpose |
+| Ignoring high-hit 404 paths after a catalog rename | Redirect the old path from the 404 log before search engines drop the page |
+| Importing CSV rows that overwrite product system rewrites | Only custom rows are imported; change product slugs via generate-paths or the product SEO tab |
+| Burning the daily keyword quota on broad seeds | Start with one precise seed, then refine; repeated identical seeds reuse the cache |
+
+## Related
+
+- [Store Setup](/user-guide/store-setup/overview)
+- [Storefront Hub](/hubs/storefront-hub)
+- [SEO and images in themes](/advanced/storefront-themes/seo-and-images)

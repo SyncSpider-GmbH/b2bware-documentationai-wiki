@@ -102,7 +102,7 @@ Like Shopify's `shop` object, `$store` carries both store **identity** and store
 | `branch_display_mode`      | string | `children`  | Default layout for parent categories with children: `children` (subcategory grid), `products` (descendant-aware listing), or `both`. Per-category override may change the resolved `$branchDisplayMode` on a category page. |
 | `category_ui_type`         | string | `list`      | Header category navigation: `list` (a link to the categories index) or `mega_menu` (a panel of the depth window). Anything else, including a missing value, is `list`. |
 | `mega_menu_depth_start`    | int    | `0`         | First category depth shown in the mega-menu panel. The panel includes this depth and the next one. Missing or invalid values are `0`. |
-| `indexable`                | bool   | `true`      | Search engines may index the storefront; drives `<meta name="robots">` automatically. |
+| `indexable`                | bool   | `true`      | Search engines may index the storefront (`seo.robots` is `index`, or nothing is stored); drives `<meta name="robots">` and `robots.txt` automatically. New stores are `false` until the merchant allows indexing. |
 | `default_billing_method_id` | int\|null | `null`   | Store fallback payment method, used only when the shopper has no visible default of their own. Not the id actually selected for this shopper. Set under Settings → Configuration → Storefront, not Store Setup → Features. |
 | `hide_payment_method`      | bool   | `false`     | Hide the Payment method block on checkout when a method could be selected. Always `false` when no store default is saved. Presentation only. |
 | `display_prices_with_tax`  | string | `excluding_tax` | How catalog/cart prices are shown: `excluding_tax` (net, B2B), `including_tax` (gross, B2C) or `both`. Follows the tenant's TaxHub setting. |
@@ -544,7 +544,7 @@ When a routable **content type** matches the URL, the platform injects:
 | Key | When | Shape |
 |-----|------|--------|
 | `contentListing` | Listing route | `{ type: { slug, plural_label, listing_path, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: 'grid' \| 'cards', category: string \| null, category_filters: [ { slug, label, field_code, parent } ] }` |
-| `contentEntry` | Detail route | `{ type: { … }, entry: { slug, fields: [ presented field ], fields_by_code } }` |
+| `contentEntry` | Detail route | `{ type: { … }, entry: { slug, seo_title, seo_description, fields: [ presented field ], fields_by_code } }` — `seo_*` are in the URL locale and empty when the type has no SEO fields |
 
 Each **presented field** is:
 

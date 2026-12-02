@@ -25,28 +25,42 @@ The platform owns the entire SEO `<head>`. A theme places **`@storefrontSeo` onc
 
 **Do not hand-roll SEO tags.** Don't add your own `<meta name="description">`, canonical, hreflang, Open Graph or JSON-LD — `@storefrontSeo` already emits them and a second copy confuses crawlers. The `<title>` stays yours (set it with `@section('title', …)`); everything else in the head is platform-owned. There is no `partials/seo-head.blade.php` — use `@storefrontSeo` instead.
 
+SEO text follows the URL locale. A product's or category's `seo.meta_title` and `seo.meta_description` can be translated per store language (Translations Table, attribute codes `seo.meta_title` / `seo.meta_description`), and the platform paints the translation onto `$product->seo` / `$category->seo` before the head renders, so `data_get($product, 'seo.meta_title')` in a theme title already returns the German title on `/de-de/…`. A language without a translation keeps the base text. Builder pages and content entries follow the same rule: a page's SEO settings can be translated per language (Translations Table, the same attribute codes), a content entry's `seo_title` / `seo_description` per language in its `i18n`, and the meta description, Open Graph and canonical use the text for the URL locale. On a content entry page the `<title>` stays the theme's.
+
 ### What each page contributes automatically
 
 | Page                                  | Title / description source                                            | Structured data                     |
 | ------------------------------------- | --------------------------------------------------------------------- | ----------------------------------- |
-| Product (`product.blade.php`)         | `seo.meta_title` / `seo.meta_description` (→ name / short description) | `Product` (+ price-gated `Offer`)   |
+| Product (`product.blade.php`)         | `seo.meta_title` / `seo.meta_description` (→ name / short description) | `Product` or `ProductGroup` with brand, GTIN, attributes (+ price-gated `Offer`) |
 | Category (`category.blade.php`)       | `seo.meta_title` / `seo.meta_description` (→ name / description)       | `CollectionPage` + `ItemList`       |
 | Products index (`products.blade.php`) | store defaults                                                        | `ItemList`                          |
+| Content entry (`__content-detail.blade.php`) | `seo_title` / `seo_description` (→ first text field / first rich-text field) | `BlogPosting`                       |
 | Everything else                       | store defaults                                                        | `Organization` + `WebSite` + `BreadcrumbList` |
 
 Set a page `<title>` from the same SEO data so it matches the meta:
 
 ```blade
 @section('title', data_get($product, 'seo.meta_title') ?: data_get($product, 'name') ?: t('Product'))
+@section('title', data_get($contentEntry, 'entry.seo_title') ?: data_get($contentEntry, 'type.singular_label'))
 ```
+
+The resolved title is also in the platform SEO data (`title` next to `meta`, `links`, `jsonLd`) for pages that bind it.
+
+### Canonical URLs
+
+A product's canonical, `og:url`, hreflang alternates and `Product.url` always name its slug (`/{locale}/products/{slug}`), whatever URL the visitor used. Query strings (`?variant=`, tracking parameters) never reach the canonical. A product without a slug keeps the URL it was opened on. Opening a product by id when it has a slug answers **301** to the slug URL, with or without a URL rewrite row; the query string is kept on the redirect.
+
+The 404 page (`pages/not-found.blade.php`) gets `noindex, follow` and no canonical, `og:url`, hreflang alternates or BreadcrumbList, and its `$breadcrumbs` are *Home › Page not found*, so the requested path (for example another language's slug) never shows up as a label.
 
 ### Price visibility
 
 Structured data respects the price-visibility gate (§9.6): when the store hides prices until login, **no** prices appear in any `Offer`, `product:price:*` or `og:availability` tag. You get this automatically — never echo a raw price into a `<meta>` or `<script>` yourself.
 
+Which attributes fill brand, GTIN, MPN, colour, material, size, weight and country of origin is a store setting (admin **Store › SEO › Structured data**), not theme code. Do not add a second Product node for them.
+
 ### Indexing, robots.txt & sitemap.xml
 
-The tenant's **"Allow search engines to index your pages"** setting is exposed as `$store['indexable']` and drives `<meta name="robots">` automatically; transactional and account pages (cart, checkout, account, login, …) are always `noindex`. The platform also serves a tenant `robots.txt` and `sitemap.xml` — a theme need do nothing for either.
+The tenant's **"Allow search engines to index your pages"** setting (`seo.robots`, `index` or `noindex`) is exposed as `$store['indexable']` and drives `<meta name="robots">` automatically; transactional and account pages (cart, checkout, account, login, …) are always `noindex`. New stores start with `noindex` and the merchant opts in when the shop goes live; a store with no stored value is treated as indexable. The platform also serves a tenant `robots.txt` (blocks everything while the store is `noindex`, otherwise allows crawling, disallows the transactional paths and lists the sitemap) and `sitemap.xml` (an index of numbered `sitemap-1.xml`, `sitemap-2.xml`, … files with hreflang alternates for every store language, configured under **Store › SEO › Sitemap**) — a theme need do nothing for either, and must not ship its own `robots` meta tag.
 
 ---
 

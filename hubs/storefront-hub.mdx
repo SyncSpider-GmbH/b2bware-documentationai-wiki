@@ -75,6 +75,21 @@ One domain per store. Ingress serves only verified (`active`) domains.
 | GET | `/proposals/{quote}/preview-url` | Customer-facing preview URL for a proposal/quote |
 
   </Tab>
+  <Tab title="Structured data" icon="code">
+
+Product pages send a `Product` JSON-LD node built by the platform (`@storefrontSeo`). Structured data v2 adds, from the mapping in `tenant_config` `seo.structured_data.product`: `brand` (`Brand`), `gtin8` / `gtin12` / `gtin13` / `gtin14` (only with a valid check digit), `mpn`, `color`, `material`, `size`, `weight` (`QuantitativeValue` with `KGM` / `GRM` / `LBR` / `ONZ`), `countryOfOrigin`, and every attribute visible on the product page as `additionalProperty` (`PropertyValue`), except mapped and excluded codes. A variant's value wins over its parent's. Without saved settings every property is `auto`: a common attribute code is detected, and the brand uses the analytics brand attribute (`analytics.item_brand_attribute`) first.
+
+Offers keep the price gate: no `Offer` when visitors without login cannot see prices or the price is not above 0. Each Offer gains `itemCondition`, optional `priceValidUntil` and the store as `seller`. A configurable product shown without a chosen variant becomes a `ProductGroup` (`productGroupID` = parent SKU, `variesBy`) with up to 50 public variants in `hasVariant`, each a `Product` with SKU, identifiers, image, `?variant=` URL and its own Offer. A page with a chosen variant stays a `Product` with `inProductGroupWithID`.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/structured-data` | `settings` (`auto_include_pdp_attributes`, `exclude_attribute_codes`, `mappings`, `offer`), `resolved` (attribute each property reads after `auto`), mappable `attributes` (relation attributes are left out), `properties`, `item_conditions`, `product_fields`, `enabled`. |
+| PUT | `/seo/structured-data` | Change any of those settings; `mappings` change only the properties sent. A mapping is `auto`, `none`, `field:sku` or `attribute:<code>`. HTTP 400 for field errors, 422 for an unknown property, attribute or field. |
+| GET | `/seo/preview` | `entity` = `product` / `category` (with `id`) or `path` (store path without language prefix), optional `locale`. Loads the page as a guest from the primary store host and returns `status`, `head` (title, meta, canonical / hreflang links), `json_ld`, product `fields` (source, value, emitted, note) and `warnings` (`code`, `level` error / warning / info, `message`). HTTP 422 for an unknown record, locale or unsafe path, 409 while the store has no host. 30 requests per minute. |
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_structured_data_mapping`, `update_structured_data_mapping`, `preview_structured_data`. In admin: **Store › SEO › Structured data**. `STOREFRONT_STRUCTURED_DATA_V2=false` restores the previous Product node; saved settings stay.
+
+  </Tab>
   <Tab title="URL rewrites" icon="link">
 
 Magento-style redirects on the **storefront host** (tenant subdomain or custom domain), not the admin. Paths are locale-stripped for storage and matching (e.g. `en-us/products/x` → `products/x`).
@@ -93,12 +108,172 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 |--------|----------|-------------|
 | GET | `/url-rewrites` | List URL rewrites |
 | GET | `/url-rewrites/{id}` | Get one rewrite |
-| POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `description`) |
+| POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `locale`, `description`) |
 | PUT | `/url-rewrites/{id}` | Update a **custom** rewrite |
 | DELETE | `/url-rewrites/{id}` | Delete a rewrite (custom or system) |
-| POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from name/title (kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. |
+| POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from the slug patterns (default name/title, kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. Pass `async=true` to queue the job on the SEO queue (202 when queued). |
+| GET | `/url-rewrites/generate-paths` | Async generate-paths run state (`idle` / `queued` / `running` / `done` / `failed`). |
+| GET | `/url-rewrites/export` | CSV of every rewrite (`request_path`, `target_path`, `redirect_type`, `description`). |
+| POST | `/url-rewrites/import` | Create or update **custom** rewrites from CSV (`csv`, optional `dry_run`). System rows are skipped. Max 2000 rows. |
 
-Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store Setup → URL Rewrites**.
+An optional `locale` (a store language such as `de-de`) limits a rewrite to URLs in that language. It wins over the rewrite for every language (no `locale`) on the same path; other languages keep the rewrite for every language. A request path is unique per language: a second rewrite for the same path and language answers **409**, and a `locale` that is not a store language answers **422**. Filter the list with `filter[locale]`.
+
+Permissions: `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage`. In admin: **Store › SEO › URL rewrites** (the old **Store Setup → URL Rewrites** link redirects there).
+
+#### SEO meta texts per language
+
+Read and write the SEO title and description of products, categories, builder pages and content entries per store language. Each entity keeps the storage its editor uses, so a change here shows up in the editor and the other way round, in every language:
+
+| Entity | Base text | Text per language | Editor |
+|--------|-----------|-------------------|--------|
+| `product`, `category` | `seo.meta_title` / `seo.meta_description` on the record | Translations Table rows `seo.meta_title` / `seo.meta_description` | SEO tab of the product or category; it edits the text of the admin content language |
+| `page` | `content_json.seo` (`meta_title`, `meta_description`) | Translations Table rows `seo.meta_title` / `seo.meta_description` for the page | Page builder › Actions › SEO (base text) |
+| `content` | Entry `seo_title` / `seo_description` | Entry `i18n.<locale>.seo_title` / `seo_description` | SEO card of the content entry editor; it follows the entry's language switcher |
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/meta-texts/{entity}` | List `product`, `category`, `page` or `content` rows with base text and the text per language. Query: `locale`, `status` (`all`, `untranslated`, `empty`; needs `locale`), `search` (name, slug, SKU), `content_type` (entity `content`; defaults to the first SEO-enabled type), `page`, `per_page` (max 100) |
+| GET | `/seo/meta-texts/{entity}/{id}` | One row |
+| PUT | `/seo/meta-texts/{entity}/{id}` | Write `meta_title` / `meta_description` (max 120 / 320 characters). Without `locale` the base text is written; with a store language the translation. An empty value removes the translation, so that language uses the base text again. |
+
+Every row carries `path`, the storefront path without locale (`products/<slug>`, `categories/<slug>`, the page `url_key`, or the content type's URL pattern filled with the entry slug), or `null` when the record has no URL. Content entry ids are `<content type id>:<entry id>`; only types with SEO enabled are listed, and the list returns `content_types[]` and the `content_type` shown. The list also returns `locales` (`default` and `available[]` with `code` and `label`), so a client can offer the store languages without reading Settings. `storefront_origin` is the store host search engines see (the custom domain when it is active, otherwise the shop subdomain), for search result previews. A `locale` that is not a store language answers **422**.
+
+Permissions: products and categories `product-hub.translations.view` / `.update`; pages read without a permission and write with `storefront-builder-hub.pages.update`; content entries `storefront-builder-hub.content-entries.view` / `.update`. MCP: `list_seo_meta_texts`, `update_seo_meta_text` (`entity` `product`, `category`, `page` or `content`).
+
+  </Tab>
+  <Tab title="Sitemap" icon="map">
+
+The storefront serves `/sitemap.xml` as an index of numbered files (`/sitemap-1.xml`, `/sitemap-2.xml`, …). A queued job (`GenerateSitemapJob`, queue `seo` on connection `redis-jobs`, Horizon supervisor `supervisor-seo`) builds the files; a request never builds them. The index and each chunk are stored as MediaHub assets in the dedicated `storefront-hub` collection (via `PlatformMediaAssetService`); the storefront routes serve those assets. A rebuild uploads the new set first, switches the active build only when complete, then deletes the previous MediaHub assets. Each URL lists every store language as `xhtml:link` hreflang plus `x-default` (the default language), and `lastmod` when the record has one. Products and categories are collected with the visibility rules of an anonymous visitor, so restricted products and categories are never listed. A variant whose parent is public is left out (its URL redirects to the parent, the canonical page); a variant without a public parent is listed with its own URL.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/sitemap` | Settings, limits, the public `sitemap_url` and the last build (`state`: `status` never / queued / running / ready / failed, `stale`, `url_count`, `files`, `error`). |
+| PUT | `/seo/sitemap` | Change any of `page_types` (`products`, `categories`, `pages`, `content`: boolean), `hreflang`, `lastmod`, `exclude_paths` (up to 100 store paths without language prefix, `*` matches any characters, stored as `/path`), `max_urls_per_file` (1,000-45,000). Queues a rebuild. HTTP 400 for field errors, 422 for an invalid pattern or page type. |
+| GET | `/seo/sitemap/preview` | First `limit` (1-200, default 50) URLs of the next build with the saved settings; optional `type`. `alternates` maps store locale to URL. |
+| POST | `/seo/sitemap/regenerate` | Queue a rebuild (HTTP 202). HTTP 409 while the store has no host. 10 requests per minute. |
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_sitemap_settings`, `update_sitemap_settings`, `preview_sitemap`, `regenerate_sitemap`. In admin: **Store › SEO › Sitemap**.
+
+Catalogue changes mark the sitemap stale and queue one rebuild after `STOREFRONT_SITEMAP_REBUILD_DELAY` seconds (default 300), so a bulk import triggers a single build. When the store host changes (for example a custom domain becomes active), serving the sitemap queues a rebuild on the new host. Run the `seo` worker with the same `APP_URL` / `STOREFRONT_BASE_DOMAIN` as the web process, otherwise the files carry the wrong host. Sitemap XML is not written to a Laravel filesystem disk (`STOREFRONT_SITEMAP_DISK` is removed); storage is MediaHub only. `STOREFRONT_SITEMAP_V2=false` returns to the previous single-file sitemap.
+
+  </Tab>
+  <Tab title="SEO" icon="search">
+
+Store-wide indexing and the default meta description. The same values are edited in admin under **Store Setup → Features → Allow search engines to index your pages**.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/settings` | `robots` (`index` / `noindex`, the value in effect), `robots_explicit` (`false` while nothing is stored and the implicit `index` applies), `indexable`, `meta_description`. |
+| PUT | `/seo/settings` | Update `robots` and/or `meta_description` (max 320 characters, `null` clears). Send at least one key. Invalid input returns HTTP 400 and writes nothing. |
+| GET | `/seo/robots-txt` | Preview of the `robots.txt` the primary storefront host serves: `url`, `sitemap_url` (`null` while `noindex`), `indexable`, `body`. |
+
+`noindex` makes every storefront page send `<meta name="robots" content="noindex, …">`, serves a `robots.txt` that blocks all crawlers, and empties the sitemap. `index` allows crawling, keeps cart, checkout, account and sign-in paths disallowed, and lists the sitemap. The admin host always answers `robots.txt` with `Disallow: /`.
+
+New stores start with `noindex`; switch to `index` when the shop goes live. Stores created before this setting was stored explicitly keep their current behaviour (`index`).
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_seo_settings`, `update_seo_settings`, `get_robots_txt`.
+
+  </Tab>
+
+  <Tab title="URL keys" icon="key">
+
+Patterns for the URL key (`seo.slug` of products and categories, `url_key` of builder pages and content entries), stored in the tenant config (`seo.slug_patterns`). Defaults: `{name}` for products and categories, `{title}` for pages and content entries; umlauts spelled out (`ä` → `ae`), at most 80 characters, cut at a hyphen.
+
+| Entity | Placeholders |
+|--------|--------------|
+| Product | `{name}`, `{sku}`, `{brand}` (attribute `brand`, `manufacturer`, `marke` or `hersteller`), `{id}` |
+| Category | `{name}`, `{parent}`, `{id}` |
+| Page | `{title}`, `{id}` |
+| Content entry | `{title}`, `{type}`, `{id}` |
+
+The patterns drive `POST /url-rewrites/generate-paths` and the regeneration. Keys written by the generator are also stored in `seo.slug_generated` (products, categories); a key that differs from it counts as typed by hand. Builder pages have no such marker, so their keys always count as typed by hand.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/slug-patterns` | Patterns, options, allowed placeholders, defaults and limits |
+| PUT | `/seo/slug-patterns` | Update patterns, `umlauts`, `max_length` (20–200) or `enforce_unique`. Switching on `enforce_unique` while duplicates exist returns 422 with the counts |
+| GET | `/seo/slugs/check` | Normalise a key and list records or URL rewrites already using it, with a free suggestion (`entity`, `slug`, optional `id`, `content_type`) |
+| GET | `/seo/slugs/preview` | Key the saved or a sent `pattern` gives one record |
+| GET | `/seo/slugs/duplicates` | Records sharing a key (categories per parent), oldest first |
+| POST | `/seo/slugs/duplicates/fix` | Oldest keeps the key, others move to `{key}-{id}`; up to 200 per call, optional `slug`, `dry_run` |
+| GET | `/seo/slugs/regenerate` | State of the last run (`idle`, `queued`, `running`, `done`, `failed`; a run silent for 2 hours shows `failed`) |
+| POST | `/seo/slugs/regenerate` | Without `confirm`: diff and token for `entity` and `scope` (`missing`, `generated`, `all`). Keys that already are a free numbered form of the new key (`{key}-17`) stay. With the token: queued run (202), 301 from every old path; 409 when keys changed or a run is in progress |
+
+With `enforce_unique` on, saving a product, category or builder page on a key another record of the same type uses fails validation on `seo.slug` / `url_key`. A key where a URL rewrite of another record starts counts as taken, because rewrites win over live paths.
+
+Console: `php artisan seo:slug-duplicates --installation_key=… [--entity=product|category|page] [--fix] [--limit=1000]` lists or fixes duplicates for one tenant. MCP tools: `get_slug_patterns`, `update_slug_patterns`, `check_slug`, `preview_slug`, `list_slug_duplicates`, `fix_slug_duplicates`, `get_slug_regeneration_status`, `regenerate_slugs`.
+
+Permissions: `storefront-hub.seo.view` (read, check, preview) / `storefront-hub.seo.manage` (save, fix, regenerate). In admin: **Store › SEO › Slug patterns**.
+
+  </Tab>
+  <Tab title="SEO health" icon="activity">
+
+## SEO health
+
+Traffic light scores (0–100) for products and categories per store language, stored after the nightly run at 02:00 Europe/Vienna and after editor analysis. Bands: green ≥ 70, orange ≥ 40, red below; a hard-fail check caps the score at 39. Builder pages and content entries are analysed live in the editor only.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/seo/rules` | Active rule pack (version, checks, thresholds) |
+| POST | `/seo/analyze` | Score a stored record or a draft (`fields`); optional `store` writes the score |
+| GET | `/seo/scores` | Stored scores for up to 200 ids (`entity`, `ids`, optional `locale`) |
+| GET | `/seo/health` | Paginated health list with summary, filters (`entity`, `locale`, `band`, `check`, `search`, `sort`) |
+| GET | `/seo/health/run` | State of the last / current run |
+| POST | `/seo/health/run` | Queue the store-wide run (202 when queued; 200 when already running) |
+| PUT | `/seo/keyphrase` | Set or clear the focus keyphrase of a record and language |
+
+Permissions: `storefront-hub.seo.view` (read, analyse) / `storefront-hub.seo.manage` (run, keyphrase). In admin: **Store › SEO › SEO health**, list columns and the editor panel. MCP: `get_seo_rules`, `analyze_seo`, `list_seo_health_issues`, `run_seo_health`, `set_seo_keyphrase`. Console: `php artisan seo:health [--sync] [--installation_key=…]`.
+
+  </Tab>
+  <Tab title="404 log" icon="alert-triangle">
+
+## SEO 404 log
+
+Aggregated storefront URLs that returned not found (Mongo `storefront_seo_404_log`). Bot hits are counted separately. Default retention is 90 days.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/seo/not-found` | Paginated log (`search`, `channel`, `sort`, `page`, `per_page`) with hit summary |
+| GET | `/seo/not-found/{id}` | One log row |
+| POST | `/seo/not-found/{id}/redirect` | Create a **custom** URL rewrite from the logged path (`target_path`, optional `redirect_type`, `description`) |
+| DELETE | `/seo/not-found/{id}` | Dismiss one log row |
+| POST | `/seo/not-found/purge` | Delete rows older than `retention_days` (default 90) |
+
+Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`; redirect also needs `storefront-hub.url-rewrites.manage`. In admin: **Store › SEO › 404 log**. MCP: `list_seo_not_found`, `redirect_seo_not_found`, `delete_seo_not_found`, `purge_seo_not_found`, `export_url_rewrites`, `import_url_rewrites`.
+
+  </Tab>
+  <Tab title="Keyword research" icon="search">
+
+## SEO keyword research (DataForSEO)
+
+Optional platform-metered keyword research. Credentials are platform env only (`DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` or `DATAFORSEO_API_KEY`). Kill switch: `STOREFRONT_SEO_DATAFORSEO_ENABLED`. Responses are transformed DTOs only (no raw upstream payloads). Fail closed when disabled, unconfigured, or over daily quota. **Tenant admin UI and `status.reason` never expose env names or the vendor** — merchants only see “Keyword research is not available yet. Contact support.”
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/seo/dataforseo/status` | Availability + quota snapshot |
+| POST | `/seo/dataforseo/keywords` | Suggest keywords (`seed`, optional `language_code`, `location_code`, `limit`) |
+| POST | `/seo/dataforseo/rank` | Organic SERP snapshot (`keyword`, optional location/language/`depth`) |
+| POST | `/seo/dataforseo/audit` | On-page instant audit (`url`) |
+
+Permissions: `storefront-hub.seo.view`. In admin: **Store › SEO › Keyword research**. MCP: `suggest_seo_keywords`, `check_seo_rank`, `audit_seo_page`.
+
+  </Tab>
+  <Tab title="SEO MCP" icon="terminal">
+
+## SEO MCP contract
+
+Storefront Hub SEO tools are declared only in `packages/Utility/McpHub/manifest/tools.json`. After editing, run `php artisan mcp-hub:generate-artifacts` and `php artisan mcp-hub:check-permission-parity`. DataForSEO tools return transformed DTOs only — never raw `tasks` / `status_code` / `xpath` payloads.
+
+| Tool | Permission | Notes |
+| --- | --- | --- |
+| `get_seo_rules`, `analyze_seo`, `list_seo_health_issues` | `storefront-hub.seo.view` | Traffic light |
+| `run_seo_health`, `set_seo_keyphrase` | `storefront-hub.seo.manage` | Traffic light writes |
+| `suggest_seo_keywords`, `check_seo_rank`, `audit_seo_page` | `storefront-hub.seo.view` | DataForSEO; fail closed |
+| `list_url_rewrites`, `get_url_rewrite` | `storefront-hub.url-rewrites.view` | Rewrites |
+| `create_url_rewrite`, `update_url_rewrite`, `delete_url_rewrite`, `generate_missing_seo_paths` | `storefront-hub.url-rewrites.manage` | Rewrites |
+| `list_seo_not_found`, `redirect_seo_not_found`, `delete_seo_not_found`, `purge_seo_not_found` | `storefront-hub.seo.*` (+ rewrite manage for redirect) | 404 log (MR9) |
+| `export_url_rewrites`, `import_url_rewrites` | `storefront-hub.url-rewrites.*` | CSV (MR9) |
+
 
   </Tab>
   <Tab title="Sample catalogs" icon="box">
@@ -183,7 +358,8 @@ Public names match the theme `$store` bag. Underlying storage keys are noted whe
 | `variation_display_mode` | select (`table` / `dropdown`) | `table` | How configurable variants are presented. Stored as `product.variation_display_mode`. |
 | Default sorting attribute | number \| null | `null` | Optional product attribute id stored as `product.default_sort_attribute_id`. Applied on All Products and category listings when the URL has no `sort`. Direction is `product.default_sort_direction` (`asc` default, or `desc`). Only attributes flagged `use_for_sorting` are selectable, and a saved id that is no longer sortable is ignored. An explicit `sort` (including `relevance`) wins. Themes see the result as `$sort` (`<attribute_code>` or `-<attribute_code>`), not a new `$store` key. |
 | `branch_display_mode` | select (`children` / `products` / `both`) | `children` | Parent category pages with children. Stored as `categories.branch_display_mode`. |
-| `indexable` | boolean | `true` | Search engines may index. False when `seo.robots` is `noindex`. |
+| `indexable` | boolean | `true` | Search engines may index. Stored as `seo.robots` (`index` / `noindex`); new stores are created with `noindex`. A store with no stored value is indexable. See the **SEO** tab. |
+| `seo.meta_description` | text \| null | `null` | Store default meta description (max 320 characters), used when a page has none of its own. |
 
 </Expandable>
 

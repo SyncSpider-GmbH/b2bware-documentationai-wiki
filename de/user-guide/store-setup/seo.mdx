@@ -1,0 +1,223 @@
+---
+title: SEO
+description: Store › SEO im Admin — Indexierung, Meta-Texte, URL-Rewrites, Sitemap, strukturierte Daten, URL-Schlüssel, Keyword-Recherche, SEO-Ampel und 404-Protokoll.
+---
+
+**Store › SEO** bündelt alles, was bestimmt, wie Suchmaschinen den Shop sehen. Der Bereich erscheint in der Sidebar unter **Store**, wenn Storefront Hub installiert ist. Jeder Tab braucht eine eigene Berechtigung, sodass ein Teammitglied nur die Tabs sieht, die es nutzen darf.
+
+| Tab | Was Sie dort tun | Berechtigung |
+| --- | --- | --- |
+| **Indexing & robots.txt** | Suchmaschinen für den ganzen Shop zulassen oder sperren, die Shop-Beschreibung setzen und die robots.txt prüfen, die der Shop ausliefert | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Meta texts** | SEO-Titel und -Beschreibung von Produkten, Kategorien, Builder-Seiten und Content-Einträgen pro Shop-Sprache bearbeiten | Produkte und Kategorien `product-hub.translations.view` / `.update`; Seiten `storefront-builder-hub.pages.update`; Content-Einträge `storefront-builder-hub.content-entries.view` / `.update` |
+| **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
+| **Sitemap** | Festlegen, welche Seiten die Sitemap enthält, Pfade ausschließen, den letzten Build prüfen und den nächsten in der Vorschau ansehen | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Structured data** | Festlegen, welche Produktattribute Suchmaschinen als schema.org-Daten erhalten, und prüfen, was eine Shop-Seite sendet | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Slug patterns** | Festlegen, wie URL-Schlüssel gebildet werden, doppelt vergebene Schlüssel finden und Schlüssel mit Weiterleitung von der alten Adresse neu erzeugen | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **SEO health** | Ampel pro Produkt und Kategorie, fehlende Checks, nächtlicher Lauf und Fokus-Keyphrase | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **Keyword research** | Verwandte Keywords mit Suchvolumen, Wettbewerb und CPC vorschlagen (plattformseitig kontingentiert; Tageslimit) | `storefront-hub.seo.view` |
+| **404 log** | Shop-URLs, die „nicht gefunden“ lieferten, Trefferzahlen und Weiterleitungen auf funktionierende Seiten | `storefront-hub.seo.view` / `storefront-hub.seo.manage` (Weiterleitungen brauchen zusätzlich `storefront-hub.url-rewrites.manage`) |
+
+<Callout kind="info" collapsed="false">
+URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › URL rewrites** umgezogen. Alte Links und Lesezeichen funktionieren weiter: Sie öffnen den neuen Tab.
+</Callout>
+
+## Indexing & robots.txt
+
+- **Allow search engines to index your store** — der Schalter für den ganzen Shop. Aus setzt `noindex` auf jede Seite und sperrt das Crawling in der robots.txt. Ein Chip zeigt den Wert, den der Shop gerade verwendet; *Default, not saved yet* bedeutet, dass noch niemand gewählt hat und der Shop den Plattform-Standard nutzt.
+- **Store description** — die Fallback-Meta-Beschreibung für Seiten ohne eigene (bis 320 Zeichen; Suchergebnisse zeigen meist etwa 160).
+- **robots.txt preview** — genau das, was der Shop unter `/robots.txt` ausliefert, mit der Sitemap-Zeile, solange die Indexierung an ist. Nach dem Speichern **Refresh** verwenden.
+
+## Meta texts
+
+Wählen Sie **Products**, **Categories**, **Pages** oder **Content entries** (bei Content-Einträgen zusätzlich den **Content type**; nur Typen mit aktiviertem SEO erscheinen) und dann eine **Language**:
+
+- **Base text (all languages)** bearbeitet Titel und Beschreibung, die am Datensatz gespeichert sind. Jede Sprache ohne eigenen Text verwendet sie.
+- Eine **Shop-Sprache** bearbeitet nur diese Sprache. Lassen Sie ein Feld leer, um auf den Basistext zurückzufallen.
+
+**Show** schränkt die Liste auf Datensätze *ohne eigenen Text in dieser Sprache* oder *ganz ohne Text* ein, damit Sie Fehlendes abarbeiten können. **Search** findet Name, SKU und Slug.
+
+Der Bearbeiten-Dialog zählt Zeichen (Titel werden in Suchergebnissen nach etwa 60 Zeichen abgeschnitten, Beschreibungen nach etwa 160) und zeigt eine Suchergebnis-Vorschau mit der Shop-URL in dieser Sprache, auf dem Host, den Suchmaschinen sehen (Ihre eigene Domain, sobald sie aktiv ist, sonst die Shop-Subdomain).
+
+### Dieselben Texte wie in den Editoren
+
+Meta texts hat keine eigenen Texte. Der Tab liest und schreibt die Felder, die auch die Editoren verwenden. Eine Änderung an einer Stelle ist deshalb an der anderen sichtbar, in jeder Sprache:
+
+| Datensatz | Wo Sie denselben Text sonst bearbeiten |
+| --- | --- |
+| Produkt, Kategorie | Der Tab **SEO** des Produkts bzw. der Kategorie. Er bearbeitet den Text der **Admin-Inhaltssprache** (Sprachauswahl im Header): in einer anderen Shop-Sprache deren eigenen Text, mit dem Basistext als Platzhalter; in der Systemsprache den Basistext, oder den eigenen Text der Systemsprache, falls es einen gibt. Ein Hinweis über den Feldern nennt die Sprache. URL-Key und Bild gelten immer für alle Sprachen. |
+| Builder-Seite | Page Builder › **Actions › SEO** bearbeitet den Basistext. Texte pro Sprache bearbeiten Sie in Meta texts (der Dialog verlinkt dorthin). |
+| Content-Eintrag | Die Karte **SEO** im Content-Eintrag-Editor. Sie folgt dem **Language**-Umschalter des Eintrags: Eine Sprache bearbeitet ihren eigenen Text; *Default* bearbeitet den Basistext, oder den eigenen Text der Systemsprache, falls es einen gibt (der Shop zeigt diesen Text in der Systemsprache). Ein Hinweis über den Feldern nennt die Sprache. |
+
+<Callout kind="info" collapsed="false">
+Den Seitentitel (`<title>`) einer Content-Eintrag-Seite setzt das Theme. SEO-Titel und -Beschreibung werden für die Meta-Beschreibung, Open Graph und die Suchergebnis-Vorschau verwendet.
+</Callout>
+
+## Structured data
+
+Produktseiten beschreiben das Produkt für Suchmaschinen in schema.org-Markup (JSON-LD): Name, Bilder, Preis und Verfügbarkeit, mit diesem Tab zusätzlich Marke, Kennungen und Attribute. Suchmaschinen nutzen das für Rich Results, etwa Preis und Lagerstand direkt im Suchergebnis.
+
+**Product data** legt fest, woher jede Eigenschaft kommt: **Brand**, **GTIN / EAN**, **Manufacturer part number (MPN)**, **Colour**, **Material**, **Size**, **Weight** und **Country of origin**.
+
+- **Automatic** wählt ein Attribut mit passendem Code (zum Beispiel `brand`, `ean`, `gtin13`, `color`, `farbe`). Für die Marke wird zuerst das Marken-Attribut aus den Analytics-Einstellungen verwendet. Der Hinweis unter dem Feld nennt das gefundene Attribut oder sagt, dass nichts gesendet wird.
+- **Do not send** lässt die Eigenschaft weg.
+- **Product SKU** (nur GTIN und MPN) verwendet die Artikelnummer.
+- Ein Attribut aus der Liste verwendet genau dieses Attribut.
+
+Eine Variante verwendet zuerst ihren eigenen Wert und den Wert des Elternprodukts, wenn sie keinen hat. GTINs werden nur mit 8, 12, 13 oder 14 Ziffern und gültiger Prüfziffer gesendet; das Gewicht braucht eine Zahl mit `kg`, `g`, `lb` oder `oz`.
+
+**Product page attributes** — mit **Send attributes shown on the product page** wird jedes Attribut, das auf der Produktseite sichtbar ist, als Eigenschaft (`additionalProperty`) gesendet, außer den oben zugeordneten. **Never send these attributes** schließt einzelne Attribute aus, zum Beispiel interne Notizen.
+
+**Offer** — **Condition** (neu, gebraucht, generalüberholt, beschädigt), **Price valid for (days)** (leer lassen, um kein Enddatum zu senden) und **Name the store as seller**. Preise werden nur gesendet, wenn Besucher ohne Login sie sehen und der Preis über 0 liegt; kundenspezifische Preise erscheinen so nie in Suchergebnissen.
+
+Ein Produkt mit Varianten (konfigurierbares Produkt) wird als Produktgruppe gesendet: Jede öffentliche Variante steht mit eigener SKU, Kennungen, Bild, Link und Preis darin. Ist auf der Seite eine Variante gewählt, wird diese Variante als Teil der Gruppe gesendet.
+
+### Live preview
+
+**Live preview** lädt eine Shop-Seite so wie eine Suchmaschine: als Besucher ohne Login, über die Shop-Adresse, die Suchmaschinen sehen. **Product**, **Category**, **Page**, **Content entry** oder **Store path** wählen, den Datensatz suchen, die **Language** wählen und **Check page** klicken. Das Ergebnis zeigt:
+
+- den HTTP-Status und die geladene URL,
+- **Warnings**, zum Beispiel *noindex*, fehlender Canonical-Link, kein Offer (Preise ausgeblendet oder kein Preis), keine Marke, keine GTIN oder MPN, eine ungültige GTIN, kein Bild oder ein zu langer Titel,
+- Titel, Beschreibung, Robots, Canonical, Anzahl der Sprachen und die schema.org-Typen der Seite,
+- bei Produkten jede Eigenschaft mit dem verwendeten Attribut, dem Wert und ob sie gesendet wurde,
+- das vollständige JSON-LD.
+
+Die Vorschau zeigt die gespeicherten Einstellungen; vor dem Prüfen einer Änderung speichern.
+## Slug patterns
+
+Der URL-Schlüssel (Slug) ist der letzte Teil einer Shop-Adresse, zum Beispiel `regenjacke` in `/products/regenjacke`. Dieser Tab legt fest, wie Schlüssel gebildet werden, wenn der Shop sie erzeugt, und hilft beim Aufräumen bestehender Schlüssel.
+
+### URL patterns
+
+Jeder Typ hat ein Muster aus Platzhaltern und optionalem Text, zum Beispiel `{brand}-{name}`. Einen Platzhalter unter dem Feld auswählen, um ihn anzuhängen.
+
+| Typ | Platzhalter | Standard |
+| --- | --- | --- |
+| Produkte | `{name}`, `{sku}`, `{brand}`, `{id}` | `{name}` |
+| Kategorien | `{name}`, `{parent}` (Name der übergeordneten Kategorie), `{id}` | `{name}` |
+| Seiten | `{title}`, `{id}` | `{title}` |
+| Content-Einträge | `{title}`, `{type}` (Content-Typ), `{id}` | `{title}` |
+
+- Jedes Muster braucht einen Platzhalter, der den Datensatz benennt: `{name}`, `{sku}` oder `{id}` bei Produkten, `{name}` oder `{id}` bei Kategorien, `{title}` oder `{id}` bei Seiten und Content-Einträgen.
+- `/`, `?` und `#` sind außerhalb von Platzhaltern nicht erlaubt. Ein leeres Feld stellt den Standard wieder her.
+- `{brand}` liest das Produktattribut mit dem Code `brand`, `manufacturer`, `marke` oder `hersteller`. Ein Platzhalter ohne Wert entfällt.
+- Der Schlüssel wird kleingeschrieben und mit Bindestrichen gebildet. Ist er vergeben, wird die ID des Datensatzes angehängt (`regenjacke-3296`).
+
+Die Muster gelten überall, wo der Shop einen Schlüssel bildet: **Generate missing paths** bei den URL rewrites und **Regenerate URL keys** weiter unten. In den Editoren eingetippte Schlüssel bleiben unverändert. Content-Einträge behalten den Schlüssel aus dem Content-Editor; ihr Muster wird für Vorschau und Prüfung verwendet.
+
+**Try it on a record** zeigt für ein Produkt, eine Kategorie, eine Seite oder einen Content-Eintrag den aktuellen Schlüssel, den Schlüssel nach dem Muster im Feld und den Shop-Pfad. Die Anzeige aktualisiert sich beim Tippen.
+
+### Options
+
+- **Spell out umlauts** — aus `ä` wird `ae`, aus `ö` `oe`, aus `ü` `ue` und aus `ß` `ss` (`grüne-jacke` → `gruene-jacke`). Ausgeschaltet wird aus `ä` ein `a`. Standardmäßig an.
+- **Maximum length** — 20 bis 200 Zeichen (Standard 80). Längere Schlüssel werden an einem Bindestrich gekürzt.
+- **Block keys used twice** — das Speichern eines Produkts, einer Kategorie oder einer Seite mit einem Schlüssel, den ein anderer Datensatz desselben Typs schon nutzt, schlägt mit einer Meldung fehl. Zuerst Duplikate beheben; solange es welche gibt, lässt sich die Einstellung nicht einschalten.
+
+Mit **Save** werden Muster und Optionen gespeichert.
+
+**Check a URL key** zeigt, wie ein Schlüssel geschrieben wird, ob ein Datensatz oder eine Weiterleitung ihn schon nutzt, und eine freie Alternative. Ein Schlüssel, an dem eine Weiterleitung beginnt, ist nicht frei: Besucher würden zum Ziel der Weiterleitung geschickt.
+
+### Duplicate URL keys
+
+Datensätze desselben Typs mit demselben Schlüssel sind nicht alle erreichbar: Der Shop öffnet nur einen davon. Die Liste zeigt jeden mehrfach vergebenen Schlüssel mit seinen Datensätzen, den ältesten zuerst. **Fix** benennt die Datensätze eines Schlüssels um, **Fix all** die eines Typs (bis zu 200 auf einmal; bei Rest erneut ausführen). Der älteste Datensatz behält den Schlüssel, die anderen erhalten den Schlüssel mit ihrer ID dahinter. Links auf den alten Schlüssel öffnen weiter den Datensatz, der ihn behalten hat.
+
+### Regenerate URL keys
+
+Wendet das gespeicherte Muster auf bestehende Produkte, Kategorien oder Seiten an.
+
+1. **Type** und **Which records** wählen:
+   - **Only records without a key** — nur Datensätze ohne Schlüssel
+   - **Records without a key or with a generated key** — zusätzlich vom Shop erzeugte Schlüssel; eingetippte Schlüssel bleiben
+   - **All records** — ersetzt auch eingetippte Schlüssel
+2. **Show changes** auswählen. Sie sehen, wie viele Schlüssel sich ändern, gleich bleiben oder als eingetippte Schlüssel erhalten bleiben, und die ersten 50 Änderungen mit aktuellem und neuem Schlüssel.
+3. **Change … keys** auswählen und bestätigen. Die Schlüssel werden im Hintergrund geändert; **Last run** zeigt Fortschritt und Ergebnis.
+
+Ein Schlüssel, der schon eine nummerierte Form des neuen Schlüssels ist (`regenjacke-17`, wenn `regenjacke` vergeben ist), bleibt. Jeder geänderte Schlüssel erhält eine 301-Weiterleitung von der alten Adresse, damit Links und Suchergebnisse weiter funktionieren. Haben sich Schlüssel nach dem Öffnen der Vorschau geändert, wird die Änderung abgelehnt und eine neue Vorschau gezeigt; diese prüfen und erneut bestätigen. Musteränderungen vor dem Neuerzeugen speichern.
+
+<Callout kind="alert" collapsed="false">
+Viele geänderte Schlüssel in einem Live-Shop lassen Suchmaschinen die neuen Adressen crawlen. Die ersten beiden Auswahlmöglichkeiten bevorzugen; **All records** nur nutzen, wenn auch eingetippte Schlüssel dem Muster folgen sollen.
+</Callout>
+## SEO health
+
+Jedes Produkt und jede Kategorie erhält einen Score von 0 bis 100 für SEO-Titel, Beschreibung, URL-Key, Bilder und Texte in jeder Shop-Sprache. Die Bänder sind **Good** (70–100), **Needs work** (40–69) und **Poor** (0–39). Ein Blocker wie ein fehlender Titel oder eine ungültige Produktkennung begrenzt den Score auf 39 (Poor).
+
+### Wo der Score erscheint
+
+- **Store › SEO › SEO health** — Überblick nach Band, häufigste Probleme, Filter (Datensatztyp, Bewertung, Problem, Sprache, Suche) und eine Liste mit den fehlgeschlagenen Checks. **Open** springt zum SEO-Tab des Produkts oder der Kategorie.
+- **Produkt- und Kategorie-Listen** — eine Spalte **SEO score** für alle mit `storefront-hub.seo.view`.
+- **Produkt-SEO-Tab, Kategorie-SEO-Tab und Content-Entry-SEO-Karte** — ein Live-Panel, das beim Tippen neu prüft. Es zeigt Score, Probleme und eine **Fokus-Keyphrase**, die Sie speichern können (`storefront-hub.seo.manage` und ein gespeicherter Datensatz). Die Suchvorschau nutzt den Shop-Host, den Suchmaschinen sehen.
+
+Builder-Seiten werden nur in Entwürfen bewertet und sind nicht Teil des nächtlichen Laufs. Content-Entries zeigen das Live-Panel, landen aber ebenfalls nicht in den nächtlichen Scores.
+
+### Nächtlicher Check
+
+Jede Nacht um **02:00 Europe/Vienna** bewertet der Shop jedes Produkt und jede Kategorie in jeder Shop-Sprache. **Run check now** (manage) stellt denselben Job in die Warteschlange; während er läuft zeigt der Status-Chip *Queued* oder *Running*, und die Liste aktualisiert sich, wenn er fertig ist. Scores aus dem Editor überschreiben den nächtlichen Wert für diesen Datensatz und diese Sprache.
+
+### Häufige Fehler
+
+| Fehler | Besser |
+| --- | --- |
+| Bei jedem Produkt einen perfekten 100er anstreben | Zuerst Blocker beheben (fehlender Titel, ungültige GTIN), dann die Probleme mit dem höchsten Gewicht |
+| Eine Fokus-Keyphrase setzen, die nie in Titel oder Beschreibung vorkommt | Die Keyphrase in SEO-Titel oder -Beschreibung aufnehmen oder die Keyphrase ändern |
+| Builder-Seiten oder Content-Entries in der Health-Liste erwarten | Das Live-Panel am Eintrag nutzen; die nächtliche Liste enthält nur Produkte und Kategorien |
+
+## URL rewrites
+
+Die Liste zeigt eine Spalte **Language**: *All languages* oder den Code der einen Shop-Sprache, auf die ein Rewrite beschränkt ist. Oben können Sie nach Sprache filtern. Im Dialog beschränkt **Language** einen neuen oder bearbeiteten Rewrite auf eine Shop-Sprache; leer lassen gilt für alle Sprachen. Ein Rewrite für eine Sprache hat Vorrang vor dem Rewrite für alle Sprachen auf demselben Pfad. Links in der Liste öffnen die Shop-URL in der Sprache des Rewrites.
+
+## Sitemap
+
+Der Shop liefert unter `/sitemap.xml` eine Sitemap für Suchmaschinen aus. Sie ist ein Index, der auf eine oder mehrere Sitemap-Dateien verweist; jede Datei listet die Shop-URLs mit allen Sprachversionen (hreflang) und dem Datum der letzten Änderung. Solange die Indexierung an ist, nennt die robots.txt die Sitemap.
+
+Die Sitemap enthält nur, was ein nicht angemeldeter Besucher öffnen kann: öffentliche Produkte und Kategorien, veröffentlichte Seiten und Content-Einträge. Produkte und Kategorien, die auf bestimmte Kunden oder Gruppen beschränkt sind, fehlen. Eine Variante steht über ihr Hauptprodukt in der Sitemap, weil ihre eigene Adresse die Seite des Hauptprodukts öffnet; eine Variante, deren Hauptprodukt nicht öffentlich ist, hat eine eigene Seite und wird gelistet.
+
+- **What the sitemap lists** — **Products**, **Categories**, **Pages** und **Content entries** ein- oder ausschalten.
+- **List every language version (hreflang)** — jede URL nennt ihre Übersetzungen, damit Suchmaschinen Besuchern die passende Sprache zeigen. Bei Shops mit mehr als einer Sprache eingeschaltet lassen.
+- **Include last modified dates** — hilft Suchmaschinen, geänderte Seiten zuerst neu zu crawlen.
+- **Leave out these paths** — ein Shop-Pfad pro Zeile, ohne Sprachpräfix, zum Beispiel `products/old-*`. `*` steht für beliebige Zeichen. Bis zu 100 Zeilen.
+- **URLs per sitemap file** — größere Shops werden auf mehrere Dateien aufgeteilt (je 1.000 bis 45.000 URLs).
+
+**Save** stößt eine neue Sitemap an; die Seite verfolgt den Build und zeigt **Queued**, **Building** und dann **Up to date**. **Current sitemap** zeigt die Sitemap-URL, wann sie erstellt wurde, wie viele URLs sie enthält und ihre Dateien. *Out of date* bedeutet, dass sich seitdem Produkte, Kategorien oder Einstellungen geändert haben; ein neuer Build ist bereits eingeplant und läuft einige Minuten nach der letzten Änderung, sodass ein großer Import nur einen Build auslöst. **Rebuild now** stößt sofort einen an.
+
+**Preview of the next build** listet die ersten 50 URLs mit den gespeicherten Einstellungen. Nach Seitentyp filtern; mit der Maus über **2 languages** fahren, um jede Sprach-URL zu sehen.
+
+Ist der Shop für Suchmaschinen gesperrt, weist der Tab darauf hin: Die Sitemap wird trotzdem erstellt, aber die robots.txt nennt sie nicht.
+**Export CSV** lädt alle Rewrites herunter. **Import CSV** legt nur **eigene** (custom) Zeilen an oder aktualisiert sie (System-Zeilen von Produkten, Kategorien und Seiten werden übersprungen). Eine Vorschau zeigt, wie viele Zeilen angelegt, aktualisiert oder übersprungen würden, bevor Sie bestätigen. **Generate missing paths** kann bei großen Katalogen im Hintergrund laufen; aktualisieren Sie die Liste, wenn der Lauf fertig ist.
+
+## Keyword research
+
+**Store › SEO › Keyword research** schlägt zu einer Seed-Phrase verwandte Suchbegriffe vor. Jeder erfolgreiche Vorschlag zählt gegen das Tageskontingent Ihres Shops. Wenn die Keyword-Recherche noch nicht verfügbar ist, zeigt der Tab eine kurze Meldung, Support zu kontaktieren — es entstehen keine Kosten und kein Upstream-Aufruf.
+
+Die Ergebnisse zeigen nur Keyword, Suchvolumen, Wettbewerb und CPC. Nutzen Sie sie als Ideen für Fokus-Keyphrases und Meta-Texte; der Katalog ändert sich dadurch nicht.
+
+## 404 log
+
+Wenn ein Shopper einen Storefront-Pfad öffnet, der nicht existiert, protokolliert der Shop das. Bot- und Scanner-Traffic wird getrennt gezählt und bläht die menschlichen Treffer nicht auf, solange der Bot-Filter an ist.
+
+**Store › SEO › 404 log** listet die Pfade mit den meisten Treffern zuerst. Sie können:
+
+- **Redirect** — einen custom URL-Rewrite vom fehlenden Pfad auf einen funktionierenden anlegen (301 oder 302). Braucht `storefront-hub.url-rewrites.manage`.
+- **Dismiss** — die Zeile aus dem Protokoll entfernen, ohne einen Rewrite anzulegen.
+- **Purge older than 90 days** — Zeilen löschen, deren letzter Treffer außerhalb des Aufbewahrungsfensters liegt.
+
+Weitergeleitete Zeilen zeigen den Chip *Redirected*. Unter **URL rewrites** bearbeiten Sie den Rewrite danach.
+
+## Häufige Fehler
+
+| Fehler | Besser |
+| --- | --- |
+| Den Basistext in eine Sprache übersetzen | Den Basistext in der Standardsprache lassen und andere Sprachen als eigene Texte anlegen |
+| Im SEO-Tab eines Produkts arbeiten, während der Header eine andere Sprache zeigt, und erwarten, dass sich der Basistext ändert | Den Sprachhinweis über den Feldern prüfen; für den anderen Text die Inhaltssprache umstellen |
+| Indexierung im Live-Shop ausschalten, um eine Seite zu „verstecken“ | Die Indexierung gilt für den ganzen Shop; Einstellungen auf Seitenebene nutzen oder die Seite depublizieren |
+| Der GTIN ein Attribut mit internen Nummern zuordnen | Nur echte GTIN-/EAN-Codes zuordnen; ungültige Codes werden weggelassen und die Vorschau warnt davor |
+| Denselben Rewrite für jede Sprache anlegen | Ein Rewrite für alle Sprachen reicht; einen Sprach-Rewrite nur dort anlegen, wo diese Sprache ein anderes Ziel braucht |
+| Einen Pfad mit Sprachpräfix ausschließen (`de-de/products/...`) | Den Pfad ohne Sprachpräfix eintragen; der Ausschluss gilt für alle Sprachen |
+| **Block keys used twice** vor dem Aufräumen einschalten | Zuerst doppelte URL-Schlüssel beheben; solange es Duplikate gibt, wird das Einschalten abgelehnt |
+| **All records** neu erzeugen, um einen Live-Shop aufzuräumen | Nur erzeugte Schlüssel neu erzeugen; eingetippte Schlüssel wurden meist bewusst gewählt |
+| 404-Pfade mit vielen Treffern nach einer Katalog-Umbenennung ignorieren | Den alten Pfad zuerst aus dem 404-Protokoll weiterleiten, bevor Suchmaschinen die Seite fallen lassen |
+| CSV-Import, der Produkt-System-Rewrites überschreiben soll | Importiert werden nur custom-Zeilen; Produkt-Slugs über Generate missing paths oder den Produkt-SEO-Tab ändern |
+| Das Tageskontingent mit sehr breiten Seeds verbrauchen | Mit einem präzisen Seed starten und dann verfeinern; gleiche Seeds nutzen den Cache erneut |
+
+## Verwandtes
+
+- [Store Setup — Überblick](/de/user-guide/store-setup/overview)
+- [Storefront Builder — Überblick](/de/user-guide/storefront-builder/overview)
