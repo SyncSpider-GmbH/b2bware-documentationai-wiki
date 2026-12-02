@@ -1,6 +1,7 @@
 ---
 title: SEO
 description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL rewrites per language, the sitemap, and structured data.
+description: Store › SEO in admin — indexing and robots.txt, SEO titles and descriptions per store language, URL key patterns, and URL rewrites per language.
 ---
 
 **Store › SEO** collects everything that decides how search engines see the shop. It appears in the sidebar under **Store** when Storefront Hub is installed. Each tab needs its own permission, so a team member only sees the tabs they may use.
@@ -12,7 +13,8 @@ description: Store › SEO in admin — indexing and robots.txt, SEO titles and 
 | **URL rewrites** | Redirect old paths, for every language or for one store language | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
 | **Sitemap** | Choose which pages the sitemap lists, leave paths out, check the last build and preview the next one | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Structured data** | Choose which product attributes search engines receive as schema.org data and check what a shop page sends | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **Slug patterns**, **SEO health**, **404 log** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
+| **Slug patterns** | Decide how URL keys are built, find keys used twice and regenerate keys with redirects from the old URLs | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **SEO health**, **404 log** | Shown as *Coming soon* until each feature is released | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL rewrites moved from **Store Setup → URL Rewrites** to **Store › SEO › URL rewrites**. Old links and bookmarks still work: they open the new tab.
@@ -79,6 +81,60 @@ A product with variants (configurable product) is sent as a product group: every
 - the full JSON-LD.
 
 The preview shows saved settings; save first to check a change.
+## Slug patterns
+
+The URL key (slug) is the last part of a shop address, for example `rain-jacket` in `/products/rain-jacket`. This tab decides how keys are built when the shop creates them, and helps you clean up keys that already exist.
+
+### URL patterns
+
+Each type has one pattern made of placeholders and optional text, for example `{brand}-{name}`. Select a placeholder below the field to add it.
+
+| Type | Placeholders | Default |
+| --- | --- | --- |
+| Products | `{name}`, `{sku}`, `{brand}`, `{id}` | `{name}` |
+| Categories | `{name}`, `{parent}` (name of the parent category), `{id}` | `{name}` |
+| Pages | `{title}`, `{id}` | `{title}` |
+| Content entries | `{title}`, `{type}` (content type), `{id}` | `{title}` |
+
+- Every pattern needs a placeholder that names the record: `{name}`, `{sku}` or `{id}` for products, `{name}` or `{id}` for categories, `{title}` or `{id}` for pages and content entries.
+- `/`, `?` and `#` are not allowed outside placeholders. Leave a field empty to go back to the default.
+- `{brand}` reads the product attribute with the code `brand`, `manufacturer`, `marke` or `hersteller`. A placeholder without a value is left out.
+- The key is written in lowercase with hyphens. If it is taken, the record ID is added (`rain-jacket-3296`).
+
+Patterns are used whenever the shop builds a key: **Generate missing paths** in URL rewrites and **Regenerate URL keys** below. Keys typed in the editors are not changed. Content entries keep the key set in the content editor; their pattern is used for the preview and checks.
+
+**Try it on a record** shows, for one product, category, page or content entry, the current key, the key the pattern in the field gives and the shop path. It updates while you type.
+
+### Options
+
+- **Spell out umlauts** — `ä` becomes `ae`, `ö` `oe`, `ü` `ue` and `ß` `ss` (`grüne-jacke` → `gruene-jacke`). Off, `ä` becomes `a`. On by default.
+- **Maximum length** — 20 to 200 characters (default 80). Longer keys are cut at a hyphen.
+- **Block keys used twice** — saving a product, category or page on a key that another one of the same type already uses fails with a message. Fix duplicates first; the setting cannot be switched on while duplicates exist.
+
+Select **Save** to keep pattern and option changes.
+
+**Check a URL key** shows how a key is written, whether a record or a redirect already uses it, and a free alternative. A key where a redirect starts is not free: visitors would be sent to the redirect target.
+
+### Duplicate URL keys
+
+Records of the same type that share a key cannot all be reached: the shop opens only one of them. The list shows each shared key with its records, oldest first. **Fix** renames the records of one key, **Fix all** those of a type (up to 200 at a time; run it again if more are left). The oldest record keeps the key; the others get the key followed by their ID. Links to the old key keep opening the record that kept it.
+
+### Regenerate URL keys
+
+Applies the saved pattern to existing products, categories or pages.
+
+1. Choose the **Type** and **Which records**:
+   - **Only records without a key**
+   - **Records without a key or with a generated key** — keys created by the shop; keys typed by hand are kept
+   - **All records** — also replaces keys typed by hand
+2. Select **Show changes**. You see how many keys change, stay the same or are kept because they were typed by hand, and the first 50 changes with the current and the new key.
+3. Select **Change … keys** and confirm. The keys are changed in the background; **Last run** shows the progress and the result.
+
+A key that already is a numbered form of the new key (`rain-jacket-17` when `rain-jacket` is taken) stays. Every changed key gets a 301 redirect from the old address, so links and search results keep working. If keys changed after you opened the preview, the change is refused and a new preview is shown; check it and confirm again. Save pattern changes before you regenerate.
+
+<Callout kind="alert" collapsed="false">
+Changing many keys on a live shop makes search engines crawl the new addresses. Prefer the first two choices; use **All records** only when the hand-typed keys should follow the pattern too.
+</Callout>
 
 ## URL rewrites
 
@@ -112,6 +168,8 @@ If the shop is hidden from search engines, the tab says so: the sitemap is still
 | Mapping the GTIN to an attribute with internal numbers | Map only real GTIN / EAN codes; invalid codes are left out and the preview warns about them |
 | Creating the same rewrite for each language | One rewrite for every language is enough; add a language rewrite only where that language needs a different target |
 | Excluding a path with its language prefix (`de-de/products/...`) | Write the path without language prefix; the exclusion applies to every language |
+| Switching on **Block keys used twice** before cleaning up | Fix duplicate URL keys first; the switch is refused while duplicates exist |
+| Regenerating **All records** to tidy up a live shop | Regenerate generated keys only; hand-typed keys were usually chosen on purpose |
 
 ## Related
 

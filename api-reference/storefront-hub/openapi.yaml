@@ -1175,3 +1175,280 @@ paths:
           description: >
             The language is not a store language, or the content entry id is
             malformed or its type has SEO disabled
+  /api/v1/apps/storefront-hub/seo/slug-patterns:
+    get:
+      tags:
+        - Seo
+      summary: Get the URL key patterns
+      description: >
+        Patterns per entity, the options, the placeholders each entity allows, the
+        placeholders of which a pattern needs at least one (naming_tokens), the defaults
+        and the limits. Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  settings:
+                    patterns: {product: '{brand}-{name}', category: '{name}', page: '{title}', content: '{title}'}
+                    umlauts: true
+                    max_length: 80
+                    enforce_unique: false
+                  tokens:
+                    product: [name, sku, brand, id]
+                    category: [name, parent, id]
+                    page: [title, id]
+                    content: [title, type, id]
+                  naming_tokens:
+                    product: [name, sku, id]
+                    category: [name, id]
+                    page: [title, id]
+                    content: [title, id]
+                  defaults: {product: '{name}', category: '{name}', page: '{title}', content: '{title}'}
+                  limits: {min_max_length: 20, max_max_length: 200, max_pattern_length: 120}
+    put:
+      tags:
+        - Seo
+      summary: Update the URL key patterns
+      description: >
+        Send at least one field; fields left out are kept and an empty pattern restores the
+        default. A pattern may only use the placeholders of its entity, needs one naming
+        placeholder and may not contain / ? # outside placeholders. Switching on
+        enforce_unique while records share a key returns HTTP 422 with the duplicate count
+        per entity. Permission storefront-hub.seo.manage.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                patterns:
+                  type: object
+                  properties:
+                    product: {type: string, maxLength: 120, nullable: true}
+                    category: {type: string, maxLength: 120, nullable: true}
+                    page: {type: string, maxLength: 120, nullable: true}
+                    content: {type: string, maxLength: 120, nullable: true}
+                umlauts: {type: boolean}
+                max_length: {type: integer, minimum: 20, maximum: 200}
+                enforce_unique: {type: boolean}
+      responses:
+        '200':
+          description: The updated settings, same shape as GET.
+        '400':
+          description: Field validation error
+        '422':
+          description: Invalid pattern, or duplicates block enforce_unique
+          content:
+            application/json:
+              example:
+                message: Fix the duplicate URL keys first; saves of these records would fail otherwise.
+                duplicates: {product: 3, category: 0, page: 1}
+  /api/v1/apps/storefront-hub/seo/slugs/check:
+    get:
+      tags:
+        - Seo
+      summary: Check a URL key
+      description: >
+        Normalises a typed key with the saved options and lists records of the same kind and
+        URL rewrites that already use it (at most five). A rewrite that starts at the key's
+        path is a conflict because rewrites win over live paths; the record's own old path
+        is not. Builder page keys are also checked against reserved store paths.
+        Permission storefront-hub.seo.view, 120 requests per minute.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, page, content]}}
+        - {name: slug, in: query, required: true, schema: {type: string, maxLength: 300}}
+        - {name: id, in: query, required: false, description: Record being edited; its own key is no conflict., schema: {type: string}}
+        - {name: content_type, in: query, required: false, description: Content type id or slug; required for content., schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  input: Rain Jacket
+                  slug: rain-jacket
+                  changed: true
+                  valid: true
+                  reserved: false
+                  available: false
+                  conflicts:
+                    - {entity: product, id: '3296', name: Rain Jacket}
+                  suggestion: rain-jacket-2
+                  message: '"rain-jacket" is already used by product "Rain Jacket".'
+        '400':
+          description: Field validation error
+  /api/v1/apps/storefront-hub/seo/slugs/preview:
+    get:
+      tags:
+        - Seo
+      summary: Preview the key a pattern gives one record
+      description: >
+        Renders the saved pattern, or the pattern sent, for one record and makes it unique.
+        protected is true when the current key was typed by hand (it differs from
+        seo.slug_generated); only the all scope of the regeneration replaces it. Nothing is
+        saved. Permission storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, enum: [product, category, page, content]}}
+        - {name: id, in: query, required: true, schema: {type: string}}
+        - {name: pattern, in: query, required: false, schema: {type: string, maxLength: 120}}
+        - {name: content_type, in: query, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  id: '3296'
+                  name: Rain Jacket
+                  current: rain-jacket
+                  pattern: '{name}-{sku}'
+                  rendered: rain-jacket-rj-01
+                  suggested: rain-jacket-rj-01
+                  generated: false
+                  protected: true
+                  path: products/rain-jacket-rj-01
+        '422':
+          description: Unknown record or content type, or an invalid pattern
+  /api/v1/apps/storefront-hub/seo/slugs/duplicates:
+    get:
+      tags:
+        - Seo
+      summary: List records sharing a URL key
+      description: >
+        Groups of products, categories (same parent) or builder pages with the same key,
+        oldest record first. Without entity all three are returned.
+        Permission storefront-hub.seo.view.
+      parameters:
+        - {name: entity, in: query, required: false, schema: {type: string, enum: [product, category, page]}}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  - entity: product
+                    groups:
+                      - slug: rain-jacket
+                        records:
+                          - {id: '3296', name: Rain Jacket}
+                          - {id: '11554', name: Rain Jacket (copy)}
+                    group_count: 1
+                    record_count: 2
+  /api/v1/apps/storefront-hub/seo/slugs/duplicates/fix:
+    post:
+      tags:
+        - Seo
+      summary: Fix duplicate URL keys
+      description: >
+        Keeps the oldest record of each group on its key and moves the others to
+        {key}-{id}, at most 200 records per call; remaining counts the rest. The old key
+        stays with the record that keeps it, so no redirect is left behind. slug limits
+        the fix to one group, dry_run lists the renames without saving.
+        Permission storefront-hub.seo.manage, 10 requests per minute.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity]
+              properties:
+                entity: {type: string, enum: [product, category, page]}
+                slug: {type: string, nullable: true, maxLength: 300}
+                dry_run: {type: boolean}
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  entity: product
+                  fixed: 1
+                  failed: 0
+                  remaining: 0
+                  changes:
+                    - {id: '11554', name: Rain Jacket (copy), from: rain-jacket, to: rain-jacket-11554}
+  /api/v1/apps/storefront-hub/seo/slugs/regenerate:
+    get:
+      tags:
+        - Seo
+      summary: Get the state of the last regeneration
+      description: >
+        status is idle, queued, running, done or failed. A run that has not reported back
+        two hours after it was queued or started is shown as failed so a new run can start.
+        Permission storefront-hub.seo.view.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                data:
+                  status: done
+                  entity: product
+                  scope: generated
+                  changes: 42
+                  updated: 42
+                  failed: 0
+                  queued_at: '2026-11-21T22:00:00+00:00'
+                  started_at: '2026-11-21T22:00:02+00:00'
+                  finished_at: '2026-11-21T22:00:09+00:00'
+                  error: null
+    post:
+      tags:
+        - Seo
+      summary: Preview or start a URL key regeneration
+      description: >
+        Applies the saved pattern to products, categories or builder pages. scope missing
+        fills records without a key, generated (default) also replaces keys the generator
+        wrote, all replaces every key. Without confirm only the diff (first 50 changes) and
+        its token are returned. With the token of an unchanged diff the run is queued
+        (HTTP 202) and every changed key gets a 301 from the old path; HTTP 200 when there
+        is nothing to change, 409 when the keys changed since the preview or a run is in
+        progress. Keys that start a URL rewrite of another record count as taken; a
+        current key that is a free numbered form of the new key ({key}-17) is kept.
+        Permission storefront-hub.seo.manage, 20 requests per minute.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity]
+              properties:
+                entity: {type: string, enum: [product, category, page]}
+                scope: {type: string, enum: [missing, generated, all]}
+                confirm: {type: string, minLength: 32, maxLength: 32, nullable: true}
+      responses:
+        '200':
+          description: The diff (no confirm) or nothing to change
+          content:
+            application/json:
+              example:
+                data:
+                  preview:
+                    entity: product
+                    scope: generated
+                    pattern: '{brand}-{name}'
+                    total: 120
+                    changes: 42
+                    unchanged: 70
+                    protected: 8
+                    samples:
+                      - {id: '3296', name: Rain Jacket, from: rain-jacket, to: nordwind-rain-jacket}
+                    token: 3f1c0d2a9b8e7f6a5d4c3b2a19087f6e
+                  state: {status: idle}
+        '202':
+          description: Queued; poll GET for the state
+        '400':
+          description: Field validation error
+        '409':
+          description: Keys changed since the preview, or a run is in progress; data holds a fresh preview

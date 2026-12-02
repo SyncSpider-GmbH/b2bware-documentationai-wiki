@@ -31,7 +31,6 @@ disabled, and missing tenant comment data prevents upload instead of silently
 losing the customer's note.
 
 </Update>
-
 <Update label="2026-11-25" description="API Pricing module" tags={["feature", "api-pricing-module"]}>
 
 ## API Pricing
@@ -132,11 +131,23 @@ See [SEO](/user-guide/store-setup/seo#structured-data) and [Storefront Hub](/hub
 
 </Update>
 
+<Update label="2026-11-21" description="URL key patterns" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — slug patterns
+
+- **Store › SEO › Slug patterns** sets how URL keys are built per type: products (`{name}`, `{sku}`, `{brand}`, `{id}`), categories (`{name}`, `{parent}`, `{id}`), pages and content entries (`{title}`, `{id}`, `{type}`). Options: spell out umlauts, maximum length, block keys used twice. Try a pattern on a record and check any key for records or redirects that already use it.
+- **Duplicate URL keys** lists records sharing a key and fixes them: the oldest keeps the key, the others get their ID appended.
+- **Regenerate URL keys** applies the pattern to existing products, categories or pages (only missing, generated, or all keys) after a preview and a confirmation. Every changed key gets a 301 redirect from the old address.
+- **Generate missing paths** in URL rewrites now follows the patterns and spells out umlauts.
+- API under `/api/v1/apps/storefront-hub/seo/slug-patterns` and `/seo/slugs/*`, eight new MCP tools.
+
+</Update>
+
 <Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
 
 ## Admin — Store › SEO
 
-- **Store** is now a sidebar group with **Store Setup** and **SEO**. SEO has tabs for **Indexing & robots.txt** (store-wide switch, store description, live robots.txt preview), **Meta texts** (SEO title and description of products, categories, builder pages and content entries per store language, with filters for missing texts, character counters and a search result preview), **URL rewrites**, **Sitemap** and **Structured data**. Slug patterns, SEO health and the 404 log show as *Coming soon* until they ship.
+- **Store** is now a sidebar group with **Store Setup** and **SEO**. SEO has tabs for **Indexing & robots.txt**, **Meta texts**, **URL rewrites**, **Sitemap**, **Structured data** and **Slug patterns**. SEO health and the 404 log show as *Coming soon* until they ship.
 - Meta texts and the editors share one set of texts: the product and category **SEO** tabs edit the text of the admin content language, the content entry editor's SEO card follows the entry language, and the page builder's SEO settings are the page's base text. An edit in either place shows in the other.
 - URL rewrites moved from **Store Setup** to **Store › SEO**; the old address redirects. The list has a **Language** column and filter, and the dialog can limit a rewrite to one store language. Shop links in the list use the rewrite's language instead of the admin language.
 

@@ -111,7 +111,7 @@ Custom rows are full CRUD. System rows (`product` / `category` / `page`) are cre
 | POST | `/url-rewrites` | Create a **custom** rewrite (`request_path`, `target_path`, optional `redirect_type` 301/302, `locale`, `description`) |
 | PUT | `/url-rewrites/{id}` | Update a **custom** rewrite |
 | DELETE | `/url-rewrites/{id}` | Delete a rewrite (custom or system) |
-| POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from name/title (kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. |
+| POST | `/url-rewrites/generate-paths` | Fill **missing** product `seo.slug`, category `seo.slug`, and Builder `url_key` from the slug patterns (default name/title, kebab-case). Collisions use `{base}-{id}`. Does not overwrite existing paths. First product slug also records a 301 from `products/{id}`. |
 
 An optional `locale` (a store language such as `de-de`) limits a rewrite to URLs in that language. It wins over the rewrite for every language (no `locale`) on the same path; other languages keep the rewrite for every language. A request path is unique per language: a second rewrite for the same path and language answers **409**, and a `locale` that is not a store language answers **422**. Filter the list with `filter[locale]`.
 
@@ -169,6 +169,38 @@ Store-wide indexing and the default meta description. The same values are edited
 New stores start with `noindex`; switch to `index` when the shop goes live. Stores created before this setting was stored explicitly keep their current behaviour (`index`).
 
 Permissions: `storefront-hub.seo.view` / `storefront-hub.seo.manage`. MCP tools: `get_seo_settings`, `update_seo_settings`, `get_robots_txt`.
+
+  </Tab>
+
+  <Tab title="URL keys" icon="key">
+
+Patterns for the URL key (`seo.slug` of products and categories, `url_key` of builder pages and content entries), stored in the tenant config (`seo.slug_patterns`). Defaults: `{name}` for products and categories, `{title}` for pages and content entries; umlauts spelled out (`ä` → `ae`), at most 80 characters, cut at a hyphen.
+
+| Entity | Placeholders |
+|--------|--------------|
+| Product | `{name}`, `{sku}`, `{brand}` (attribute `brand`, `manufacturer`, `marke` or `hersteller`), `{id}` |
+| Category | `{name}`, `{parent}`, `{id}` |
+| Page | `{title}`, `{id}` |
+| Content entry | `{title}`, `{type}`, `{id}` |
+
+The patterns drive `POST /url-rewrites/generate-paths` and the regeneration. Keys written by the generator are also stored in `seo.slug_generated` (products, categories); a key that differs from it counts as typed by hand. Builder pages have no such marker, so their keys always count as typed by hand.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/seo/slug-patterns` | Patterns, options, allowed placeholders, defaults and limits |
+| PUT | `/seo/slug-patterns` | Update patterns, `umlauts`, `max_length` (20–200) or `enforce_unique`. Switching on `enforce_unique` while duplicates exist returns 422 with the counts |
+| GET | `/seo/slugs/check` | Normalise a key and list records or URL rewrites already using it, with a free suggestion (`entity`, `slug`, optional `id`, `content_type`) |
+| GET | `/seo/slugs/preview` | Key the saved or a sent `pattern` gives one record |
+| GET | `/seo/slugs/duplicates` | Records sharing a key (categories per parent), oldest first |
+| POST | `/seo/slugs/duplicates/fix` | Oldest keeps the key, others move to `{key}-{id}`; up to 200 per call, optional `slug`, `dry_run` |
+| GET | `/seo/slugs/regenerate` | State of the last run (`idle`, `queued`, `running`, `done`, `failed`; a run silent for 2 hours shows `failed`) |
+| POST | `/seo/slugs/regenerate` | Without `confirm`: diff and token for `entity` and `scope` (`missing`, `generated`, `all`). Keys that already are a free numbered form of the new key (`{key}-17`) stay. With the token: queued run (202), 301 from every old path; 409 when keys changed or a run is in progress |
+
+With `enforce_unique` on, saving a product, category or builder page on a key another record of the same type uses fails validation on `seo.slug` / `url_key`. A key where a URL rewrite of another record starts counts as taken, because rewrites win over live paths.
+
+Console: `php artisan seo:slug-duplicates --installation_key=… [--entity=product|category|page] [--fix] [--limit=1000]` lists or fixes duplicates for one tenant. MCP tools: `get_slug_patterns`, `update_slug_patterns`, `check_slug`, `preview_slug`, `list_slug_duplicates`, `fix_slug_duplicates`, `get_slug_regeneration_status`, `regenerate_slugs`.
+
+Permissions: `storefront-hub.seo.view` (read, check, preview) / `storefront-hub.seo.manage` (save, fix, regenerate). In admin: **Store › SEO › Slug patterns**.
 
   </Tab>
   <Tab title="Sample catalogs" icon="box">

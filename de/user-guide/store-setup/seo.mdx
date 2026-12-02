@@ -12,7 +12,8 @@ description: Store › SEO im Admin — Indexierung und robots.txt, SEO-Titel un
 | **URL rewrites** | Alte Pfade umleiten, für alle Sprachen oder für eine Shop-Sprache | `storefront-hub.url-rewrites.view` / `storefront-hub.url-rewrites.manage` |
 | **Sitemap** | Festlegen, welche Seiten die Sitemap enthält, Pfade ausschließen, den letzten Build prüfen und den nächsten in der Vorschau ansehen | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
 | **Structured data** | Festlegen, welche Produktattribute Suchmaschinen als schema.org-Daten erhalten, und prüfen, was eine Shop-Seite sendet | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
-| **Slug patterns**, **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
+| **Slug patterns** | Festlegen, wie URL-Schlüssel gebildet werden, doppelt vergebene Schlüssel finden und Schlüssel mit Weiterleitung von der alten Adresse neu erzeugen | `storefront-hub.seo.view` / `storefront-hub.seo.manage` |
+| **SEO health**, **404 log** | Als *Coming soon* sichtbar, bis die jeweilige Funktion freigegeben ist | `storefront-hub.seo.view` |
 
 <Callout kind="info" collapsed="false">
 URL-Rewrites sind von **Store Setup → URL Rewrites** nach **Store › SEO › URL rewrites** umgezogen. Alte Links und Lesezeichen funktionieren weiter: Sie öffnen den neuen Tab.
@@ -79,6 +80,60 @@ Ein Produkt mit Varianten (konfigurierbares Produkt) wird als Produktgruppe gese
 - das vollständige JSON-LD.
 
 Die Vorschau zeigt die gespeicherten Einstellungen; vor dem Prüfen einer Änderung speichern.
+## Slug patterns
+
+Der URL-Schlüssel (Slug) ist der letzte Teil einer Shop-Adresse, zum Beispiel `regenjacke` in `/products/regenjacke`. Dieser Tab legt fest, wie Schlüssel gebildet werden, wenn der Shop sie erzeugt, und hilft beim Aufräumen bestehender Schlüssel.
+
+### URL patterns
+
+Jeder Typ hat ein Muster aus Platzhaltern und optionalem Text, zum Beispiel `{brand}-{name}`. Einen Platzhalter unter dem Feld auswählen, um ihn anzuhängen.
+
+| Typ | Platzhalter | Standard |
+| --- | --- | --- |
+| Produkte | `{name}`, `{sku}`, `{brand}`, `{id}` | `{name}` |
+| Kategorien | `{name}`, `{parent}` (Name der übergeordneten Kategorie), `{id}` | `{name}` |
+| Seiten | `{title}`, `{id}` | `{title}` |
+| Content-Einträge | `{title}`, `{type}` (Content-Typ), `{id}` | `{title}` |
+
+- Jedes Muster braucht einen Platzhalter, der den Datensatz benennt: `{name}`, `{sku}` oder `{id}` bei Produkten, `{name}` oder `{id}` bei Kategorien, `{title}` oder `{id}` bei Seiten und Content-Einträgen.
+- `/`, `?` und `#` sind außerhalb von Platzhaltern nicht erlaubt. Ein leeres Feld stellt den Standard wieder her.
+- `{brand}` liest das Produktattribut mit dem Code `brand`, `manufacturer`, `marke` oder `hersteller`. Ein Platzhalter ohne Wert entfällt.
+- Der Schlüssel wird kleingeschrieben und mit Bindestrichen gebildet. Ist er vergeben, wird die ID des Datensatzes angehängt (`regenjacke-3296`).
+
+Die Muster gelten überall, wo der Shop einen Schlüssel bildet: **Generate missing paths** bei den URL rewrites und **Regenerate URL keys** weiter unten. In den Editoren eingetippte Schlüssel bleiben unverändert. Content-Einträge behalten den Schlüssel aus dem Content-Editor; ihr Muster wird für Vorschau und Prüfung verwendet.
+
+**Try it on a record** zeigt für ein Produkt, eine Kategorie, eine Seite oder einen Content-Eintrag den aktuellen Schlüssel, den Schlüssel nach dem Muster im Feld und den Shop-Pfad. Die Anzeige aktualisiert sich beim Tippen.
+
+### Options
+
+- **Spell out umlauts** — aus `ä` wird `ae`, aus `ö` `oe`, aus `ü` `ue` und aus `ß` `ss` (`grüne-jacke` → `gruene-jacke`). Ausgeschaltet wird aus `ä` ein `a`. Standardmäßig an.
+- **Maximum length** — 20 bis 200 Zeichen (Standard 80). Längere Schlüssel werden an einem Bindestrich gekürzt.
+- **Block keys used twice** — das Speichern eines Produkts, einer Kategorie oder einer Seite mit einem Schlüssel, den ein anderer Datensatz desselben Typs schon nutzt, schlägt mit einer Meldung fehl. Zuerst Duplikate beheben; solange es welche gibt, lässt sich die Einstellung nicht einschalten.
+
+Mit **Save** werden Muster und Optionen gespeichert.
+
+**Check a URL key** zeigt, wie ein Schlüssel geschrieben wird, ob ein Datensatz oder eine Weiterleitung ihn schon nutzt, und eine freie Alternative. Ein Schlüssel, an dem eine Weiterleitung beginnt, ist nicht frei: Besucher würden zum Ziel der Weiterleitung geschickt.
+
+### Duplicate URL keys
+
+Datensätze desselben Typs mit demselben Schlüssel sind nicht alle erreichbar: Der Shop öffnet nur einen davon. Die Liste zeigt jeden mehrfach vergebenen Schlüssel mit seinen Datensätzen, den ältesten zuerst. **Fix** benennt die Datensätze eines Schlüssels um, **Fix all** die eines Typs (bis zu 200 auf einmal; bei Rest erneut ausführen). Der älteste Datensatz behält den Schlüssel, die anderen erhalten den Schlüssel mit ihrer ID dahinter. Links auf den alten Schlüssel öffnen weiter den Datensatz, der ihn behalten hat.
+
+### Regenerate URL keys
+
+Wendet das gespeicherte Muster auf bestehende Produkte, Kategorien oder Seiten an.
+
+1. **Type** und **Which records** wählen:
+   - **Only records without a key** — nur Datensätze ohne Schlüssel
+   - **Records without a key or with a generated key** — zusätzlich vom Shop erzeugte Schlüssel; eingetippte Schlüssel bleiben
+   - **All records** — ersetzt auch eingetippte Schlüssel
+2. **Show changes** auswählen. Sie sehen, wie viele Schlüssel sich ändern, gleich bleiben oder als eingetippte Schlüssel erhalten bleiben, und die ersten 50 Änderungen mit aktuellem und neuem Schlüssel.
+3. **Change … keys** auswählen und bestätigen. Die Schlüssel werden im Hintergrund geändert; **Last run** zeigt Fortschritt und Ergebnis.
+
+Ein Schlüssel, der schon eine nummerierte Form des neuen Schlüssels ist (`regenjacke-17`, wenn `regenjacke` vergeben ist), bleibt. Jeder geänderte Schlüssel erhält eine 301-Weiterleitung von der alten Adresse, damit Links und Suchergebnisse weiter funktionieren. Haben sich Schlüssel nach dem Öffnen der Vorschau geändert, wird die Änderung abgelehnt und eine neue Vorschau gezeigt; diese prüfen und erneut bestätigen. Musteränderungen vor dem Neuerzeugen speichern.
+
+<Callout kind="alert" collapsed="false">
+Viele geänderte Schlüssel in einem Live-Shop lassen Suchmaschinen die neuen Adressen crawlen. Die ersten beiden Auswahlmöglichkeiten bevorzugen; **All records** nur nutzen, wenn auch eingetippte Schlüssel dem Muster folgen sollen.
+</Callout>
 
 ## URL rewrites
 
@@ -112,6 +167,8 @@ Ist der Shop für Suchmaschinen gesperrt, weist der Tab darauf hin: Die Sitemap 
 | Der GTIN ein Attribut mit internen Nummern zuordnen | Nur echte GTIN-/EAN-Codes zuordnen; ungültige Codes werden weggelassen und die Vorschau warnt davor |
 | Denselben Rewrite für jede Sprache anlegen | Ein Rewrite für alle Sprachen reicht; einen Sprach-Rewrite nur dort anlegen, wo diese Sprache ein anderes Ziel braucht |
 | Einen Pfad mit Sprachpräfix ausschließen (`de-de/products/...`) | Den Pfad ohne Sprachpräfix eintragen; der Ausschluss gilt für alle Sprachen |
+| **Block keys used twice** vor dem Aufräumen einschalten | Zuerst doppelte URL-Schlüssel beheben; solange es Duplikate gibt, wird das Einschalten abgelehnt |
+| **All records** neu erzeugen, um einen Live-Shop aufzuräumen | Nur erzeugte Schlüssel neu erzeugen; eingetippte Schlüssel wurden meist bewusst gewählt |
 
 ## Verwandtes
 
