@@ -544,7 +544,7 @@ When a routable **content type** matches the URL, the platform injects:
 | Key | When | Shape |
 |-----|------|--------|
 | `contentListing` | Listing route | `{ type: { slug, plural_label, listing_path, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: 'grid' \| 'cards', category: string \| null, category_filters: [ { slug, label, field_code, parent } ] }` |
-| `contentEntry` | Detail route | `{ type: { … }, entry: { slug, fields: [ presented field ], fields_by_code } }` |
+| `contentEntry` | Detail route | `{ type: { … }, entry: { slug, seo_title, seo_description, fields: [ presented field ], fields_by_code } }` — `seo_*` are in the URL locale and empty when the type has no SEO fields |
 
 Each **presented field** is:
 

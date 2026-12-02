@@ -79,6 +79,17 @@ Empty carts render correctly after browsing the catalog, without retaining earli
 - New admin endpoints `GET` / `PUT /seo/settings` and `GET /seo/robots-txt`, and MCP tools `get_seo_settings`, `update_seo_settings`, `get_robots_txt`. See [StorefrontHub → SEO](/hubs/storefront-hub).
 - Meta descriptions built from rich text no longer include script, style or comment content, and words from adjacent paragraphs stay apart.
 
+</Update>
+
+<Update label="2026-11-21" description="Slug canonicals and content entry SEO" tags={["feature", "storefront-hub", "storefront-builder-hub"]}>
+
+## StorefrontHub — one public URL per product, SEO for content entries
+
+- A product's canonical, `og:url`, hreflang alternates and `Product.url` always name its slug. `?variant=` and tracking parameters never reach the canonical.
+- Opening a product by id when it has a slug answers **301** to the slug URL, also without a URL rewrite row. The query string is kept.
+- Content entry detail pages publish their SEO title and description in the URL locale (falling back to the first text and rich-text field), the first image as `og:image`, and a `BlogPosting` JSON-LD graph. Preview drafts are always `noindex`.
+- The 404 page is `noindex` without canonical, hreflang alternates or BreadcrumbList; its breadcrumb reads *Home › Page not found* instead of the requested path.
+- See [SEO & images](/advanced/storefront-themes/seo-and-images).
 
 </Update>
 
