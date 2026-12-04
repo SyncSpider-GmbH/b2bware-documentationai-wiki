@@ -50,20 +50,20 @@ The request body can use these variables. Each one has to be the whole value.
 
 ```json
 {
-  "WebshopCode": "Shopware",
-  "ContactNo": "{{contact}}",
-  "Items": "{{items}}"
+  "webshopCode": "Shopware",
+  "customerNo": "{{contact}}",
+  "itemNoList": "{{item_list}}"
 }
 ```
 
-`WebshopCode` is a fixed value. Type the code their system expects, such as Shopware or SHOPIFYCA. It is separate from the Business Central company, which stays in the request URL.
+`webshopCode` is a fixed value. Type the code their system expects, such as Shopware. Business Central GetMultiPrice expects `webshopCode`, `customerNo`, and `itemNoList`. `itemNoList` is one string of article numbers separated by commas. The company name is part of the server URL the shop pastes, not a separate field.
 
-`contact` is the customer number or the company number. Example: `KT-0090218`. A shopper with no number sends an empty string. `items` is the list of article numbers. Example: `["0012TDGO22"]`. `quantity` is the quantity on the page or cart line, or 0 on a listing. Example: `1`.
+`contact` is the customer number or the company number, sent as `customerNo`. Example: `KT-0090218`. A shopper with no number sends an empty string. `item_list` is the article numbers as one string. Example: `0012TDGO22`. `items` is the same numbers as a list, for a service that expects a list. `quantity` is the quantity on the page or cart line, or 0 on a listing. Example: `1`.
 
 A shopper who has a number is sent with that number. A shopper who has no number keeps the catalog price until the shop owner changes the JSON and saves. After that change, the same JSON is sent with an empty contact when the body includes `contact`. The price service decides whether that contact is a debtor. The debtor number stored on the webshop stays in the price service.
 
 No provider can target a private address, a loopback address, or a cloud metadata address. A custom provider can instead paste a test response and skip the server. The server drops the password and API key when a redirect changes the host. The request body cannot change the URL or the login.
 
-A save can send the whole setup or only the fields that changed. Omitted fields stay as they are, and a setup that has never been saved starts from the defaults. Turning live prices on requires the server URL and the login for that service: company, username, and password for BC by Dynavics; an API key for Mesonic by Dataflow; a username and password, or an API key, for a custom service. A custom test response does not need the URL or the login. An invalid setup is rejected.
+A save can send the whole setup or only the fields that changed. Omitted fields stay as they are, and a setup that has never been saved starts from the defaults. Turning live prices on requires the server URL and the login for that service. BC by Dynavics posts to that URL exactly and needs a username and password. Mesonic by Dataflow needs an API key. A custom service needs a username and password, or an API key. A custom test response does not need the URL or the login. An invalid setup is rejected.
 
 See also [Hub Settings](/core-concepts/hub-settings).
