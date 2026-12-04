@@ -3,6 +3,12 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-04" description="API Pricing Business Central request" tags={["fix", "api-pricing-module"]}>
+
+Business Central price calls send webshopCode, customerNo, and itemNoList. itemNoList is the article numbers in one string, separated by commas. Loading a sample on the configuration screen logs that request and the response. Shopper price calls log a short summary, and errors. The log stays with the shop and is removed after 7 days. The password is not written.
+
+</Update>
+
 <Update label="2026-12-02" description="API Pricing log download" tags={["fix", "api-pricing-module"]}>
 
 Downloading a daily API Pricing log no longer uses a URL that ends in `.log`. The production server was rejecting that suffix before the API could answer, and the browser reported it as a CORS error.
