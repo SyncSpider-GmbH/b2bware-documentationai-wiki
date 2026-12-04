@@ -299,7 +299,7 @@ mode.
 
 ## Transform types
 
-`TransformService` pipelines (chainable):
+`TransformService` pipelines (chainable) — a field's `transform` may be one rule object or an array of rules:
 
 | Type | Role |
 |---|---|
@@ -307,6 +307,10 @@ mode.
 | `replace`, `prefix`, `suffix`, `substring` | String ops |
 | `lowercase`, `uppercase`, `default`, `conditional` | Normalise / branch |
 | `custom`, `ai` | Extension / external AI |
+
+`expression` and `conditional.then_expr` only know the placeholder `value` (the mapped field). `conditional` may set optional `when_field` so `when` compares a sibling source field (for example `min_quantity` on a tier-price row) while `then_expr` still runs on `value`.
+
+Inbound payload inspect (`POST /entities/{id}/payload/inspect`) can also return `children` / `children_total` when the connector blueprint expands a parent into variants (Cotton Classics styles). Each child includes `source_id`, `hub_sku`, and `related_rows` after the same transforms a real import would apply.
 
 ## Response Relay flow
 
