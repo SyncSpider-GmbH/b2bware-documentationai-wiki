@@ -85,17 +85,20 @@ components:
           type: string
           maxLength: 1000
           nullable: true
-    ScheduleDateInput:
+    ScheduleDateFields:
       type: object
-      required: [starts_local, ends_local, capacity]
+      required:
+      - starts_local
+      - ends_local
+      - capacity
       properties:
         starts_local:
           type: string
-          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
           description: Local start in the selected timezone, at minute precision.
         ends_local:
           type: string
-          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
           description: Local end after the start in absolute time, at minute precision.
         starts_fold:
           $ref: '#/components/schemas/ScheduleClockFold'
@@ -103,7 +106,7 @@ components:
           $ref: '#/components/schemas/ScheduleClockFold'
         capacity:
           type: integer
-          minimum: 1
+          minimum: 0
           maximum: 10000
         sessions:
           type: array
@@ -111,6 +114,58 @@ components:
           description: When supplied, session instants determine the overall date start and end.
           items:
             $ref: '#/components/schemas/ScheduleSession'
+    ScheduleDateInput:
+      allOf:
+      - $ref: '#/components/schemas/ScheduleDateFields'
+      - type: object
+        properties:
+          capacity:
+            type: integer
+            minimum: 1
+            maximum: 10000
+    EditPublishedDate:
+      allOf:
+      - $ref: '#/components/schemas/ScheduleDateFields'
+      - type: object
+        properties:
+          revision:
+            type: integer
+            minimum: 1
+            maximum: 2147483646
+          location:
+            type: string
+            maxLength: 1000
+            nullable: true
+          booking_opens_local:
+            type: string
+            nullable: true
+            pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+            description: Optional sales window start in the event timezone. Omit to keep the current or inherited setting. Send null to clear it.
+          booking_closes_local:
+            type: string
+            nullable: true
+            pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+            description: Optional sales window end in the event timezone. Omit to keep the current or inherited setting. Send null to clear it.
+        required:
+        - revision
+    AppendPublishedDate:
+      allOf:
+      - $ref: '#/components/schemas/EditPublishedDate'
+      - type: object
+        properties:
+          capacity:
+            type: integer
+            minimum: 1
+            maximum: 10000
+    CancelAdmission:
+      type: object
+      additionalProperties: false
+      properties:
+        manual_refund_reference:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: Reference of a completed offline repayment. Omit for free and provider-backed cancellations.
     EventTicketLimit:
       type: object
       required: [product_id, limit]
@@ -263,10 +318,18 @@ components:
                   type: array
                   items:
                     allOf:
-                      - $ref: '#/components/schemas/ScheduleDateInput'
+                      - $ref: '#/components/schemas/ScheduleDateFields'
                       - type: object
                         required: [id, starts_at, ends_at, remaining, location, sales_paused, sales_revision]
                         properties:
+                          booking_opens_local:
+                            type: string
+                            nullable: true
+                            description: Sales window start in the occurrence timezone.
+                          booking_closes_local:
+                            type: string
+                            nullable: true
+                            description: Sales window end in the occurrence timezone.
                           location:
                             type: string
                             nullable: true
@@ -314,6 +377,30 @@ components:
                 nullable: true
               admission_reference:
                 type: string
+              cancellation_status:
+                type: string
+                nullable: true
+                enum:
+                - pending
+                - failed
+                - review
+                - null
+              cancellation_method:
+                type: string
+                nullable: true
+                enum:
+                - free
+                - manual
+                - provider
+                - null
+              cancellation_amount:
+                type: number
+                minimum: 0
+                nullable: true
+                description: Refundable amount in the original order currency, when authorized.
+              cancellation_currency:
+                type: string
+                nullable: true
         total:
           type: integer
         per_page:
@@ -792,6 +879,202 @@ paths:
           description: "Schedule revision changed"
         '422':
           description: "Invalid revision, dates, or ticket configuration"
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences:
+    post:
+      tags:
+      - Products
+      summary: Append a date to a published event
+      description: Publish another date on an existing event. Send the published schedule revision and the
+        full new date. Requires product access, product-hub.products.update, ticketing-hub.events.update
+        and ticketing-hub.events.publish.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppendPublishedDate'
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+        example: '{{ticketing_installation_key}}'
+      - name: product
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      responses:
+        '200':
+          description: Updated event schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSchedule'
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing permission
+        '404':
+          description: Event, date or participant outside scope
+        '409':
+          description: Conflicting schedule revision or inventory
+        '422':
+          description: Invalid date or capacity
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences/{occurrence}:
+    put:
+      tags:
+      - Products
+      summary: Edit one published date
+      description: Edit one occurrence with its current event revision. The minimum capacity equals allocated
+        and reserved places. A date with no occupied places can have zero capacity. Requires product access,
+        product-hub.products.update and ticketing-hub.events.update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditPublishedDate'
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+        example: '{{ticketing_installation_key}}'
+      - name: product
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - name: occurrence
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      responses:
+        '200':
+          description: Updated event schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSchedule'
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing permission
+        '404':
+          description: Event, date or participant outside scope
+        '409':
+          description: Conflicting revision or capacity below occupied places
+        '422':
+          description: Invalid date or capacity
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences/{occurrence}/participants/{line}/cancel:
+    post:
+      tags:
+      - Products
+      summary: Cancel one confirmed ticket
+      description: Cancel the selected admission. Free tickets have no payment step. Paid tickets use the
+        original online payment or require manual_refund_reference after an offline repayment. Requires
+        ticketing-hub.bookings.view and ticketing-hub.bookings.cancel. Paid tickets also require order-hub.orders.refund.
+      requestBody:
+        content:
+          application/json:
+            examples:
+              freeOrOnline:
+                value: {}
+              offline:
+                value:
+                  manual_refund_reference: REPAYMENT-1234
+            schema:
+              $ref: '#/components/schemas/CancelAdmission'
+        required: false
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+        example: '{{ticketing_installation_key}}'
+      - name: product
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - name: occurrence
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - name: line
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+        description: Order line ID from this occurrence’s participant list.
+      responses:
+        '200':
+          description: Admission canceled
+          content:
+            application/json:
+              example:
+                data:
+                  status: canceled
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                        - canceled
+        '202':
+          description: Awaiting refund or admission release
+          content:
+            application/json:
+              example:
+                data:
+                  status: pending
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                        - pending
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing permission
+        '404':
+          description: Event, date or participant outside scope
+        '409':
+          description: Payment or booking requires review
+        '422':
+          description: Invalid manual repayment reference
   /api/v1/apps/ticketing-hub/products/{product}/event/occurrences/{occurrence}/sales:
     put:
       tags:

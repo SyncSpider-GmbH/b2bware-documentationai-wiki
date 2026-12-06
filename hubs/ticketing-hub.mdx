@@ -34,7 +34,7 @@ event view for reuse.
    accepting bookings when it starts or when sales close, whichever comes first.
    Select **Save dates**, then **Publish dates** and confirm. Publication
    requires at least one date, with every date in the future, and a ticket price.
-   The published dates and capacities are read-only in this editor. If a
+   To change one published date later, follow the steps below. If a
    publication was interrupted, use **Resume publication**. Recovery retains
    the original dates and inventory. Conflicting original records require
    administrator reconciliation before you can retry.
@@ -48,6 +48,48 @@ event view for reuse.
 5. Use **Pause new bookings** or **Resume new bookings** on a published date.
    Existing holds and completed bookings keep their places during a pause, and
    other dates stay available.
+
+## Change a published event
+
+Open **Products → Events**, open the product, and select its **Events** tab.
+Choose **Edit date** beside the date to change its start, end, location, sessions
+or capacity. Select **Save date** and check **Capacity** and **Remaining** on that date. To add
+another date to the same event, select **Add date**, enter the details and save.
+The new date uses the event’s ticket types and starts with its sales window. If the previous sales window has ended, enter a future closing time or clear the closing time. The sales window you save applies only to this date.
+
+Capacity includes both confirmed participants and reserved places. A date with
+two confirmed participants and one active cart reservation can be reduced to
+three places. Reducing it to two is rejected. A waiting-list membership uses
+no place until a personal offer reserves one. Existing bookings keep their
+date identity when you move a date. Other dates keep their own capacity and
+bookings. If another operator changes the schedule first, refresh it before
+submitting your change again. An existing date with no booked or reserved
+places can be reduced to zero. A new date requires at least one place.
+
+After a date moves, customers can open their order in the shop to see the
+current date, time and location. Their admission reference stays valid.
+The stored order and previously sent confirmations retain the original details.
+
+## Cancel a single participant’s ticket
+
+Open **Participants** on the affected date, find the participant and check the
+order number. Choose **Cancel ticket** on that participant’s row. A completed
+cancellation invalidates the admission and releases its place. The other
+tickets and products on the order keep their original state.
+
+- **Free ticket:** confirm the cancellation. No payment is due back.
+- **Stripe or Mollie:** check the amount and choose **Refund and cancel ticket**. The refund uses
+  the original payment and the amount attributable to this ticket. If processing
+  is pending, the place remains occupied until the outcome is confirmed.
+- **Confirmed offline payment:** first return the money through the original
+  offline payment process. Enter its **Repayment reference** and choose
+  **Record repayment and cancel ticket**. This step does not send money.
+
+Only confirmed admissions appear in **Participants**. You need permission to
+cancel bookings and, for paid tickets, permission to refund orders. If a prior
+refund or an unverifiable amount needs review, check the original payment
+before taking any further action. A whole-order cancellation affects every
+ticket in that order.
 
 ## Offer a place from the waiting list
 
@@ -102,7 +144,10 @@ to `/api/v1/apps/ticketing-hub`.
 | GET | `/products/{product}/event` | `ticketing-hub.events.view` |
 | PUT | `/products/{product}/event` | `ticketing-hub.events.update` and `product-hub.products.update` |
 | POST | `/products/{product}/event/publish` | `ticketing-hub.events.publish` and `product-hub.products.update` |
+| POST | `/products/{product}/event/occurrences` | `product-hub.products.update`, `ticketing-hub.events.update` and `ticketing-hub.events.publish` |
+| PUT | `/products/{product}/event/occurrences/{occurrence}` | `product-hub.products.update` and `ticketing-hub.events.update` |
 | GET | `/products/{product}/event/occurrences/{occurrence}/participants` | `ticketing-hub.bookings.view` |
+| POST | `/products/{product}/event/occurrences/{occurrence}/participants/{line}/cancel` | `ticketing-hub.bookings.view` and `ticketing-hub.bookings.cancel`. Paid tickets also require `order-hub.orders.refund` |
 | PUT | `/products/{product}/event/occurrences/{occurrence}/sales` | `ticketing-hub.events.publish` and `product-hub.products.update` |
 | GET | `/products/{product}/waitlist` | `ticketing-hub.waitlist.view` |
 | POST | `/occurrences/{occurrence}/waitlist/{entry}/offer` | `ticketing-hub.waitlist.view` and `ticketing-hub.waitlist.offer` |
@@ -126,8 +171,7 @@ at minute precision in the selected IANA timezone. Each published date returns
 its occurrence ID and currently available places in `remaining`. Use the
 occurrence ID from this product when reading participants. The participant list
 supports `page` and `per_page` and returns only confirmed admissions from the
-selected date. A stale revision or an attempt to edit a published schedule
-returns `409`.
+selected date. For a published schedule, send the current `revision` to the occurrence endpoint. A revision conflict returns `409`. The draft endpoint cannot overwrite a published schedule.
 
 Use the returned `source_dates` to edit the saved input and `dates` to read the
 expanded schedule. To repeat a date, provide one entry in `dates` and set
