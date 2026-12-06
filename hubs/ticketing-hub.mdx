@@ -9,17 +9,19 @@ types use native ProductHub products, and customers pay through the
 
 ## Publish event dates
 
-Open **Products → Events** to search and open existing event products your role
-can access.
+Open **Products → Events** to search, filter, sort, and open the event products
+your role can access. Event views are separate from **All Products** views.
+Operators with configuration permissions can use **Save as View** to keep an
+event view for reuse.
 
-1. In **Products → All Products**, create a product and set **Product type** to
-   **Event**. Add the normal ProductHub price for each ticket you want to sell.
+1. Select **Add Event** and enter the product details. **Product type** is set
+   to **Event**. Add the normal ProductHub price for each ticket you want to sell.
    A free ticket has a regular price of zero. For a configurable product,
    choose the **Ticket types** from its existing variants in the event editor.
    Each type uses its own price. An optional **Seat limit** caps that type on
    each date, within the date's shared capacity.
-2. Save the product and select **Event dates** at the top of **General**.
-   Choose the **Timezone** and use **Add date** to enter a start, an end, and a
+2. Save the product to open its **Events** tab. To edit an existing schedule,
+   open the event product and select **Events**. Under **Event dates**, choose the **Timezone** and use **Add date** to enter a start, an end, and a
    capacity for each date.
    Each date has its own capacity. Use **Add session** to name each part of a
    date and set its hours. Set a **Location** for the event and add a session
@@ -55,8 +57,8 @@ when the tenant setting allows it. A customer holds one membership per date.
 A place becomes reserved for that customer when an operator issues a personal
 offer after capacity opens up.
 
-1. Select **Event waiting list** at the top of the event product's **General**
-   tab. Select the event date and find the customer.
+1. Open the event product's **Events** tab and find **Event waiting list**.
+   Select the event date and find the customer.
 2. Select **Create offer**. TicketingHub reserves one place and sends the
    customer a personal link through NotificationHub.
 3. The customer follows the notification link or opens **Waiting-list offers** in
