@@ -502,6 +502,77 @@ paths:
           description: "Capacity is unavailable or the membership has changed"
         '422':
           description: "Invalid generation"
+  /api/v1/apps/ticketing-hub/products/event-counts:
+    post:
+      tags:
+      - Products
+      summary: Count participants and waiting-list entries for event products
+      description: Returns counts across the published dates of visible event products. participant_count
+        requires ticketing-hub.bookings.view and counts confirmed admissions. waitlist_count requires ticketing-hub.waitlist.view
+        and counts entries in the waiting state. A null count means unavailable. Products outside the visible
+        event catalog are omitted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - product_ids
+              properties:
+                product_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  uniqueItems: true
+                  items:
+                    type: integer
+                    minimum: 1
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+      responses:
+        '200':
+          description: Event counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - product_id
+                      - participant_count
+                      - waitlist_count
+                      properties:
+                        product_id:
+                          type: integer
+                          minimum: 1
+                        participant_count:
+                          type: integer
+                          minimum: 0
+                          nullable: true
+                        waitlist_count:
+                          type: integer
+                          minimum: 0
+                          nullable: true
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing admin or product access
+        '404':
+          description: TicketingHub installation unavailable
+        '422':
+          description: Invalid product ID list
   /api/v1/apps/ticketing-hub/products/{product}/event:
     get:
       tags:
