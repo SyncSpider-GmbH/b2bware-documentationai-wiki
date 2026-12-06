@@ -424,8 +424,10 @@ paths:
       description: >-
         Reserves one place for this entry and queues the personal offer for
         delivery. Requires ticketing-hub.waitlist.view and
-        ticketing-hub.waitlist.offer. Retry the same generation for the original
-        offer status.
+        ticketing-hub.waitlist.offer and visibility of the event product and
+        the entry's ticket type in ProductHub. The date's sales journal
+        needs space for both the offer and its transfer to the cart. Retry the
+        same generation for the original offer status.
       requestBody:
         required: true
         content:
@@ -499,7 +501,7 @@ paths:
         '404':
           description: "Occurrence or waiting-list entry not found"
         '409':
-          description: "Capacity is unavailable or the membership has changed"
+          description: "Capacity or sales journal space is unavailable, or the membership has changed"
         '422':
           description: "Invalid generation"
   /api/v1/apps/ticketing-hub/products/event-counts:
@@ -507,10 +509,13 @@ paths:
       tags:
       - Products
       summary: Count participants and waiting-list entries for event products
-      description: Returns counts across the published dates of visible event products. participant_count
-        requires ticketing-hub.bookings.view and counts confirmed admissions. waitlist_count requires ticketing-hub.waitlist.view
-        and counts entries in the waiting state. A null count means unavailable. Products outside the visible
-        event catalog are omitted.
+      description: >-
+        Returns counts across the published dates of visible event products.
+        Requires admin.access. The participant_count field counts confirmed
+        admissions and requires ticketing-hub.bookings.view and visibility of
+        every published ticket type for that event. The waitlist_count field
+        requires ticketing-hub.waitlist.view and counts waiting entries for
+        visible ticket types. A null count means unavailable.
       requestBody:
         required: true
         content:
@@ -1051,9 +1056,13 @@ paths:
       tags:
       - Products
       summary: Cancel one confirmed ticket
-      description: Cancel the selected admission. Free tickets have no payment step. Paid tickets use the
-        original online payment or require manual_refund_reference after an offline repayment. Requires
-        ticketing-hub.bookings.view and ticketing-hub.bookings.cancel. Paid tickets also require order-hub.orders.refund.
+      description: >-
+        Cancel the selected admission. Free tickets have no payment step. Paid
+        tickets use the original online payment or require manual_refund_reference
+        after an offline repayment. Requires ticketing-hub.bookings.view,
+        ticketing-hub.bookings.cancel and visibility of the event product and
+        all published ticket types on the date in ProductHub. Paid tickets
+        also require order-hub.orders.refund.
       requestBody:
         content:
           application/json:
@@ -1226,7 +1235,8 @@ paths:
         Returns confirmed participants for the selected date of this event
         product, with order and admission references. Guest and deleted-customer
         names use the corresponding order contact records when available. Requires
-        ticketing-hub.bookings.view and visibility of the product in ProductHub.
+        ticketing-hub.bookings.view and visibility of the event product and
+        all published ticket types on the selected date in ProductHub.
       parameters:
         - name: installation-key
           in: header
@@ -1304,8 +1314,10 @@ paths:
         - Products
       summary: List event waiting-list entries
       description: >-
-        Lists waiting-list entries for published dates of the event product. Requires
-        ticketing-hub.waitlist.view.
+        Lists waiting-list entries for published dates of the event product.
+        Requires ticketing-hub.waitlist.view and visibility of the event product
+        in ProductHub. Entries are limited to visible ticket types. Published
+        date options are returned even when their waiting list has no visible entries.
       parameters:
         - name: installation-key
           in: header

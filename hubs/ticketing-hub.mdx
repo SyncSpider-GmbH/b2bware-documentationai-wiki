@@ -14,7 +14,7 @@ your role can access. Event views are separate from **All Products** views.
 Operators with configuration permissions can use **Save as View** to keep an
 event view for reuse.
 
-The **Participants** column counts confirmed admissions across the published dates of each event. A customer with tickets for two dates counts twice. **Waiting list** counts entries still waiting for a place. Issued offers, withdrawn requests and earlier entries that have left the waiting state are excluded. A waiting-list count of zero means nobody is currently waiting. The list can still contain earlier offers. A dash means the count is unavailable, for example because of your permissions.
+The **Participants** column counts confirmed admissions across the published dates of each event. A customer with tickets for two dates counts twice. **Waiting list** counts entries still waiting for a place on ticket types you can access. The list can also contain earlier offers. A dash means the count is unavailable. For example, the participant count is unavailable if any published ticket type on the event is outside your access.
 
 To see the names, open the event product and choose **Events**. Select **Participants** on a date or filter **Event waiting list** by date. Both lists show 25 entries per page. Enter a first name, surname or the start of a name in the search field above the list. Searching **Participants** stays within the selected date. In **Event waiting list**, combine the name with a date or search across all published dates. Clear the name to see the full list again. The search in **Products → Events** finds event products.
 
@@ -95,13 +95,21 @@ refund or an unverifiable amount needs review, check the original payment
 before taking any further action. A whole-order cancellation affects every
 ticket in that order.
 
+Each date keeps a sales journal with its booking, hold and release history.
+Cancelling a ticket frees the occupied place and preserves its journal record.
+The date supports up to 10,000 retained allocation records within an 8 MiB
+storage budget. Once either limit prevents a new booking, a place can remain
+unavailable for sale even after a cancellation.
+
 ## Offer a place from the waiting list
 
 Signed-in customers can join the waiting list from the product page when a date
 is sold out and the waiting list is enabled. New schedules use the waiting list
 when the tenant setting allows it. A customer holds one membership per date.
 A place becomes reserved for that customer when an operator issues a personal
-offer after capacity opens up.
+offer. Issuing an offer requires an available place and room in the date's
+sales journal for two records, one for the offer and one for the transfer to
+the customer's cart.
 
 1. Open the event product's **Events** tab and find **Event waiting list**.
    Select the event date and find the customer.
@@ -114,9 +122,9 @@ offer after capacity opens up.
 An unused place stays reserved until the offer's deadline, including during a
 sales pause. Accepting the offer or retrying the same request keeps the original
 deadline. When an unused reservation expires, staff can offer the place to
-another waiting customer. The original recipient can join the waiting list
-again when the date sells out. Leaving the waiting list before accepting the
-offer also releases the place.
+another waiting customer if the date can accept a new offer. The original
+recipient can join the waiting list again when the date sells out. Leaving
+the waiting list before accepting the offer also releases the place.
 
 ## Settings
 
@@ -139,12 +147,17 @@ their original deadline.
 ## API
 
 Authenticate as an operator with the required permission. Requests on event
-products also need access to those products in ProductHub. Send the TicketingHub
+products also need access to those products in ProductHub. Reading participants
+and cancelling a ticket require access to every published ticket type on the
+selected date. The waiting list returns entries for ticket types you can
+access. Issuing an offer requires access to the ticket type on the selected
+entry. Send the TicketingHub
 `installation-key` for customer-backed operator sessions. Paths are relative
 to `/api/v1/apps/ticketing-hub`.
 
 | Method | Path | Permission |
 | --- | --- | --- |
+| POST | `/products/event-counts` | `admin.access`. Participant and waiting-list counts require `ticketing-hub.bookings.view` and `ticketing-hub.waitlist.view`, respectively. |
 | GET | `/products/{product}/event` | `ticketing-hub.events.view` |
 | PUT | `/products/{product}/event` | `ticketing-hub.events.update` and `product-hub.products.update` |
 | POST | `/products/{product}/event/publish` | `ticketing-hub.events.publish` and `product-hub.products.update` |
@@ -168,6 +181,10 @@ Send both `enabled` and `offer_hours` when you save, including when you turn
 off new requests and offers. Send the fields inside `waitlist` for a full save
 or directly to `/settings/waitlist` for a group save. An invalid or incomplete
 save returns `422` and preserves the previous settings.
+
+Send 1–100 distinct `product_ids` to `/products/event-counts`. The response
+includes visible event products and counts for their published dates.
+A `null` count means it is unavailable.
 
 Read the current schedule revision before saving or publishing. A product with
 no saved schedule starts at revision `0`. Send `starts_local` and `ends_local`
