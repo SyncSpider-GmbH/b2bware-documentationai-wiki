@@ -9,14 +9,18 @@ types use native ProductHub products, and customers pay through the
 
 ## Publish event dates
 
-1. In **Product Hub → Products**, create a product and set its commerce type to
+Open **Products → Events** to search and open existing event products your role
+can access.
+
+1. In **Products → All Products**, create a product and set **Product type** to
    **Event**. Add the normal ProductHub price for each ticket you want to sell.
    A free ticket has a regular price of zero. For a configurable product,
    choose the **Ticket types** from its existing variants in the event editor.
    Each type uses its own price. An optional **Seat limit** caps that type on
    each date, within the date's shared capacity.
-2. Save the product and open **General → Event dates**. Choose the **Timezone**
-   and use **Add date** to enter a start, an end, and a capacity for each date.
+2. Save the product and select **Event dates** at the top of **General**.
+   Choose the **Timezone** and use **Add date** to enter a start, an end, and a
+   capacity for each date.
    Each date has its own capacity. Use **Add session** to name each part of a
    date and set its hours. Set a **Location** for the event and add a session
    location when needed. For a regular weekly series, enter one date with its
@@ -51,7 +55,8 @@ when the tenant setting allows it. A customer holds one membership per date.
 A place becomes reserved for that customer when an operator issues a personal
 offer after capacity opens up.
 
-1. Open the event product's waiting list. Select the event date and find the customer.
+1. Select **Event waiting list** at the top of the event product's **General**
+   tab. Select the event date and find the customer.
 2. Select **Create offer**. TicketingHub reserves one place and sends the
    customer a personal link through NotificationHub.
 3. The customer follows the notification link or opens **Waiting-list offers** in
