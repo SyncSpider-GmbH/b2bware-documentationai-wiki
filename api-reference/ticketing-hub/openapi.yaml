@@ -1247,6 +1247,12 @@ paths:
             minimum: 1
             maximum: 10000
             default: 1
+        - name: search
+          in: query
+          description: Optional name search. Match the start of a first name or surname, ignoring case and accents. An empty value returns all names. Maximum 120 characters.
+          schema:
+            type: string
+            maxLength: 120
         - name: per_page
           in: query
           schema:
@@ -1329,6 +1335,12 @@ paths:
             default: 1
           description: Page to return.
           example: 1
+        - name: search
+          in: query
+          description: Optional name search. Match the start of a first name or surname, ignoring case and accents. An empty value returns all names. Maximum 120 characters.
+          schema:
+            type: string
+            maxLength: 120
         - name: per_page
           in: query
           schema:

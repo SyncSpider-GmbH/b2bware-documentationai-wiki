@@ -16,7 +16,7 @@ event view for reuse.
 
 The **Participants** column counts confirmed admissions across the published dates of each event. A customer with tickets for two dates counts twice. **Waiting list** counts entries still waiting for a place. Issued offers, withdrawn requests and earlier entries that have left the waiting state are excluded. A waiting-list count of zero means nobody is currently waiting. The list can still contain earlier offers. A dash means the count is unavailable, for example because of your permissions.
 
-To see the names, open the event product and choose **Events**. Select **Participants** on a date or filter **Event waiting list** by date. Both lists show 25 entries per page. The search in **Products → Events** finds event products.
+To see the names, open the event product and choose **Events**. Select **Participants** on a date or filter **Event waiting list** by date. Both lists show 25 entries per page. Enter a first name, surname or the start of a name in the search field above the list. Searching **Participants** stays within the selected date. In **Event waiting list**, combine the name with a date or search across all published dates. Clear the name to see the full list again. The search in **Products → Events** finds event products.
 
 1. Select **Add Event** and enter the product details. **Product type** is set
    to **Event**. Add the normal ProductHub price for each ticket you want to sell.
@@ -174,7 +174,7 @@ no saved schedule starts at revision `0`. Send `starts_local` and `ends_local`
 at minute precision in the selected IANA timezone. Each published date returns
 its occurrence ID and currently available places in `remaining`. Use the
 occurrence ID from this product when reading participants. The participant list
-supports `page` and `per_page` and returns only confirmed admissions from the
+supports `search`, `page` and `per_page` and returns only confirmed admissions from the
 selected date. For a published schedule, send the current `revision` to the occurrence endpoint. A revision conflict returns `409`. The draft endpoint cannot overwrite a published schedule.
 
 Use the returned `source_dates` to edit the saved input and `dates` to read the
@@ -190,8 +190,7 @@ using those IDs. A sales change uses the selected occurrence's separate
 `sales_revision` as `expected_sales_revision`. Refresh the schedule before
 retrying if the sales revision has changed.
 
-The waiting-list endpoint accepts an optional `occurrence_id` filter and supports
-pagination. It returns the product's published dates in `occurrences`, including
+The waiting-list endpoint accepts optional `search` and `occurrence_id` filters and supports pagination. For both lists, omit the name search or send an empty string to see all matching entries. Name search ignores case and accents and accepts up to 120 characters. It returns the product's published dates in `occurrences`, including
 dates with an empty waiting list. This array is the same across filters and pages.
 Send the opaque `generation` string from the list in the POST JSON body.
 Retry the same generation to look up that issuance. The back-office responses
