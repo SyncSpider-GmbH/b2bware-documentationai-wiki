@@ -464,6 +464,7 @@ For include syntax, see [Includes & Relations](/core-concepts/includes).
 | `name` | nullable, string, min:2 | Product name |
 | `sku` | nullable, string, max:255, min:2, unique | Must be unique |
 | `product_type` | nullable, in: simple, configurable, license, dt-one | Cannot be changed after creation |
+| `commerce_type` | nullable, in: event | Available with the Events installation. Use an unused simple or configurable main product. Ticket types use the product's normal variant SKUs. |
 | `description` | nullable, string | Full HTML description |
 | `short_description` | nullable, string | Brief description |
 | `status` | nullable, in: draft, private, public | Visibility status |

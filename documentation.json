@@ -564,6 +564,11 @@
                     "icon": "shopping-cart"
                   },
                   {
+                    "title": "TicketingHub",
+                    "path": "hubs/ticketing-hub",
+                    "icon": "ticket"
+                  },
+                  {
                     "title": "CustomerHub",
                     "path": "hubs/customer-hub",
                     "icon": "users"
@@ -920,6 +925,12 @@
                 "group": "OrderHub",
                 "icon": "shopping-cart",
                 "openapi": "api-reference/order-hub/openapi.yaml",
+                "pages": []
+              },
+              {
+                "group": "TicketingHub",
+                "icon": "ticket",
+                "openapi": "api-reference/ticketing-hub/openapi.yaml",
                 "pages": []
               },
               {

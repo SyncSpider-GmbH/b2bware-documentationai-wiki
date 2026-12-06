@@ -157,6 +157,8 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '403':
+          description: Manage ticketing_hub.settings.waitlist through the Events settings API.
   /api/v1/apps/settings-hub/config/{id}:
     get:
       tags:
@@ -199,6 +201,8 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '403':
+          description: Manage ticketing_hub.settings.waitlist through the Events settings API.
     delete:
       tags:
         - Config
@@ -214,6 +218,8 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '403':
+          description: Manage ticketing_hub.settings.waitlist through the Events settings API.
   /api/v1/apps/settings-hub/countries:
     get:
       tags:

@@ -836,6 +836,12 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                commerce_type:
+                  type: string
+                  nullable: true
+                  enum: [event, null]
+                  description: Optional Event classification for an unused main product when Events is installed for the tenant.
               example: {}
       parameters:
         - name: Content-Type
@@ -873,6 +879,12 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                commerce_type:
+                  type: string
+                  nullable: true
+                  enum: [event, null]
+                  description: Optional Event classification for an unused main product when Events is installed for the tenant.
               example: {}
       parameters:
         - name: Content-Type

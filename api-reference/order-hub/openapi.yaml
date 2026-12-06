@@ -110,6 +110,7 @@ paths:
       tags:
         - Billing Methods
       summary: Update
+      description: Visibility and enabled status can change while hosted ticket payments are pending.
       requestBody:
         content:
           application/json:
@@ -132,6 +133,8 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '422':
+          description: The provider configuration is in use by pending hosted ticket payments.
     delete:
       tags:
         - Billing Methods
@@ -143,10 +146,10 @@ paths:
             type: string
           required: true
       responses:
-        '200':
-          description: Successful response
-          content:
-            application/json: {}
+        '204':
+          description: The billing method was deleted.
+        '422':
+          description: The billing method is in use by pending hosted ticket payments.
   /api/v1/apps/order-hub/cart-items:
     get:
       tags:
@@ -293,9 +296,10 @@ paths:
         - Carts
       summary: Get
       description: >-
-        Returns checkout context including `available_attributes` (custom Order
-        attributes from AttributesHub with `group.type='order'` AND
-        `use_in_checkout=true`). See packages/Apps/OrderHub/CHECKOUT.md.
+        Returns totals, checkout methods, and custom order attributes enabled for
+        checkout. Ticket cart previews are available to the owning shopper or an
+        authorized administrator. The response omits the guest session identifier
+        and internal checkout proof fields.
       parameters:
         - name: cart
           in: path
@@ -307,16 +311,21 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '404':
+          description: The shopper does not own the requested ticket cart.
     post:
       tags:
         - Carts
       summary: Post
       description: >-
-        Submits checkout. Optional `attributes` array carries custom Order
-        attributes (AttributesHub). Each entry needs `attribute_id` referencing
-        an attribute that has `group.type='order'` AND `use_in_checkout=true`;
-        otherwise the request is rejected with HTTP 422. See
-        packages/Apps/OrderHub/CHECKOUT.md.
+        Submits checkout. Ticket-only carts omit shipping fields. Paid ticket
+        carts require an eligible billing method. Zero-total digital carts omit
+        payment. A hosted ticket checkout returns HTTP 201 with `id`,
+        `requires_redirect: true`, and `payment_url` when the link is available.
+        Send the same `Idempotency-Key` when retrying the same checkout.
+        Optional `attributes` carries custom Order attributes. Each
+        `attribute_id` must reference an order attribute enabled for checkout,
+        or the request returns HTTP 422.
       requestBody:
         content:
           application/json:
@@ -349,10 +358,24 @@ paths:
             type: string
           required: true
       responses:
-        '200':
-          description: Successful response
+        '201':
+          description: The order was created or replayed. A pending hosted payment includes its link when available.
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: integer
+                  requires_redirect:
+                    type: boolean
+                  payment_url:
+                    type: string
+                    format: uri
+        '422':
+          description: A required checkout field or method is missing or invalid.
   /api/v1/apps/order-hub/carts/{cart}/rule-progress:
     get:
       tags:
