@@ -425,8 +425,8 @@ paths:
         Reserves one place for this entry and queues the personal offer for
         delivery. Requires ticketing-hub.waitlist.view and
         ticketing-hub.waitlist.offer and visibility of the event product and
-        the entry's ticket type in ProductHub. The date's sales journal
-        needs space for both the offer and its transfer to the cart. Retry the
+        the entry's ticket type in ProductHub. The reservation follows the
+        customer into the cart and holds one place throughout. Retry the
         same generation for the original offer status.
       requestBody:
         required: true
@@ -585,7 +585,8 @@ paths:
       summary: Read an event schedule
       description: >-
         Returns the saved schedule for the event product or an empty draft at
-        revision 0. Published dates show currently available places. Requires
+        revision 0. Published dates show currently available places, including
+        places reopened by a ticket cancellation. Requires
         ticketing-hub.events.view and visibility of the product in ProductHub.
       parameters:
         - name: installation-key

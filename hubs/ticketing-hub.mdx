@@ -95,11 +95,10 @@ refund or an unverifiable amount needs review, check the original payment
 before taking any further action. A whole-order cancellation affects every
 ticket in that order.
 
-Each date keeps a sales journal with its booking, hold and release history.
-Cancelling a ticket frees the occupied place and preserves its journal record.
-The date supports up to 10,000 retained allocation records within an 8 MiB
-storage budget. Once either limit prevents a new booking, a place can remain
-unavailable for sale even after a cancellation.
+Cancelling one confirmed ticket releases its place on that date. At a
+10,000-place event, one cancellation makes one place available for a new
+booking or a personal waiting-list offer. If you have paused new bookings,
+resume them when you are ready to sell the place again.
 
 ## Offer a place from the waiting list
 
@@ -107,9 +106,8 @@ Signed-in customers can join the waiting list from the product page when a date
 is sold out and the waiting list is enabled. New schedules use the waiting list
 when the tenant setting allows it. A customer holds one membership per date.
 A place becomes reserved for that customer when an operator issues a personal
-offer. Issuing an offer requires an available place and room in the date's
-sales journal for two records, one for the offer and one for the transfer to
-the customer's cart.
+offer. The offer reserves the available place until its deadline. If the customer
+accepts, the same place follows them into the cart.
 
 1. Open the event product's **Events** tab and find **Event waiting list**.
    Select the event date and find the customer.
