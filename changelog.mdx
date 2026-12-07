@@ -3,6 +3,18 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-07" description="Order source on every order" tags={["feature", "order-hub"]}>
+
+Every order now has a server-set `source` (storefront, admin, api, mcp, subscription, proposal, punchout, demo, system, or an IntegrationHub connector code such as walmart) and, for imports, `source_integration_id`. Clients cannot write either field. `GET /orders/sources/list` returns the built-in codes. The admin order list has a Source column and filter. Existing orders without a source are backfilled from sync logs, punchout and subscription meta, and carts. The Carriers endpoints are documented in the OrderHub OpenAPI.
+
+</Update>
+
+<Update label="2026-12-07" description="EventHub secret, event id and settings" tags={["feature", "fix", "event-hub"]}>
+
+An EventHub subscription now returns its signing secret once, when it is created and when it is rotated, and the admin shows it in a dialog with a copy button. A secret of your own (16 to 512 characters) can be set when creating a subscription or replaced later; it is never shown again. Every delivery carries an `event_id` in the payload and in the `X-EventHub-Event-Id` header, one UUID per event that stays the same on retries, and the delivery log stores it together with the `Signature` that was sent. The delivery log filter `subscription_id` works with a plain id as well as the JSON form. Three EventHub settings that had no effect now do: Signing Algorithm (SHA-256 or SHA-512, announced in `X-EventHub-Signature-Algorithm`), Failure Threshold and Auto-pause. Retries wait as the Retry Backoff settings say: exponential waits ten times longer each time, so an initial wait of 30 seconds gives 30 s, 300 s, 3000 s. Previously a subscription's own initial wait was ignored.
+
+</Update>
+
 <Update label="2026-12-04" description="API Pricing Business Central request" tags={["fix", "api-pricing-module"]}>
 
 Business Central price calls send webshopCode, customerNo, and itemNoList. itemNoList is the article numbers in one string, separated by commas. Loading a sample on the configuration screen logs that request and the response. Shopper price calls log a short summary, and errors. The log stays with the shop and is removed after 7 days. The password is not written.
