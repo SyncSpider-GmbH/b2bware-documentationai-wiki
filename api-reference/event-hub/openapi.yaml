@@ -63,6 +63,7 @@ paths:
       tags:
         - Event Delivery Logs
       summary: Index
+      description: 'Delivery attempts, each with `event_id` and the request headers as sent (including `Signature`; the secret is never logged). `filter[subscription_id]` accepts `14`, `14|15` or `[{"condition":"=","value":"14"}]`. `filter[event_id]` uses the JSON form.'
       responses:
         '200':
           description: Successful response
@@ -98,6 +99,7 @@ paths:
       tags:
         - Event Subscriptions
       summary: Store
+      description: 'Creates a subscription. Optional `secret` (16 to 512 characters); when omitted one is generated. The 201 response is the subscription and includes `secret` once. No other response returns it.'
       requestBody:
         content:
           application/json:
@@ -271,6 +273,7 @@ paths:
       tags:
         - Event Subscriptions
       summary: Update
+      description: 'Updates a subscription. An optional `secret` (16 to 512 characters) replaces the signing secret and is never echoed back.'
       requestBody:
         content:
           application/json:
@@ -415,6 +418,7 @@ paths:
       tags:
         - Event Subscriptions
       summary: Rotate Secret
+      description: 'Generates a new signing secret and invalidates the old one. Response: `{message, id, secret}`. The secret is shown only here.'
       requestBody:
         content:
           application/json:
