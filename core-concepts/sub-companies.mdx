@@ -8,8 +8,7 @@ Some tenants are **agencies**: a parent company that manages multiple client sho
 This page walks through the full API flow: create the sub-company, provision its hubs, and confirm everything works with a final settings request.
 
 <Callout kind="info" title="Two services are involved">
-Companies live on the **user service** (SpiderDesk) — DataHub itself has no company-c
-    reation endpoint. The sub-company is created on the user service, and DataHub sees it immediately (it reads companies straight from the user service). DataHub then binds hub installations to that company id. There is no propagation step in either direction.
+Companies live on the **user service** (SpiderDesk) — DataHub itself has no company-creation endpoint. The sub-company is created on the user service, and DataHub sees it immediately (it reads companies straight from the user service). DataHub then binds hub installations to that company id. There is no propagation step in either direction.
 </Callout>
 
 ## Prerequisites

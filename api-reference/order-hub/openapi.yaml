@@ -803,6 +803,71 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/order-hub/carriers:
+    get:
+      tags:
+        - Carriers
+      summary: List carriers
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    post:
+      tags:
+        - Carriers
+      summary: Create carrier
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json: {}
+  /api/v1/apps/order-hub/carriers/{id}:
+    get:
+      tags:
+        - Carriers
+      summary: Show carrier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Carriers
+      summary: Update carrier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    delete:
+      tags:
+        - Carriers
+      summary: Delete carrier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/order-hub/orders:
     get:
       tags:
@@ -899,6 +964,17 @@ paths:
                       type: integer
                   deleted_count:
                     type: integer
+  /api/v1/apps/order-hub/orders/sources/list:
+    get:
+      tags:
+        - Orders
+      summary: List order sources
+      description: Built-in channel codes as `{value,label}`. Requires `order-hub.orders.view`.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/order-hub/orders/statuses/list:
     get:
       tags:
