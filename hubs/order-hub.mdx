@@ -28,8 +28,7 @@ payment due.
 
 The purchaser sees the same admission reference in their order details and
 on the signed guest confirmation. A provider-confirmed terminal failure,
-cancellation or expiration returns the place to its date after the
-cancellation job completes. An explicit order cancellation also releases its
+cancellation or expiration returns the place to its date once cancellation is processed. An explicit order cancellation also releases its
 place. A money-only refund preserves the booking. Cancel ticket orders
 individually before mapping an in-use custom status to the canceled system
 state.
@@ -76,6 +75,7 @@ For the complete list of endpoints, filters, includes, and validation rules (e.g
 | DELETE | `/orders/{id}` | Delete an order |
 | DELETE | `/orders/bulk/delete` | Delete selected orders as an all-or-nothing batch |
 | GET | `/orders/statuses/list` | List all available order statuses |
+| GET | `/orders/sources/list` | Built-in order source codes as `{value,label}` |
 | GET | `/orders/statuses/options` | Get order statuses as select options |
 | POST | `/orders/statuses` | Create a custom order status |
 | DELETE | `/orders/statuses/{status}` | Delete a custom order status |
@@ -100,6 +100,17 @@ For the complete list of endpoints, filters, includes, and validation rules (e.g
 | GET | `/order-comments/{id}` | Get comment details |
 | PUT | `/order-comments/{id}` | Update a comment |
 | DELETE | `/order-comments/{id}` | Delete a comment |
+
+  </Tab>
+  <Tab title="Carriers" icon="truck">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/carriers` | List shipping carriers |
+| POST | `/carriers` | Create a carrier |
+| GET | `/carriers/{id}` | Get a carrier |
+| PUT | `/carriers/{id}` | Update a carrier |
+| DELETE | `/carriers/{id}` | Delete a carrier |
 
   </Tab>
   <Tab title="Carts & Checkout" icon="shopping-bag">
@@ -274,6 +285,8 @@ For filter syntax and operators, see [Filtering](/core-concepts/filtering).
 | `billing_method_id` | number | Filter by billing method |
 | `external_id` | text | External system reference ID |
 | `order_number` | text | Human-readable order number |
+| `source` | text | Channel that created the order (`storefront`, `admin`, `api`, connector code, …). Server-set; read-only. |
+| `source_integration_id` | number | IntegrationHub integration id when the order was imported. Server-set; read-only. |
 | `_created_at` | date | Creation date |
 | `_updated_at` | date | Last update date |
 
