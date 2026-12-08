@@ -1,0 +1,1683 @@
+openapi: 3.0.0
+info:
+  title: TicketingHub API
+  description: TicketingHub API for event schedules, confirmed participants, waiting lists, and event settings.
+  version: 1.0.0
+servers:
+  - url: https://api.datahub.syncspider.com
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    WaitlistSettings:
+      type: object
+      additionalProperties: false
+      required: [enabled, offer_hours]
+      properties:
+        enabled:
+          type: boolean
+          default: true
+          description: Allow new waiting-list requests and offers.
+        offer_hours:
+          type: integer
+          minimum: 1
+          maximum: 168
+          default: 24
+          description: Reserved-offer duration in hours, capped by the booking window.
+    WaitlistEntry:
+      type: object
+      required: [id, generation, status, occurrence_id, ticket_product_id, offer_expires_at, notification_status, email_status]
+      properties:
+        id:
+          type: integer
+        generation:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: Opaque membership generation required when issuing an offer.
+        status:
+          type: string
+          description: Current membership or offer status.
+        occurrence_id:
+          type: integer
+        ticket_product_id:
+          type: integer
+        offer_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        notification_status:
+          type: string
+          nullable: true
+          description: In-app notification status for the current offer.
+          enum: [pending, retry, delivered, skipped, unavailable, null]
+        email_status:
+          type: string
+          nullable: true
+          description: Separate email status when a notification has been prepared.
+          enum: [not_requested, pending, queued, sending, sent, skipped, failed, unknown, null]
+    ScheduleLocalDateTime:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+      description: Local date and time in the selected IANA timezone, at minute precision.
+    ScheduleClockFold:
+      type: string
+      nullable: true
+      enum: [earlier, later, null]
+      description: Choose the earlier or later instant when local clocks repeat this time.
+    ScheduleSession:
+      type: object
+      required: [name, starts_local, ends_local]
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        starts_local:
+          $ref: '#/components/schemas/ScheduleLocalDateTime'
+        ends_local:
+          $ref: '#/components/schemas/ScheduleLocalDateTime'
+        starts_fold:
+          $ref: '#/components/schemas/ScheduleClockFold'
+        ends_fold:
+          $ref: '#/components/schemas/ScheduleClockFold'
+        location:
+          type: string
+          maxLength: 1000
+          nullable: true
+    ScheduleDateFields:
+      type: object
+      required:
+      - starts_local
+      - ends_local
+      - capacity
+      properties:
+        starts_local:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Local start in the selected timezone, at minute precision.
+        ends_local:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Local end after the start in absolute time, at minute precision.
+        starts_fold:
+          $ref: '#/components/schemas/ScheduleClockFold'
+        ends_fold:
+          $ref: '#/components/schemas/ScheduleClockFold'
+        capacity:
+          type: integer
+          minimum: 0
+          maximum: 10000
+        sessions:
+          type: array
+          maxItems: 100
+          description: When supplied, session instants determine the overall date start and end.
+          items:
+            $ref: '#/components/schemas/ScheduleSession'
+    ScheduleDateInput:
+      allOf:
+      - $ref: '#/components/schemas/ScheduleDateFields'
+      - type: object
+        properties:
+          capacity:
+            type: integer
+            minimum: 1
+            maximum: 10000
+    EditPublishedDate:
+      allOf:
+      - $ref: '#/components/schemas/ScheduleDateFields'
+      - type: object
+        properties:
+          revision:
+            type: integer
+            minimum: 1
+            maximum: 2147483646
+          location:
+            type: string
+            maxLength: 1000
+            nullable: true
+          booking_opens_local:
+            type: string
+            nullable: true
+            pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+            description: Optional sales window start in the event timezone. Omit to keep the current or inherited setting. Send null to clear it.
+          booking_closes_local:
+            type: string
+            nullable: true
+            pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+            description: Optional sales window end in the event timezone. Omit to keep the current or inherited setting. Send null to clear it.
+        required:
+        - revision
+    AppendPublishedDate:
+      allOf:
+      - $ref: '#/components/schemas/EditPublishedDate'
+      - type: object
+        properties:
+          capacity:
+            type: integer
+            minimum: 1
+            maximum: 10000
+    CancelAdmission:
+      type: object
+      additionalProperties: false
+      properties:
+        manual_refund_reference:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: Reference of a completed offline repayment. Omit for free and provider-backed cancellations.
+    EventTicketLimit:
+      type: object
+      required: [product_id, limit]
+      properties:
+        product_id:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 10000
+    SetEventDateSales:
+      type: object
+      required: [paused, expected_sales_revision]
+      properties:
+        paused:
+          type: boolean
+        expected_sales_revision:
+          type: integer
+          minimum: 0
+          maximum: 2147483646
+    EventDateSales:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [sales_paused, sales_revision]
+          properties:
+            sales_paused:
+              type: boolean
+            sales_revision:
+              type: integer
+              minimum: 0
+    ScheduleOptions:
+      type: object
+      properties:
+        location:
+          type: string
+          maxLength: 1000
+          nullable: true
+        booking_opens_local:
+          type: string
+          nullable: true
+          description: Optional sales window start in the selected timezone, at minute precision.
+        booking_closes_local:
+          type: string
+          nullable: true
+          description: Optional sales window end in the selected timezone, at minute precision. Each date also closes when it starts.
+        repeat_count:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 1
+          description: Includes the first date. Repeating more than once requires one source date.
+        interval_weeks:
+          type: integer
+          minimum: 1
+          maximum: 52
+          default: 1
+    PublishEventSchedule:
+      type: object
+      required: [revision]
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+          description: Current saved draft revision.
+    SaveEventSchedule:
+      allOf:
+        - $ref: '#/components/schemas/ScheduleOptions'
+        - type: object
+          required: [revision, timezone, dates]
+          properties:
+            revision:
+              type: integer
+              minimum: 0
+              description: Revision from the last read. A new draft starts at 0.
+            timezone:
+              type: string
+              maxLength: 64
+              description: IANA timezone used for the supplied local timestamps.
+              example: Europe/Vienna
+            ticket_product_ids:
+              type: array
+              minItems: 1
+              maxItems: 100
+              uniqueItems: true
+              description: Selected linked ticket product IDs. Omit to keep the current selection.
+              items:
+                type: integer
+                minimum: 1
+            ticket_limits:
+              type: array
+              maxItems: 100
+              description: Optional capacity cap for each selected ticket type. Send an empty array to remove the limits.
+              items:
+                $ref: '#/components/schemas/EventTicketLimit'
+            dates:
+              type: array
+              maxItems: 100
+              items:
+                $ref: '#/components/schemas/ScheduleDateInput'
+    EventSchedule:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/ScheduleOptions'
+            - type: object
+              required: [product_id, status, revision, timezone, dates, source_dates, publication_pending, tickets, ticket_product_ids, ticket_limits]
+              properties:
+                product_id:
+                  type: integer
+                status:
+                  type: string
+                  enum: [draft, published]
+                revision:
+                  type: integer
+                timezone:
+                  type: string
+                tickets:
+                  type: array
+                  items:
+                    type: object
+                    required: [id, name, sku]
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      sku:
+                        type: string
+                ticket_product_ids:
+                  type: array
+                  items:
+                    type: integer
+                ticket_limits:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/EventTicketLimit'
+                source_dates:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ScheduleDateInput'
+                publication_pending:
+                  type: boolean
+                dates:
+                  type: array
+                  items:
+                    allOf:
+                      - $ref: '#/components/schemas/ScheduleDateFields'
+                      - type: object
+                        required: [id, starts_at, ends_at, remaining, location, sales_paused, sales_revision]
+                        properties:
+                          booking_opens_local:
+                            type: string
+                            nullable: true
+                            description: Sales window start in the occurrence timezone.
+                          booking_closes_local:
+                            type: string
+                            nullable: true
+                            description: Sales window end in the occurrence timezone.
+                          location:
+                            type: string
+                            nullable: true
+                          id:
+                            type: integer
+                            nullable: true
+                            description: Published occurrence ID.
+                          starts_at:
+                            type: string
+                            format: date-time
+                          ends_at:
+                            type: string
+                            format: date-time
+                          sales_paused:
+                            type: boolean
+                            nullable: true
+                          sales_revision:
+                            type: integer
+                            minimum: 0
+                            nullable: true
+                          remaining:
+                            type: integer
+                            minimum: 0
+                            nullable: true
+                            description: Places currently available to book after publication.
+    EventParticipants:
+      type: object
+      required: [data, total, per_page, current_page, total_pages]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required: [order_id, order_number, line_id, customer_name, admission_reference]
+            properties:
+              order_id:
+                type: integer
+              order_number:
+                type: string
+                nullable: true
+              line_id:
+                type: integer
+              customer_name:
+                type: string
+                nullable: true
+              admission_reference:
+                type: string
+              cancellation_status:
+                type: string
+                nullable: true
+                enum:
+                - pending
+                - failed
+                - review
+                - null
+              cancellation_method:
+                type: string
+                nullable: true
+                enum:
+                - free
+                - manual
+                - provider
+                - null
+              cancellation_amount:
+                type: number
+                minimum: 0
+                nullable: true
+                description: Refundable amount in the original order currency, when authorized.
+              cancellation_currency:
+                type: string
+                nullable: true
+        total:
+          type: integer
+        per_page:
+          type: integer
+        current_page:
+          type: integer
+        total_pages:
+          type: integer
+security:
+  - bearerAuth: []
+tags:
+  - name: Occurrences
+  - name: Products
+  - name: Settings
+paths:
+  /api/v1/apps/ticketing-hub/occurrences/{occurrence}/waitlist/{entry}/offer:
+    post:
+      tags:
+        - Occurrences
+      summary: Issue a reserved waiting-list offer
+      description: >-
+        Reserves one place for this entry and queues the personal offer for
+        delivery. Requires ticketing-hub.waitlist.view and
+        ticketing-hub.waitlist.offer and visibility of the event product and
+        the entry's ticket type in ProductHub. The reservation follows the
+        customer into the cart and holds one place throughout. Retry the
+        same generation for the original offer status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [generation]
+              additionalProperties: false
+              properties:
+                generation:
+                  type: string
+                  pattern: '^[a-f0-9]{64}$'
+              example:
+                generation: >-
+                  5555555555555555555555555555555555555555555555555555555555555555
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: installation-key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: The TicketingHub installation key.
+          example: '{{ticketing_installation_key}}'
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: occurrence
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+        - name: entry
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: "Reserved offer status"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WaitlistEntry'
+              example:
+                data:
+                  id: 42
+                  generation: '5555555555555555555555555555555555555555555555555555555555555555'
+                  status: offered
+                  occurrence_id: 74
+                  ticket_product_id: 15
+                  offer_expires_at: '2026-12-12T10:00:00.000000Z'
+                  notification_status: pending
+                  email_status: null
+        '401':
+          description: "Authentication required"
+        '403':
+          description: "Missing the permission to issue waiting-list offers"
+        '404':
+          description: "Occurrence or waiting-list entry not found"
+        '409':
+          description: "Capacity or sales journal space is unavailable, or the membership has changed"
+        '422':
+          description: "Invalid generation"
+  /api/v1/apps/ticketing-hub/products/event-counts:
+    post:
+      tags:
+      - Products
+      summary: Count participants and waiting-list entries for event products
+      description: >-
+        Returns counts across the published dates of visible event products.
+        Requires admin.access. The participant_count field counts confirmed
+        admissions and requires ticketing-hub.bookings.view and visibility of
+        every published ticket type for that event. The waitlist_count field
+        requires ticketing-hub.waitlist.view and counts waiting entries for
+        visible ticket types. A null count means unavailable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - product_ids
+              properties:
+                product_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  uniqueItems: true
+                  items:
+                    type: integer
+                    minimum: 1
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+      responses:
+        '200':
+          description: Event counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - product_id
+                      - participant_count
+                      - waitlist_count
+                      properties:
+                        product_id:
+                          type: integer
+                          minimum: 1
+                        participant_count:
+                          type: integer
+                          minimum: 0
+                          nullable: true
+                        waitlist_count:
+                          type: integer
+                          minimum: 0
+                          nullable: true
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing admin or product access
+        '404':
+          description: TicketingHub installation unavailable
+        '422':
+          description: Invalid product ID list
+  /api/v1/apps/ticketing-hub/products/{product}/event:
+    get:
+      tags:
+        - Products
+      summary: Read an event schedule
+      description: >-
+        Returns the saved schedule for the event product or an empty draft at
+        revision 0. Published dates show currently available places, including
+        places reopened by a ticket cancellation. Requires
+        ticketing-hub.events.view and visibility of the product in ProductHub.
+      parameters:
+        - name: installation-key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: The TicketingHub installation key.
+          example: '{{ticketing_installation_key}}'
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: product
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: "Event schedule"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSchedule'
+              example:
+                data:
+                  location: Workshop Studio
+                  booking_opens_local: null
+                  booking_closes_local: 2027-01-19T09:00
+                  repeat_count: 1
+                  interval_weeks: 1
+                  source_dates:
+                  - starts_local: 2027-01-19T10:00
+                    ends_local: 2027-01-19T12:00
+                    capacity: 3
+                    sessions:
+                    - name: Introduction
+                      starts_local: 2027-01-19T10:00
+                      ends_local: 2027-01-19T12:00
+                      location: Room 1
+                  - starts_local: 2027-01-26T10:00
+                    ends_local: 2027-01-26T12:00
+                    capacity: 5
+                    sessions: []
+                  publication_pending: false
+                  product_id: 15
+                  status: published
+                  revision: 1
+                  timezone: Europe/Vienna
+                  tickets:
+                  - id: 15
+                    name: Workshop admission
+                    sku: WORKSHOP
+                  ticket_product_ids:
+                  - 15
+                  ticket_limits:
+                  - product_id: 15
+                    limit: 2
+                  dates:
+                  - starts_local: 2027-01-19T10:00
+                    ends_local: 2027-01-19T12:00
+                    capacity: 3
+                    sessions:
+                    - name: Introduction
+                      starts_local: 2027-01-19T10:00
+                      ends_local: 2027-01-19T12:00
+                      location: Room 1
+                      starts_at: '2027-01-19T09:00:00Z'
+                      ends_at: '2027-01-19T11:00:00Z'
+                    id: 74
+                    starts_at: '2027-01-19T09:00:00Z'
+                    ends_at: '2027-01-19T11:00:00Z'
+                    remaining: 3
+                    location: Workshop Studio
+                    sales_paused: false
+                    sales_revision: 0
+                  - starts_local: 2027-01-26T10:00
+                    ends_local: 2027-01-26T12:00
+                    capacity: 5
+                    sessions: []
+                    id: 75
+                    starts_at: '2027-01-26T09:00:00Z'
+                    ends_at: '2027-01-26T11:00:00Z'
+                    remaining: 5
+                    location: Workshop Studio
+                    sales_paused: false
+                    sales_revision: 0
+        '401':
+          description: "Authentication required"
+        '403':
+          description: "Required staff permission missing"
+        '404':
+          description: "Event product outside scope or unavailable"
+    put:
+      tags:
+        - Products
+      summary: Save a draft event schedule
+      description: >-
+        Replaces the unpublished draft schedule using its current revision.
+        Supply local dates and times in the selected IANA timezone. Use either
+        individual dates or a single date with a weekly repeat. Use starts_fold
+        or ends_fold to choose the earlier or later instant if local clocks
+        repeat that time. The schedule can also specify named sessions, a sales
+        window, selected ticket variants, and a per-ticket limit. Requires
+        ticketing-hub.events.update. Requires product-hub.products.update and
+        visibility of the product in ProductHub.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEventSchedule'
+            example:
+              location: Workshop Studio
+              booking_opens_local: null
+              booking_closes_local: 2027-01-19T09:00
+              repeat_count: 1
+              interval_weeks: 1
+              revision: 0
+              timezone: Europe/Vienna
+              dates:
+                - starts_local: 2027-01-19T10:00
+                  ends_local: 2027-01-19T12:00
+                  capacity: 3
+                  sessions:
+                    - name: Introduction
+                      starts_local: 2027-01-19T10:00
+                      ends_local: 2027-01-19T12:00
+                      location: Room 1
+                - starts_local: 2027-01-26T10:00
+                  ends_local: 2027-01-26T12:00
+                  capacity: 5
+                  sessions: []
+              ticket_product_ids:
+                - 15
+              ticket_limits:
+                - product_id: 15
+                  limit: 2
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: installation-key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: The TicketingHub installation key.
+          example: '{{ticketing_installation_key}}'
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: product
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: "Saved draft schedule"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSchedule'
+              example:
+                data:
+                  location: Workshop Studio
+                  booking_opens_local: null
+                  booking_closes_local: 2027-01-19T09:00
+                  repeat_count: 1
+                  interval_weeks: 1
+                  source_dates:
+                  - starts_local: 2027-01-19T10:00
+                    ends_local: 2027-01-19T12:00
+                    capacity: 3
+                    sessions:
+                    - name: Introduction
+                      starts_local: 2027-01-19T10:00
+                      ends_local: 2027-01-19T12:00
+                      location: Room 1
+                  - starts_local: 2027-01-26T10:00
+                    ends_local: 2027-01-26T12:00
+                    capacity: 5
+                    sessions: []
+                  publication_pending: false
+                  product_id: 15
+                  status: draft
+                  revision: 1
+                  timezone: Europe/Vienna
+                  tickets:
+                  - id: 15
+                    name: Workshop admission
+                    sku: WORKSHOP
+                  ticket_product_ids:
+                  - 15
+                  ticket_limits:
+                  - product_id: 15
+                    limit: 2
+                  dates:
+                  - starts_local: 2027-01-19T10:00
+                    ends_local: 2027-01-19T12:00
+                    capacity: 3
+                    sessions:
+                    - name: Introduction
+                      starts_local: 2027-01-19T10:00
+                      ends_local: 2027-01-19T12:00
+                      location: Room 1
+                      starts_at: '2027-01-19T09:00:00Z'
+                      ends_at: '2027-01-19T11:00:00Z'
+                    id: null
+                    starts_at: '2027-01-19T09:00:00Z'
+                    ends_at: '2027-01-19T11:00:00Z'
+                    remaining: null
+                    location: Workshop Studio
+                    sales_paused: null
+                    sales_revision: null
+                  - starts_local: 2027-01-26T10:00
+                    ends_local: 2027-01-26T12:00
+                    capacity: 5
+                    sessions: []
+                    id: null
+                    starts_at: '2027-01-26T09:00:00Z'
+                    ends_at: '2027-01-26T11:00:00Z'
+                    remaining: null
+                    location: Workshop Studio
+                    sales_paused: null
+                    sales_revision: null
+        '401':
+          description: "Authentication required"
+        '403':
+          description: "Required staff permission missing"
+        '404':
+          description: "Event product outside scope or unavailable"
+        '409':
+          description: "Draft revision changed or schedule already published"
+        '422':
+          description: "Invalid event dates or revision"
+  /api/v1/apps/ticketing-hub/products/{product}/event/publish:
+    post:
+      tags:
+        - Products
+      summary: Publish an event schedule
+      description: >-
+        Opens booking for a saved schedule using its current revision and native
+        ProductHub ticket prices. Retry the same revision to resume an
+        interrupted publication or read its result. Legacy recovery retains
+        the original dates and inventory and returns 409 if the original
+        records conflict. Requires ticketing-hub.events.publish. Requires
+        product-hub.products.update and visibility of the product in ProductHub.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishEventSchedule'
+            example:
+              revision: 1
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: installation-key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: The TicketingHub installation key.
+          example: '{{ticketing_installation_key}}'
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: product
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: "Published event schedule"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSchedule'
+              example:
+                data:
+                  location: Workshop Studio
+                  booking_opens_local: null
+                  booking_closes_local: 2027-01-19T09:00
+                  repeat_count: 1
+                  interval_weeks: 1
+                  source_dates:
+                  - starts_local: 2027-01-19T10:00
+                    ends_local: 2027-01-19T12:00
+                    capacity: 3
+                    sessions:
+                    - name: Introduction
+                      starts_local: 2027-01-19T10:00
+                      ends_local: 2027-01-19T12:00
+                      location: Room 1
+                  - starts_local: 2027-01-26T10:00
+                    ends_local: 2027-01-26T12:00
+                    capacity: 5
+                    sessions: []
+                  publication_pending: false
+                  product_id: 15
+                  status: published
+                  revision: 1
+                  timezone: Europe/Vienna
+                  tickets:
+                  - id: 15
+                    name: Workshop admission
+                    sku: WORKSHOP
+                  ticket_product_ids:
+                  - 15
+                  ticket_limits:
+                  - product_id: 15
+                    limit: 2
+                  dates:
+                  - starts_local: 2027-01-19T10:00
+                    ends_local: 2027-01-19T12:00
+                    capacity: 3
+                    sessions:
+                    - name: Introduction
+                      starts_local: 2027-01-19T10:00
+                      ends_local: 2027-01-19T12:00
+                      location: Room 1
+                      starts_at: '2027-01-19T09:00:00Z'
+                      ends_at: '2027-01-19T11:00:00Z'
+                    id: 74
+                    starts_at: '2027-01-19T09:00:00Z'
+                    ends_at: '2027-01-19T11:00:00Z'
+                    remaining: 3
+                    location: Workshop Studio
+                    sales_paused: false
+                    sales_revision: 0
+                  - starts_local: 2027-01-26T10:00
+                    ends_local: 2027-01-26T12:00
+                    capacity: 5
+                    sessions: []
+                    id: 75
+                    starts_at: '2027-01-26T09:00:00Z'
+                    ends_at: '2027-01-26T11:00:00Z'
+                    remaining: 5
+                    location: Workshop Studio
+                    sales_paused: false
+                    sales_revision: 0
+        '401':
+          description: "Authentication required"
+        '403':
+          description: "Required staff permission missing"
+        '404':
+          description: "Event product outside scope or unavailable"
+        '409':
+          description: "Schedule revision changed"
+        '422':
+          description: "Invalid revision, dates, or ticket configuration"
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences:
+    post:
+      tags:
+      - Products
+      summary: Append a date to a published event
+      description: Publish another date on an existing event. Send the published schedule revision and the
+        full new date. Requires product access, product-hub.products.update, ticketing-hub.events.update
+        and ticketing-hub.events.publish.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppendPublishedDate'
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+        example: '{{ticketing_installation_key}}'
+      - name: product
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      responses:
+        '200':
+          description: Updated event schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSchedule'
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing permission
+        '404':
+          description: Event, date or participant outside scope
+        '409':
+          description: Conflicting schedule revision or inventory
+        '422':
+          description: Invalid date or capacity
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences/{occurrence}:
+    put:
+      tags:
+      - Products
+      summary: Edit one published date
+      description: Edit one occurrence with its current event revision. The minimum capacity equals allocated
+        and reserved places. A date with no occupied places can have zero capacity. Requires product access,
+        product-hub.products.update and ticketing-hub.events.update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditPublishedDate'
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+        example: '{{ticketing_installation_key}}'
+      - name: product
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - name: occurrence
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      responses:
+        '200':
+          description: Updated event schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSchedule'
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing permission
+        '404':
+          description: Event, date or participant outside scope
+        '409':
+          description: Conflicting revision or capacity below occupied places
+        '422':
+          description: Invalid date or capacity
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences/{occurrence}/participants/{line}/cancel:
+    post:
+      tags:
+      - Products
+      summary: Cancel one confirmed ticket
+      description: >-
+        Cancel the selected admission. Free tickets have no payment step. Paid
+        tickets use the original online payment or require manual_refund_reference
+        after an offline repayment. Requires ticketing-hub.bookings.view,
+        ticketing-hub.bookings.cancel and visibility of the event product and
+        all published ticket types on the date in ProductHub. Paid tickets
+        also require order-hub.orders.refund.
+      requestBody:
+        content:
+          application/json:
+            examples:
+              freeOrOnline:
+                value: {}
+              offline:
+                value:
+                  manual_refund_reference: REPAYMENT-1234
+            schema:
+              $ref: '#/components/schemas/CancelAdmission'
+        required: false
+      parameters:
+      - name: installation-key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: The TicketingHub installation key.
+        example: '{{ticketing_installation_key}}'
+      - name: product
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - name: occurrence
+        in: path
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - name: line
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+        description: Order line ID from this occurrence’s participant list.
+      responses:
+        '200':
+          description: Admission canceled
+          content:
+            application/json:
+              example:
+                data:
+                  status: canceled
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                        - canceled
+        '202':
+          description: Awaiting refund or admission release
+          content:
+            application/json:
+              example:
+                data:
+                  status: pending
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                        - pending
+        '401':
+          description: Authentication required
+        '403':
+          description: Missing permission
+        '404':
+          description: Event, date or participant outside scope
+        '409':
+          description: Payment or booking requires review
+        '422':
+          description: Invalid manual repayment reference
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences/{occurrence}/sales:
+    put:
+      tags:
+        - Products
+      summary: Pause or resume ticket sales for a date
+      description: >-
+        Pauses or resumes new reservations for one published date. Send the
+        current sales revision. The action preserves existing bookings and holds
+        and leaves other dates alone. Requires ticketing-hub.events.publish.
+        Requires product-hub.products.update and visibility of the product in
+        ProductHub.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetEventDateSales'
+            example:
+              paused: true
+              expected_sales_revision: 0
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: installation-key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: The TicketingHub installation key.
+          example: '{{ticketing_installation_key}}'
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: product
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+        - name: occurrence
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: "Current sales status"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDateSales'
+              example:
+                data:
+                  sales_paused: true
+                  sales_revision: 1
+        '401':
+          description: "Authentication required"
+        '403':
+          description: "Required staff permission missing"
+        '404':
+          description: "Event product or occurrence not found"
+        '409':
+          description: "Sales revision changed or inventory is unavailable"
+        '422':
+          description: "Invalid sales state or revision"
+  /api/v1/apps/ticketing-hub/products/{product}/event/occurrences/{occurrence}/participants:
+    get:
+      tags:
+        - Products
+      summary: List confirmed event participants
+      description: >-
+        Returns confirmed participants for the selected date of this event
+        product, with order and admission references. Guest and deleted-customer
+        names use the corresponding order contact records when available. Requires
+        ticketing-hub.bookings.view and visibility of the event product and
+        all published ticket types on the selected date in ProductHub.
+      parameters:
+        - name: installation-key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: The TicketingHub installation key.
+          example: '{{ticketing_installation_key}}'
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10000
+            default: 1
+        - name: search
+          in: query
+          description: Optional name search. Match the start of a first name or surname, ignoring case and accents. An empty value returns all names. Maximum 120 characters.
+          schema:
+            type: string
+            maxLength: 120
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: product
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+        - name: occurrence
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: "Confirmed participants"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventParticipants'
+              example:
+                data:
+                - order_id: 37
+                  order_number: '37'
+                  line_id: 55
+                  customer_name: Example Customer
+                  admission_reference: CE3BE20A30B64E62BA5EF1A15BE5EB10
+                total: 1
+                per_page: 25
+                current_page: 1
+                total_pages: 1
+        '401':
+          description: "Authentication required"
+        '403':
+          description: "Required staff permission missing"
+        '404':
+          description: "Event product or occurrence not found"
+        '422':
+          description: "Invalid pagination"
+  /api/v1/apps/ticketing-hub/products/{product}/waitlist:
+    get:
+      tags:
+        - Products
+      summary: List event waiting-list entries
+      description: >-
+        Lists waiting-list entries for published dates of the event product.
+        Requires ticketing-hub.waitlist.view and visibility of the event product
+        in ProductHub. Entries are limited to visible ticket types. Published
+        date options are returned even when their waiting list has no visible entries.
+      parameters:
+        - name: installation-key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: The TicketingHub installation key.
+          example: '{{ticketing_installation_key}}'
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: occurrence_id
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+          description: Limit entries to one event occurrence.
+          example: 74
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10000
+            default: 1
+          description: Page to return.
+          example: 1
+        - name: search
+          in: query
+          description: Optional name search. Match the start of a first name or surname, ignoring case and accents. An empty value returns all names. Maximum 120 characters.
+          schema:
+            type: string
+            maxLength: 120
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          description: Entries per page.
+          example: 25
+        - name: product
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: "Waiting-list entries"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, total, current_page, total_pages, per_page, occurrences]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/WaitlistEntry'
+                        - type: object
+                          required: [starts_at, ticket_name, customer_name]
+                          properties:
+                            starts_at:
+                              type: string
+                              format: date-time
+                              nullable: true
+                            ticket_name:
+                              type: string
+                              nullable: true
+                            customer_name:
+                              type: string
+                              nullable: true
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  total_pages:
+                    type: integer
+                  per_page:
+                    type: integer
+                  occurrences:
+                    type: array
+                    description: Dates for the event product across all waiting-list pages and filters.
+                    items:
+                      type: object
+                      required: [id, name, starts_at, timezone]
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                          nullable: true
+                        starts_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        timezone:
+                          type: string
+                          nullable: true
+              example:
+                data:
+                  - id: 42
+                    generation: '5555555555555555555555555555555555555555555555555555555555555555'
+                    status: waiting
+                    occurrence_id: 74
+                    ticket_product_id: 15
+                    offer_expires_at: null
+                    notification_status: null
+                    email_status: null
+                    starts_at: '2026-12-15T10:00:00+01:00'
+                    ticket_name: Workshop admission
+                    customer_name: Example Customer
+                total: 1
+                current_page: 1
+                total_pages: 1
+                per_page: 25
+                occurrences:
+                  - id: 74
+                    name: Morning workshop
+                    starts_at: '2026-12-15T10:00:00+01:00'
+                    timezone: Europe/Vienna
+        '401':
+          description: "Authentication required"
+        '403':
+          description: "Missing the permission to view waiting-list entries"
+        '404':
+          description: "Event product or occurrence not found"
+        '409':
+          description: "Conflicting event schedules"
+        '422':
+          description: "Invalid date filter or pagination"
+  /api/v1/apps/ticketing-hub/settings:
+    get:
+      tags:
+        - Settings
+      summary: Read Events settings
+      description: >-
+        Returns the Events form schema, saved values, and defaults for the
+        current tenant. Requires ticketing-hub.settings.view.
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          description: Required for customer-backed admin operators.
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"success": true, "schema": {"waitlist": {"type": "object", "label": "Event waiting lists", "inputs": {"enabled": {"type": "switch", "label": "Allow new waiting-list requests and offers", "value": true}, "offer_hours": {"type": "number", "label": "Reserved-offer duration (hours)", "value": 24, "help": "Between 1 and 168 hours, limited by the actual booking window.", "props": {"min": 1, "max": 168, "step": 1}, "validators": ["required"]}}}}, "values": {"waitlist": {"enabled": false, "offer_hours": 48}}, "defaults": {"waitlist": {"enabled": true, "offer_hours": 24}}}
+        '401':
+          description: "Unauthenticated"
+        '403':
+          description: "Forbidden"
+        '404':
+          description: "Not found"
+    post:
+      tags:
+        - Settings
+      summary: Save Events settings
+      description: >-
+        Submit the waitlist object with both fields. The duration is a whole
+        number from 1 to 168 hours. Requires ticketing-hub.settings.update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [waitlist]
+              properties:
+                waitlist:
+                  $ref: '#/components/schemas/WaitlistSettings'
+            example:
+              waitlist:
+                enabled: false
+                offer_hours: 48
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          description: Required for customer-backed admin operators.
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"success": true, "message": "Settings saved successfully", "values": {"waitlist": {"enabled": false, "offer_hours": 48}}}
+        '401':
+          description: "Unauthenticated"
+        '403':
+          description: "Forbidden"
+        '404':
+          description: "Not found"
+        '422':
+          description: "Invalid or incomplete waiting-list settings"
+  /api/v1/apps/ticketing-hub/settings/groups/list:
+    get:
+      tags:
+        - Settings
+      summary: List Events settings groups
+      description: >-
+        Lists the groups used in Events settings. Requires
+        ticketing-hub.settings.view.
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          description: Required for customer-backed admin operators.
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"success": true, "groups": [{"key": "waitlist", "label": "Event waiting lists"}]}
+        '401':
+          description: "Unauthenticated"
+        '403':
+          description: "Forbidden"
+        '404':
+          description: "Not found"
+  /api/v1/apps/ticketing-hub/settings/{group}:
+    get:
+      tags:
+        - Settings
+      summary: Read an Events settings group
+      description: >-
+        Returns one settings group. Use waitlist as the group. Requires
+        ticketing-hub.settings.view.
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          description: Required for customer-backed admin operators.
+        - name: group
+          in: path
+          schema:
+            type: string
+            enum: [waitlist]
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"success": true, "group": "waitlist", "schema": {"type": "object", "label": "Event waiting lists", "inputs": {"enabled": {"type": "switch", "label": "Allow new waiting-list requests and offers", "value": true}, "offer_hours": {"type": "number", "label": "Reserved-offer duration (hours)", "value": 24, "help": "Between 1 and 168 hours, limited by the actual booking window.", "props": {"min": 1, "max": 168, "step": 1}, "validators": ["required"]}}}, "values": {"enabled": false, "offer_hours": 48}}
+        '401':
+          description: "Unauthenticated"
+        '403':
+          description: "Forbidden"
+        '404':
+          description: "Not found"
+    post:
+      tags:
+        - Settings
+      summary: Save an Events settings group
+      description: >-
+        Submit both fields directly. Use waitlist as the group. Requires
+        ticketing-hub.settings.update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistSettings'
+            example:
+              enabled: false
+              offer_hours: 48
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          description: Required for customer-backed admin operators.
+        - name: group
+          in: path
+          schema:
+            type: string
+            enum: [waitlist]
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"success": true, "message": "Settings for 'waitlist' saved successfully", "group": "waitlist", "values": {"enabled": false, "offer_hours": 48}}
+        '401':
+          description: "Unauthenticated"
+        '403':
+          description: "Forbidden"
+        '404':
+          description: "Not found"
+        '422':
+          description: "Invalid or incomplete waiting-list settings"
+  /api/v1/apps/ticketing-hub/settings/reset:
+    post:
+      tags:
+        - Settings
+      summary: Reset Events settings
+      description: >-
+        Resets the Events settings to their defaults. Requires
+        ticketing-hub.settings.update.
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          description: Required for customer-backed admin operators.
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"success": true, "message": "All settings reset to defaults", "values": {"waitlist": {"enabled": true, "offer_hours": 24}}}
+        '401':
+          description: "Unauthenticated"
+        '403':
+          description: "Forbidden"
+        '404':
+          description: "Not found"
+  /api/v1/apps/ticketing-hub/settings/{group}/reset:
+    post:
+      tags:
+        - Settings
+      summary: Reset an Events settings group
+      description: >-
+        Resets a settings group to its defaults. Use waitlist as the group.
+        Requires ticketing-hub.settings.update.
+      parameters:
+        - name: installation-key
+          in: header
+          schema:
+            type: string
+          description: Required for customer-backed admin operators.
+        - name: group
+          in: path
+          schema:
+            type: string
+            enum: [waitlist]
+          required: true
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              example: {"success": true, "message": "Settings for 'waitlist' reset to defaults", "values": {"waitlist": {"enabled": true, "offer_hours": 24}}}
+        '401':
+          description: "Unauthenticated"
+        '403':
+          description: "Forbidden"
+        '404':
+          description: "Not found"

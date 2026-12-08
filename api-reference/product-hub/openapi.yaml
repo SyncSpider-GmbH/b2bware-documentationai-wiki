@@ -822,6 +822,13 @@ paths:
       tags:
         - Products
       summary: Index
+      parameters:
+        - name: filter[commerce_type]
+          in: query
+          description: A JSON array of commerce classification conditions. Use an exact match for `event` to list event products, including drafts visible to the caller.
+          schema:
+            type: string
+          example: '[{"condition":"=","value":"event"}]'
       responses:
         '200':
           description: Successful response
@@ -836,6 +843,12 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                commerce_type:
+                  type: string
+                  nullable: true
+                  enum: [event, null]
+                  description: Optional Event classification for an unused main product when Events is installed for the tenant.
               example: {}
       parameters:
         - name: Content-Type
@@ -864,6 +877,8 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '404':
+          description: The product does not exist or is outside the operator's product scope.
     put:
       tags:
         - Products
@@ -873,6 +888,12 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                commerce_type:
+                  type: string
+                  nullable: true
+                  enum: [event, null]
+                  description: Optional Event classification for an unused main product when Events is installed for the tenant.
               example: {}
       parameters:
         - name: Content-Type

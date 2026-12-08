@@ -193,6 +193,13 @@ It receives the same globals + optional keys. Prefer `$me` / `$me->company` (inc
 trusted rich-text `conditions_2`) over page-only aliases. Order data is curated —
 render `$recentOrders` and use the documented `reorder` form for completed orders.
 
+### Hosted payments on order pages
+
+The authorized account order and guest receipt receive `$hostedPaymentPending`
+as a boolean and `$hostedPaymentUrl` as an HTTPS URL or `null`. Render
+**Continue to payment** while the URL is present. If payment is pending and
+the URL is still being prepared, show a pending message.
+
 ### Hiding prices
 
 Gate **every** price render on `$canSeePrices`, and offer a sign-in path when it's off. The bundled `components/price.blade.php` does this for you, so re-using that component is the simplest route:

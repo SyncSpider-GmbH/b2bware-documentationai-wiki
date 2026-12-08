@@ -1,0 +1,223 @@
+---
+title: TicketingHub
+description: Publish event dates, view confirmed participants, and issue personal waiting-list offers.
+---
+
+TicketingHub tracks capacity for each scheduled event date. An event's ticket
+types use native ProductHub products, and customers pay through the
+[standard cart and checkout](/hubs/order-hub).
+
+## Publish event dates
+
+Open **Products → Events** to search, filter, sort, and open the event products
+your role can access. Event views are separate from **All Products** views.
+Operators with configuration permissions can use **Save as View** to keep an
+event view for reuse.
+
+The **Participants** column counts confirmed admissions across the published dates of each event. A customer with tickets for two dates counts twice. **Waiting list** counts entries still waiting for a place on ticket types you can access. The list can also contain earlier offers. A dash means the count is unavailable. For example, the participant count is unavailable if any published ticket type on the event is outside your access.
+
+To see the names, open the event product and choose **Events**. Select **Participants** on a date or filter **Event waiting list** by date. Both lists show 25 entries per page. Enter a first name, surname or the start of a name in the search field above the list. Searching **Participants** stays within the selected date. In **Event waiting list**, combine the name with a date or search across all published dates. Clear the name to see the full list again. The search in **Products → Events** finds event products.
+
+1. Select **Add Event** and enter the product details. **Product type** is set
+   to **Event**. Add the normal ProductHub price for each ticket you want to sell.
+   A free ticket has a regular price of zero. For a configurable product,
+   choose the **Ticket types** from its existing variants in the event editor.
+   Each type uses its own price. An optional **Seat limit** caps that type on
+   each date, within the date's shared capacity.
+2. Save the product to open its **Events** tab. To edit an existing schedule,
+   open the event product and select **Events**. Under **Event dates**, choose the **Timezone** and use **Add date** to enter a start, an end, and a
+   capacity for each date.
+   Each date has its own capacity. Use **Add session** to name each part of a
+   date and set its hours. Set a **Location** for the event and add a session
+   location when needed. For a regular weekly series, enter one date with its
+   sessions, then set **Number of occurrences** and **Repeat every (weeks)**.
+   A schedule supports up to 100 dates. When clocks go back and repeat a local
+   time, you can choose its earlier or later occurrence.
+3. Use **Sales open** and **Sales close** to limit when signed-in customers
+   can book. Set the opening before the first date starts. Each date stops
+   accepting bookings when it starts or when sales close, whichever comes first.
+   Select **Save dates**, then **Publish dates** and confirm. Publication
+   requires at least one date, with every date in the future, and a ticket price.
+   To change one published date later, follow the steps below. If a
+   publication was interrupted, use **Resume publication**. Recovery retains
+   the original dates and inventory. Conflicting original records require
+   administrator reconciliation before you can retry.
+4. Open **Participants** on a published date to see its confirmed bookings,
+   linked orders, and admission references. Guest and deleted-customer names
+   come from the corresponding order contact records when available.
+   **Remaining** shows places currently
+   available to book. Temporary cart holds and orders awaiting payment can
+   reduce availability before they appear as confirmed participants. Cancelling
+   an order releases its place and removes it from the date's participant list.
+5. Use **Pause new bookings** or **Resume new bookings** on a published date.
+   Existing holds and completed bookings keep their places during a pause, and
+   other dates stay available.
+
+## Change a published event
+
+Open **Products → Events**, open the product, and select its **Events** tab.
+Choose **Edit date** beside the date to change its start, end, location, sessions
+or capacity. Select **Save date** and check **Capacity** and **Remaining** on that date. To add
+another date to the same event, select **Add date**, enter the details and save.
+The new date uses the event’s ticket types and starts with its sales window. If the previous sales window has ended, enter a future closing time or clear the closing time. The sales window you save applies only to this date.
+
+Capacity includes both confirmed participants and reserved places. A date with
+two confirmed participants and one active cart reservation can be reduced to
+three places. Reducing it to two is rejected. A waiting-list membership uses
+no place until a personal offer reserves one. Existing bookings keep their
+date identity when you move a date. Other dates keep their own capacity and
+bookings. If another operator changes the schedule first, refresh it before
+submitting your change again. An existing date with no booked or reserved
+places can be reduced to zero. A new date requires at least one place.
+
+After a date moves, customers can open their order in the shop to see the
+current date, time and location. Their admission reference stays valid.
+The stored order and previously sent confirmations retain the original details.
+
+## Cancel a single participant’s ticket
+
+Open **Participants** on the affected date, find the participant and check the
+order number. Choose **Cancel ticket** on that participant’s row. A completed
+cancellation invalidates the admission and releases its place. The other
+tickets and products on the order keep their original state.
+
+- **Free ticket:** confirm the cancellation. No payment is due back.
+- **Stripe or Mollie:** check the amount and choose **Refund and cancel ticket**. The refund uses
+  the original payment and the amount attributable to this ticket. If processing
+  is pending, the place remains occupied until the outcome is confirmed.
+- **Confirmed offline payment:** first return the money through the original
+  offline payment process. Enter its **Repayment reference** and choose
+  **Record repayment and cancel ticket**. This step does not send money.
+
+Only confirmed admissions appear in **Participants**. You need permission to
+cancel bookings and, for paid tickets, permission to refund orders. If a prior
+refund or an unverifiable amount needs review, check the original payment
+before taking any further action. A whole-order cancellation affects every
+ticket in that order.
+
+Cancelling one confirmed ticket releases its place on that date. At a
+10,000-place event, one cancellation makes one place available for a new
+booking or a personal waiting-list offer. If you have paused new bookings,
+resume them when you are ready to sell the place again.
+
+## Offer a place from the waiting list
+
+Signed-in customers can join the waiting list from the product page when a date
+is sold out and the waiting list is enabled. New schedules use the waiting list
+when the tenant setting allows it. A customer holds one membership per date.
+A place becomes reserved for that customer when an operator issues a personal
+offer. The offer reserves the available place until its deadline. If the customer
+accepts, the same place follows them into the cart.
+
+1. Open the event product's **Events** tab and find **Event waiting list**.
+   Select the event date and find the customer.
+2. Select **Create offer**. TicketingHub reserves one place and sends the
+   customer a personal link through NotificationHub.
+3. The customer follows the notification link or opens **Waiting-list offers** in
+   their signed-in storefront account. After accepting the offer, they continue
+   through the standard cart and checkout.
+
+An unused place stays reserved until the offer's deadline, including during a
+sales pause. Accepting the offer or retrying the same request keeps the original
+deadline. When an unused reservation expires, staff can offer the place to
+another waiting customer if the date can accept a new offer. The original
+recipient can join the waiting list again when the date sells out. Leaving
+the waiting list before accepting the offer also releases the place.
+
+## Settings
+
+Open **Settings → Configuration → Events** in B2Bware Admin. Your waiting-list
+settings apply to the current tenant. Select **Save Settings** to apply your
+changes or **Reset to Defaults** to restore both defaults. Existing offers keep
+their original deadline.
+
+<Tabs>
+  <Tab title="Settings" icon="settings">
+
+| Setting | Label | Type | Default | Behavior |
+| --- | --- | --- | --- | --- |
+| `waitlist.enabled` | Allow new waiting-list requests and offers | Switch | On | Controls new memberships and offers. Enable the waiting list on the individual event as well. |
+| `waitlist.offer_hours` | Reserved-offer duration (hours) | Whole number | 24 | Accepts 1–168 hours. The offer deadline falls no later than the booking close or the event start. |
+
+  </Tab>
+</Tabs>
+
+## API
+
+Authenticate as an operator with the required permission. Requests on event
+products also need access to those products in ProductHub. Reading participants
+and cancelling a ticket require access to every published ticket type on the
+selected date. The waiting list returns entries for ticket types you can
+access. Issuing an offer requires access to the ticket type on the selected
+entry. Send the TicketingHub
+`installation-key` for customer-backed operator sessions. Paths are relative
+to `/api/v1/apps/ticketing-hub`.
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| POST | `/products/event-counts` | `admin.access`. Participant and waiting-list counts require `ticketing-hub.bookings.view` and `ticketing-hub.waitlist.view`, respectively. |
+| GET | `/products/{product}/event` | `ticketing-hub.events.view` |
+| PUT | `/products/{product}/event` | `ticketing-hub.events.update` and `product-hub.products.update` |
+| POST | `/products/{product}/event/publish` | `ticketing-hub.events.publish` and `product-hub.products.update` |
+| POST | `/products/{product}/event/occurrences` | `product-hub.products.update`, `ticketing-hub.events.update` and `ticketing-hub.events.publish` |
+| PUT | `/products/{product}/event/occurrences/{occurrence}` | `product-hub.products.update` and `ticketing-hub.events.update` |
+| GET | `/products/{product}/event/occurrences/{occurrence}/participants` | `ticketing-hub.bookings.view` |
+| POST | `/products/{product}/event/occurrences/{occurrence}/participants/{line}/cancel` | `ticketing-hub.bookings.view` and `ticketing-hub.bookings.cancel`. Paid tickets also require `order-hub.orders.refund` |
+| PUT | `/products/{product}/event/occurrences/{occurrence}/sales` | `ticketing-hub.events.publish` and `product-hub.products.update` |
+| GET | `/products/{product}/waitlist` | `ticketing-hub.waitlist.view` |
+| POST | `/occurrences/{occurrence}/waitlist/{entry}/offer` | `ticketing-hub.waitlist.view` and `ticketing-hub.waitlist.offer` |
+| GET | `/settings` | `ticketing-hub.settings.view` |
+| GET | `/settings/groups/list` | `ticketing-hub.settings.view` |
+| GET | `/settings/{group}` | `ticketing-hub.settings.view` |
+| POST | `/settings` | `ticketing-hub.settings.update` |
+| POST | `/settings/{group}` | `ticketing-hub.settings.update` |
+| POST | `/settings/reset` | `ticketing-hub.settings.update` |
+| POST | `/settings/{group}/reset` | `ticketing-hub.settings.update` |
+
+Events settings use the [Hub Settings API](/core-concepts/hub-settings).
+Send both `enabled` and `offer_hours` when you save, including when you turn
+off new requests and offers. Send the fields inside `waitlist` for a full save
+or directly to `/settings/waitlist` for a group save. An invalid or incomplete
+save returns `422` and preserves the previous settings.
+
+Send 1–100 distinct `product_ids` to `/products/event-counts`. The response
+includes visible event products and counts for their published dates.
+A `null` count means it is unavailable.
+
+Read the current schedule revision before saving or publishing. A product with
+no saved schedule starts at revision `0`. Send `starts_local` and `ends_local`
+at minute precision in the selected IANA timezone. Each published date returns
+its occurrence ID and currently available places in `remaining`. Use the
+occurrence ID from this product when reading participants. The participant list
+supports `search`, `page` and `per_page` and returns only confirmed admissions from the
+selected date. For a published schedule, send the current `revision` to the occurrence endpoint. A revision conflict returns `409`. The draft endpoint cannot overwrite a published schedule.
+
+Use the returned `source_dates` to edit the saved input and `dates` to read the
+expanded schedule. To repeat a date, provide one entry in `dates` and set
+`repeat_count` and `interval_weeks`. The schedule repeats the supplied local
+start and end times, including sessions, at the selected weekly interval.
+Supply `starts_fold` or `ends_fold` as `earlier` or `later` when the selected
+local time occurs twice. For dates with sessions, the date starts at the first
+session's resolved start and ends at the last session's resolved end.
+The schedule lists eligible product IDs in `tickets`. To change which ticket
+types can be booked, save `ticket_product_ids` and optional `ticket_limits`
+using those IDs. A sales change uses the selected occurrence's separate
+`sales_revision` as `expected_sales_revision`. Refresh the schedule before
+retrying if the sales revision has changed.
+
+The waiting-list endpoint accepts optional `search` and `occurrence_id` filters and supports pagination. For both lists, omit the name search or send an empty string to see all matching entries. Name search ignores case and accents and accepts up to 120 characters. It returns the product's published dates in `occurrences`, including
+dates with an empty waiting list. This array is the same across filters and pages.
+Send the opaque `generation` string from the list in the POST JSON body.
+Retry the same generation to look up that issuance. The back-office responses
+include the offer status, in-app `notification_status`, and separate
+`email_status`. The personal link appears in the customer's notification and
+signed-in account.
+
+The offer appears in the customer's storefront account even when email is
+disabled. NotificationHub records a notification for the customer and queues
+email when the notification type, tenant channel, and customer preferences
+enable it. A delivery marked `retry` needs an active notification type and a
+configured storefront address.
+
+See the [TicketingHub API reference](/api-reference/ticketing-hub) for request
+and response fields.

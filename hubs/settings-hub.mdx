@@ -39,6 +39,10 @@ SettingsHub does **not** expose any includes. All data is returned directly in t
 
 Manage tenant email frame references through the Email Builder. The generic configuration write endpoints reject changes to `notification_hub.email_frame_templates`.
 
+Manage waiting lists in **Settings → Configuration → Events** or with the
+[TicketingHub settings API](/hubs/ticketing-hub#settings). Generic configuration
+writes to event waiting-list settings return `403 Forbidden`.
+
 ## Currency / i18n
 
 Currency keys live under platform `global_config` (`value.i18n`), not a FormGenerator App Settings group. See also [Hub Settings](/core-concepts/hub-settings).

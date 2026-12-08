@@ -3,6 +3,43 @@ title: OrderHub
 description: Full order lifecycle management including carts, checkout, line items, quotes, billing and shipping methods.
 ---
 
+## Event tickets in the standard cart
+
+With Events installed, a cart can contain one or more scheduled tickets and
+ordinary products. The server validates the chosen occurrence and records a
+reservation before acknowledging the add. The same SKU can appear on separate
+lines for separate dates. Both ticket and product lines use native product
+prices, cart discounts, taxes and the same order number.
+
+A cart containing only tickets has no shipping method or delivery address.
+If the resulting total is zero, the checkout completes without a payment
+provider. On paid ticket-only and mixed carts, the usual checkout visibility
+rules and default selection apply. Shoppers can choose enabled, eligible
+offline methods or a configured hosted provider such as Stripe or Mollie.
+
+A hosted checkout keeps the place reserved on its pending order while payment
+is open. The same checkout submission resumes the existing payment when its
+link is available. A shopper who returns before payment is confirmed can use
+**Continue to payment** on their order page when the link is ready. The
+admission reference becomes available when the provider confirms payment for
+that order, or when a free checkout completes. A checkout coupon counts as
+redeemed after the provider confirms payment. Creating an invoice can leave
+payment due.
+
+The purchaser sees the same admission reference in their order details and
+on the signed guest confirmation. A provider-confirmed terminal failure,
+cancellation or expiration returns the place to its date once cancellation is processed. An explicit order cancellation also releases its
+place. A money-only refund preserves the booking. Cancel ticket orders
+individually before mapping an in-use custom status to the canceled system
+state.
+
+When a sold-out event has a waiting list enabled, signed-in customers can join
+or leave it from the product page. Staff can reserve a place when capacity
+becomes available. The recipient uses a personal link and signs in to add that
+reservation to the standard cart. The cart uses the original offer deadline,
+including during a sales pause. See [TicketingHub](/hubs/ticketing-hub).
+
+
 ## Overview
 
 The OrderHub manages the complete order lifecycle from cart creation through checkout to fulfillment. It includes support for quotes, multiple billing/shipping methods, payment provider integration (Stripe, Mollie), and customer payment method storage.
@@ -126,6 +163,11 @@ charged in the cart or order currency — see
   <Tab title="Payments & Shipping" icon="credit-card">
 
 **Billing Methods**
+
+If a hosted ticket payment is pending, its billing method can be disabled or
+hidden from future checkouts. Deleting the method or changing the provider
+configuration for that attempt returns HTTP `422` until the payment settles
+or ends in a terminal failure.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -507,10 +549,10 @@ A product that is sold only through a module's own checkout, such as a [subscrip
 
 | Field | Rules |
 |-------|-------|
-| `shipping_method_id` | required, numeric |
-| `billing_method_id` | required, numeric |
-| `shipping_address_id` | required, numeric |
-| `billing_address_id` | required, numeric |
+| `shipping_method_id` | numeric, omitted for ticket-only carts |
+| `billing_method_id` | numeric, required for a positive total and omitted for zero-total digital checkout |
+| `shipping_address_id` | numeric, omitted for ticket-only carts |
+| `billing_address_id` | numeric, optional for ticket-only carts |
 | `comment` | string (optional order comment) |
 | `attributes` | array, optional — see *Custom Order Attributes* below |
 | `attributes.*.attribute_id` | required, numeric — must reference an Attribute with `group.type='order'` AND `use_in_checkout=true` |
@@ -518,6 +560,15 @@ A product that is sold only through a module's own checkout, such as a [subscrip
 | `attributes.*.auto_create_value` | boolean, optional — for select/multiselect, creates the option label on the fly |
 
 A cart that holds a product sold only through a module's own checkout (for example, one that became [subscription-only](/hubs/subscription-hub#purchase-modes) after it was added) is not checked out: `POST /carts/{cart}/checkout` answers `422` with `"error": "cart_purchase_restricted"`, and the cart stays active. Remove the line and check out again.
+
+For a hosted ticket checkout, a `201` response includes `id`,
+`requires_redirect: true`, and an HTTPS `payment_url` when the provider link is
+available. Use the same `Idempotency-Key` for retries of that checkout. If the
+response contains the pending order without a link, use the order details to
+show its status. A repeat submission returns the existing order after payment
+settles or the provider reports a terminal failure. A saved-payment method or
+inline card token still takes a ticket order through the selected provider's
+hosted checkout.
 
 **Custom Order Attributes (AttributesHub)**
 

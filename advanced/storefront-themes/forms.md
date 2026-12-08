@@ -78,6 +78,16 @@ These complete the registry. Every type below is a real, platform-owned POST rou
 
 Unknown types render an inert `<form action="#" data-storefront-form-error="unknown-type:…">` so the page still loads; check the rendered HTML if a submit does nothing.
 
+For ticket checkout, use the standard payment method list and submit its selected
+`billing_method_id`. Keep the checkout cart id and idempotency key rendered by the
+default checkout, so a repeated submission can return the existing order or hosted
+payment link. The platform handles navigation to the selected provider and the
+return to the receipt. Render admission details only when they are present in
+the order view data. On the customer's order page, the admission uses the
+current published date, time and location when its occurrence is available.
+The admission reference stays the same when staff move a date. Order pricing
+and the stored booking snapshot retain their original values.
+
 ### Minimal example
 
 ```blade

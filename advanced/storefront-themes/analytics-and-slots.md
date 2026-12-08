@@ -115,6 +115,7 @@ The bundled default theme already places every slot, so a fresh theme (or one th
 | --- | --- | --- |
 | `product.card.meta` | Product card, under the SKU (catalog / category listing) | `$product`, `$store`, `$locale`, … |
 | `product.detail.meta` | Product detail page, under the SKU | `$product`, `$store`, `$locale`, … |
+| `account.dashboard` | Signed-in customer account overview | Optional contributions for the signed-in customer, including TicketingHub waiting-list offers |
 | `product.purchase.fields` | Inside the product page's `cart-add` form (after the quantity) and the variant table's `cart-bulk-add` form (above the submit) | `$product`, `$selectedVariant`, `$store`, `$locale`, … |
 | `cart.line.meta` | Cart line item, under the SKU | `$line` (the cart line array), `$store`, … |
 | `order.line.meta` | Account order detail, in the SKU cell | `$item` (the order line model), `$store`, … |
