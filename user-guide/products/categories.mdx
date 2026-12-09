@@ -29,7 +29,7 @@ Selecting a category does **not**, by itself, change which **product** attribute
 1. **Catalog navigation** — Build a browsable tree (root → children → leaves) for storefront menus and category pages.
 2. **Multi-placement** — Put one SKU in several categories when assortments overlap.
 3. **Storefront layout control** — Per-branch **branch display mode** (children / products / both, or inherit the store default) and hide-from-menu / hide-from-layer-navigation flags.
-4. **SEO & media** — Slug and SEO fields; category images (also usable as product image fallback when the product has no own media).
+4. **SEO & media** — Slug and SEO fields; category images for category pages and navigation (not used as a product thumbnail fallback).
 5. **Category-level enrichment** — Category-typed attributes, metadata, and (when attribute collections are set for category pages) category-page surfaces.
 6. **Buyer-scoped catalogs (optional module)** — Restrict which **root** categories a customer may access, with optional per-category branding — only when the customer category permission module is installed.
 
@@ -130,7 +130,7 @@ Operators need Product Hub access with **categories** create/update/delete, and 
 | **Product Hub** | Owns Category and product–category links; Categories is a Products sidebar child. |
 | **Products (All Products)** | Assignment happens on the product; empty categories do not sell anything. See [How Products work](/user-guide/products/how-products-work). |
 | **Attributes Hub** | Category-typed attributes, collections for category pages, hydration on category reads. Product specs remain separate. |
-| **Media** | Category (and product) media; product image may fall back to the first linked category. |
+| **Media** | Category media for category pages; product thumbnails use product/variant/parent images, then the storefront product placeholder — not the category image. |
 | **Storefront** | Category pages, menus, branch display resolution, anchor-category listings. |
 | **Settings / Auth** | Tenant branch-display default; storefront access. |
 | **Customers** | Buyers and companies; optional category permission assignments hang off customers when that module is installed. |
