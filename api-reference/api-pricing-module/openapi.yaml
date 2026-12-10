@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: API Pricing
   version: 1.0.0
-  description: Shop-configured live prices. Sample calls return the raw JSON and leaf paths.
+  description: Shop-configured live prices. Sample calls return the raw JSON, its leaf paths, and one sample value per path.
 servers:
   - url: https://api.datahub.syncspider.com
 paths:
@@ -74,7 +74,11 @@ paths:
                   type: string
       responses:
         '200':
-          description: Raw JSON and leaf paths
+          description: >-
+            `raw` is the response JSON. `paths` lists the leaf paths. A property whose text is a JSON object or
+            array is read as JSON, so a BC by Dynavics `value` string gives paths such as `value[].ItemNo` and
+            `value[].Prices[].Price`. `examples` maps each path to one short sample from the first article and the
+            first quantity break, for example `{"value[].Prices[].Price": "18.5"}`. A path with no value has no example.
         '400':
           description: Incomplete connection, forbidden host, or the service did not answer
         '401':
