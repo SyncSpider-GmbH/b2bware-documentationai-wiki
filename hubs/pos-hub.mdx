@@ -89,6 +89,8 @@ Admin base: `/api/v1/apps/pos-hub`. Authenticate with a SpiderDesk bearer token 
 
 Storefront base: `/{locale}/pos/api`, existing frontend seller cookie/session and CSRF for writes. GET context/catalog/categories/directory/addresses/tickets; POST tickets/customers/companies; GET/PUT tickets/{uuid}; POST tickets/{uuid}/quote, complete, discard, recover, print; GET tickets/{uuid}/receipt. Quote requires `version` and `payment_kind`. Completion also requires `quote_hash`, cash tender for cash or mixed payments, and card details for confirmed external or mixed card payments. Use `GET /receipts` for the seller’s fiscal and check-payment receipt history and `POST /tickets/{uuid}/refund` for an authorized full fiscal reversal. GET catalog/categories/addresses require register_id and optional buyer_kind/buyer_id. Directory searches companies and customers with q, company and page. Print actions: POST devices/{id}/test or drawer and print-jobs/{uuid}/claim, sign, result. Job ownership and drawer permissions are enforced.
 
+For a direct external card or mixed payment, keep `data.terminal_quote_token` from the quote before taking the terminal payment. Send it as `terminal_quote_token` when first recording the confirmed payment with `POST /tickets/{uuid}/complete`. If HTTP 409 returns `requires_terminal_review` and `data.payment.manual_terminal_review` is true, use the returned `reference` when contacting an administrator. The signed-in seller can find their open manual reviews in `GET /context` under `terminal_reviews`, including when the original register is unavailable.
+
 For a configured seller station, supply its UUID in `X-POS-Station`. Seller permissions control check visibility, edits, payment and kitchen actions.
 
 | Method | Seller path | Behavior |
@@ -121,7 +123,9 @@ Configure **Fiscalization** per register. Austrian RKSV test mode defaults to di
 
 The register panel displays the fiscal procedure and activation state. A saved draft still permits ordinary sales. Requesting activation pauses sales on that register until the request is withdrawn or the approved sandbox is activated. An activated sandbox records test receipts. It can record cash, payment confirmed on an external debit or credit terminal, or a mixed payment from those methods. Record the opaque terminal transaction reference for confirmed card payments.
 
-Open **Fiscal receipts** to view the frozen fiscal receipt. When a payment is retained, resume its open ticket to reconcile the original transaction. A seller with the reversal permission can record a full reversal using the original receipt. The protected 58/80 mm receipt includes the fiscal QR code and an outage marking when applicable.
+Open **Fiscal receipts** to view the frozen fiscal receipt. A seller with the reversal permission can record a full reversal using the original receipt. The protected 58/80 mm receipt includes the fiscal QR code and an outage marking when applicable.
+
+If the terminal confirms a payment but the POS can no longer complete the original quote or use its register, open **Review pending payment** in the POS workspace. The review shows the register, confirmed card amount and a recovery reference. Keep the terminal receipt and share the recovery reference with an administrator. Do not collect another payment. The original seller can reopen this review even when the register is unavailable. If the POS asks you to verify an amount instead, check the terminal receipt and use the original transaction reference to resume the retained payment.
 
 Open the register in Admin with the register view permission and the appropriate fiscal permissions to view its status or request and download Austrian fiscal exports by register and date. Downloads use the current tenant session and are available within the export window. Production activation, long-term audit archiving and additional countries require separate acceptance.
 

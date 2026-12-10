@@ -18,6 +18,83 @@ components:
       type: apiKey
       in: cookie
       name: storefront_auth_token
+  schemas:
+    ManualTerminalReview:
+      type: object
+      description: Summary of the signed-in seller’s confirmed terminal payment awaiting manual review.
+      properties:
+        id:
+          type: integer
+        uuid:
+          type: string
+          format: uuid
+        register_id:
+          type: integer
+        register_name:
+          type: string
+          nullable: true
+          description: Included in the context response.
+        seller_id:
+          type: integer
+        version:
+          type: integer
+        state:
+          type: string
+          enum: [recovery_required]
+        currency_code:
+          type: string
+        failure_reference:
+          type: string
+        fiscal_status:
+          type: string
+          enum: [payment_recorded]
+        terminal_reference_suffix:
+          type: string
+          nullable: true
+          maxLength: 4
+          description: Last four characters of the terminal transaction reference when available.
+        payment:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum: [external_card, mixed]
+            state:
+              type: string
+              enum: [pending]
+            requires_terminal_review:
+              type: boolean
+              enum: [true]
+            manual_terminal_review:
+              type: boolean
+              enum: [true]
+            reported_card_amount_minor:
+              type: integer
+              description: Confirmed card amount in currency minor units.
+  responses:
+    CheckoutConflict:
+      description: >-
+        The requested checkout state cannot be completed. A retained terminal payment returns
+        requires_terminal_review and a reference. When data.payment.manual_terminal_review is true,
+        keep the terminal receipt and contact an administrator. Do not collect another payment.
+        When prompted to correct an amount, verify the original transaction and repeat the completion request
+        using the original terminal transaction reference.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+              requires_terminal_review:
+                type: boolean
+              reference:
+                type: string
+              data:
+                anyOf:
+                - $ref: '#/components/schemas/ManualTerminalReview'
+                - type: object
+                  title: Ticket
 security:
 - storefrontSession: []
 tags:
@@ -31,7 +108,8 @@ paths:
       summary: POS context
       description: POS context; use existing authorized frontend seller cookie/session;
         mutations require CSRF. Includes model-specific hardware_profiles, tablet_transports
-        and setup_guides.
+        and setup_guides. The terminal_reviews array lists the signed-in seller’s open
+        manual terminal reviews, including cases where the original register is unavailable.
       parameters:
       - name: Accept
         in: header
@@ -52,7 +130,14 @@ paths:
         '200':
           description: Successful response
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                properties:
+                  terminal_reviews:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ManualTerminalReview'
   /{locale}/pos/api/catalog:
     get:
       tags:
@@ -250,8 +335,9 @@ paths:
       tags:
       - Frontend seller session
       summary: POS tickets
-      description: POS tickets; use existing authorized frontend seller cookie/session;
-        mutations require CSRF.
+      description: Lists the signed-in seller’s open tickets for the selected register.
+        The list can include summaries of pending manual terminal reviews. Use the context
+        endpoint to find reviews when the original register is unavailable.
       parameters:
       - name: Accept
         in: header
@@ -268,11 +354,22 @@ paths:
         schema:
           type: string
         required: true
+      - *id006
       responses:
         '200':
           description: Successful response
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      anyOf:
+                      - $ref: '#/components/schemas/ManualTerminalReview'
+                      - type: object
+                        title: Ticket
     post:
       tags:
       - Frontend seller session
@@ -317,8 +414,8 @@ paths:
       tags:
       - Frontend seller session
       summary: POS GET tickets/{uuid}
-      description: POS GET tickets/{uuid}; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: Returns a ticket belonging to the signed-in seller. A manual terminal
+        review returns its summary and remains readable if the original register is unavailable.
       parameters:
       - name: Accept
         in: header
@@ -344,7 +441,15 @@ paths:
         '200':
           description: Successful response
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    anyOf:
+                    - $ref: '#/components/schemas/ManualTerminalReview'
+                    - type: object
+                      title: Ticket
     put:
       tags:
       - Frontend seller session
@@ -399,8 +504,9 @@ paths:
       tags:
       - Frontend seller session
       summary: POS POST tickets/{uuid}/quote
-      description: POS POST tickets/{uuid}/quote; use existing authorized frontend
-        seller cookie/session; mutations require CSRF.
+      description: Returns the authoritative checkout quote. Before taking a terminal
+        payment for external_card or mixed, keep data.terminal_quote_token from the
+        quote for the ticket with items on the active fiscal register.
       requestBody:
         required: true
         content:
@@ -455,17 +561,27 @@ paths:
         description: UUID of the seller’s assigned station when required.
       responses:
         '200':
-          description: Successful response
+          description: Quoted ticket. Terminal quotes include an opaque token.
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      terminal_quote_token:
+                        type: string
+                        description: Send this token from the original quote when first recording the confirmed terminal payment.
   /{locale}/pos/api/tickets/{uuid}/complete:
     post:
       tags:
       - Frontend seller session
       summary: POS POST tickets/{uuid}/complete
       description: Complete a current server quote. Cash and mixed payments require
-        tendered. External card and mixed payments require card amount, type and opaque
-        terminal reference. Card simulation creates an unpaid ordinary order.
+        tendered. For the first confirmation of an external card or mixed payment,
+        provide the original terminal quote token, the confirmed card amount, card type
+        and opaque terminal reference. Card simulation creates an unpaid ordinary order.
       requestBody:
         required: true
         content:
@@ -496,6 +612,10 @@ paths:
                 card_reference: &id017
                   type: string
                   description: Opaque transaction reference from the external terminal.
+                terminal_quote_token:
+                  type: string
+                  maxLength: 4096
+                  description: Required on the first confirmation of external_card or mixed. Use the token returned by the original quote.
               required:
               - version
               - payment_kind
@@ -539,6 +659,8 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '409':
+          $ref: '#/components/responses/CheckoutConflict'
   /{locale}/pos/api/tickets/{uuid}/discard:
     post:
       tags:
@@ -589,8 +711,8 @@ paths:
       tags:
       - Frontend seller session
       summary: POS POST tickets/{uuid}/recover
-      description: POS POST tickets/{uuid}/recover; use existing authorized frontend
-        seller cookie/session; mutations require CSRF.
+      description: Resume an eligible retained checkout for the signed-in seller.
+        A payment in manual terminal review remains pending and returns HTTP 409.
       requestBody:
         content:
           application/json:
@@ -628,6 +750,8 @@ paths:
           description: Successful response
           content:
             application/json: {}
+        '409':
+          $ref: '#/components/responses/CheckoutConflict'
   /{locale}/pos/api/tickets/{uuid}/receipt:
     get:
       tags:
