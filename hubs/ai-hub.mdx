@@ -99,7 +99,12 @@ Group: `general`. Secrets such as `api_key` are masked on read.
 | `global_instruction` | textarea | helpful B2Bware admin assistant prompt | System instruction prepended to every AI request. |
 | `context_prompt` | textarea | page-context guidance | Extra text appended to the injected client context block. |
 | `admin_assistant_enabled` | boolean | `true` | Platform Assist for admin users (may be overridden by `PLATFORM_ASSIST_ENABLED`). |
-| `storefront_assistant_enabled` | boolean | `false` | Customer-facing storefront assistant. |
+| `storefront_assistant_enabled` | boolean | `false` | Customer-facing storefront assistant. Off by default. Same-origin shop routes under `/{locale}/assistant/*` return 404 until this is on and AI Hub is enabled and configured. May be overridden by `AIHUB_STOREFRONT_ASSIST_ENABLED`. |
+| `storefront_assistant_guest_allowed` | boolean | `true` | When the storefront assistant is on, allow anonymous visitors. Guests can search the catalogue and categories; basket suggestions require guest checkout. Signed-in customers can also ask about their own orders, profile, and addresses. |
+| `storefront_assistant_name` | text | `Assistant` | Display name shown in the shop chat UI. |
+| `storefront_assistant_greeting` | textarea | `""` | Optional first message shown when a visitor opens the assistant. |
+| `storefront_assistant_instruction` | textarea | `""` | Shop-specific persona and tone appended for the customer assistant (separate from `global_instruction`). |
+| `storefront_assistant_daily_token_budget` | number | `2000000` | Soft daily token budget for storefront assistant traffic on this installation. |
 | `chat_history_retention_days` | select (`7` / `30` / `90` / `365` / `unlimited`) | `30` | How long Platform Assist chat sessions are kept. |
 
 </Expandable>

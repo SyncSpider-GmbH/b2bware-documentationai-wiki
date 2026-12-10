@@ -408,8 +408,15 @@ NotificationHub channel settings are edited in the admin under **NotificationHub
 
 **email_branding** — Email Branding
 
+The Email Builder can edit the existing header and footer fields directly. `PATCH /settings/email_branding/frame/{part}` patches fields for `header` or `footer` and returns the updated frame defaults. It requires `notification-hub.settings.update`.
+
+The Email Builder can also assign a saved Section Library header or footer as the live tenant default. This takes precedence over the corresponding branding fields in original and builder-based notifications. Editing the library template updates future sends that inherit the tenant default. Removing the reference restores the branding fields. Assignment requires `notification-hub.settings.update` and `storefront-builder-hub.library-sections.view`.
+
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
+| `email_width_desktop` | integer (px) | `600` | Maximum email content width from a 900 px viewport. Range 240–1200. |
+| `email_width_tablet` | integer (px) | Desktop width | Optional maximum content width from 480 px to 899 px. Range 240–1200. |
+| `email_width_mobile` | integer (px) | Tablet width | Optional maximum content width below 480 px. Range 240–1200. |
 | `logo_url` | media-library | — | Logo image from Media Library (`public_url`). Max 2 MB; up to 400×200. |
 | `show_header_icon` | boolean | `false` | Show an emoji icon in the header when no logo is set. |
 | `header_icon` | text | `📧` | Emoji displayed in the email header. |
@@ -577,3 +584,15 @@ Contact support to register a sender name or sending domain. After setup, use **
     Order events trigger notifications (shipped, completed, etc.).
   </Card>
 </Columns>
+
+
+## Email Builder
+
+From **Notifications → Notification Types**, select an email-enabled type and choose **Open in Email Builder**. Preview the existing template or create a visual draft from a compatible custom template. Publish the design for the selected language when it is ready. **Restore original** switches that language back to its existing notification template. Notification Hub keeps the existing recipients, sender settings and delivery channel. Use **Storefront Builder → Emails** to create standalone designs.
+
+In the editor, **Add section** offers one to three columns and two-column layouts with a wider left or right side. Select **Section** to adjust the width or review how the columns stack on phones. Desktop and tablet share the same proportions. In a text widget, use **Insert variable** or type **/** while writing to open the searchable list of variables for that notification.
+
+
+Edit text directly on the canvas with the floating formatting toolbar. Type **/** while writing to search for variables in a notification template. Double-click an image to open the shared Media Library.
+
+Use **Email width** to override the default maximum content width at each device size. Configure defaults under **Settings → Apps → Notification Hub → Email Branding**. Add product and category cards with the existing catalog pickers. Collections stack vertically, and product links open the storefront for current customer pricing.

@@ -40,11 +40,12 @@ This is the same contract Shopify uses for `{% form 'customer_login' %}`: the **
 | `api-key-revoke`        | `store.account.api-keys.revoke.post` | _(none)_ — revokes (deletes) the API key identified by the `id` route param; the key stops working immediately |
 | `reorder`              | `store.account.order.reorder.post`         | _(none — order id supplied via `_params`)_ — pass `'_params' => ['order' => $order->id]` in `$attrs`. Only rendered when `($order->status ?? '') === 'completed' && ($store['reorder_enabled'] ?? true)`. Redirect lands on the **cart page** with `$messages['success']` (items added), `$messages['info']` (custom-item skip warning or nothing-added notice), or `$messages['error']` (order not found / not completed). Both success and info may appear together for a mixed order. See _Reorder entry-point pattern_ below. |
 | `color-scheme`         | `store.color-scheme.set`       | `scheme` (`light`/`dark`) — light/dark preference toggle; persists the `storefront_color_scheme` cookie. Render as two scheme buttons and enhance with `Storefront.toggleColorScheme()`. See §11.10 |
-| `cms-form`             | `store.form.submit.post`       | `form_key`, `fields[<name>]` per field — the builder form widget; stored as a submission, honeypot `_hp` and optional `_success` message. Public (guests + customers). |
+| `cms-form`             | `store.form.submit.post`       | Emitted by the Builder from a published placement. The platform validates `_placement`, `fields[<code>]`, and honeypot `_hp`, then stores a submission. Public (guests + customers). |
 | `subscription-checkout` | `store.account.subscription-checkout.post` | `product_id`, `interval` (`<unit>:<count>`, e.g. `month:1`), optional `quantity`, `billing_address_id`, `shipping_address_id` or `shipping_address_is_same_as_billing`, `shipping_method_id`, `billing_method_id`, optional `comment`, `accept_terms` — instant subscription checkout of one product (never touches the cart). Signed-in customers only. Contributed by SubscriptionHub, which renders it inside its own `product.detail.meta` slot contribution; restyle via `modules/subscription-hub/product-subscription.blade.php`. Inert on tenants without SubscriptionHub. |
 | `subscription-cancel` | `store.account.subscriptions.cancel.post` | `_params: ['subscription' => id]`, no fields — the signed-in customer cancels their own subscription; it stops renewing and ends after the period already paid for. Errors land on the `subscription` key. Contributed by SubscriptionHub on its own account page (`/account/subscriptions`, restyle via `modules/subscription-hub/account-subscriptions.blade.php`). Inert on tenants without SubscriptionHub. |
 | `subscription-resume` | `store.account.subscriptions.resume.post` | `_params: ['subscription' => id]`, no fields — the signed-in customer undoes their own cancel while the paid period still lasts; the subscription is active again and renews on the same date. Errors land on the `subscription` key. Contributed by SubscriptionHub on its account page next to `subscription-cancel`. Inert on tenants without SubscriptionHub. |
 | `subscription-pay` | `store.account.subscriptions.pay.post` | `_params: ['subscription' => id]`, no fields — the signed-in customer pays the open first order of a subscription that still awaits payment (e.g. after leaving the provider's payment page). Redirects to the provider. Errors land on the `subscription` key. Contributed by SubscriptionHub on its account page. Inert on tenants without SubscriptionHub. |
+| `heb-proof-upload` | `store.account.heb.proof.post` | multipart: `title`, optional `provider`, `earned_on` (`YYYY-MM-DD`, not in the future), `claimed_points` (1–300), `file` (JPG, PNG or PDF, max 10 MB; the real content type is checked) — the signed-in midwife submits a proof of external continuing education. Redirects back to `/account/fortbildungen` with `$messages['success']`; errors land on the field keys. Contributed by HebammenEvents on its account page (restyle via `modules/hebammen-events/fortbildungen.blade.php`). Inert on tenants without HebammenEvents. |
 
 ### Checkout, account, address, favorites, proposal & agent forms
 
@@ -76,6 +77,16 @@ These complete the registry. Every type below is a real, platform-owned POST rou
 | `impersonation-leave`       | `store.impersonation.leave.post`               | Agent leaves the impersonated session. _(none)_ Rendered from `partials/impersonation-banner.blade.php`. |
 
 Unknown types render an inert `<form action="#" data-storefront-form-error="unknown-type:…">` so the page still loads; check the rendered HTML if a submit does nothing.
+
+For ticket checkout, use the standard payment method list and submit its selected
+`billing_method_id`. Keep the checkout cart id and idempotency key rendered by the
+default checkout, so a repeated submission can return the existing order or hosted
+payment link. The platform handles navigation to the selected provider and the
+return to the receipt. Render admission details only when they are present in
+the order view data. On the customer's order page, the admission uses the
+current published date, time and location when its occurrence is available.
+The admission reference stays the same when staff move a date. Order pricing
+and the stored booking snapshot retain their original values.
 
 ### Minimal example
 
@@ -207,3 +218,5 @@ Example — minimal reorder button:
 ```
 
 ---
+
+Builder forms with a file upload use multipart encoding automatically. Uploaded files are private and are available to authorized users through the Storefront Builder submission inbox.

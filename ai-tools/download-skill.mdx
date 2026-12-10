@@ -9,7 +9,7 @@ directory. Once installed, the assistant automatically loads the relevant
 chunk of DataHub knowledge based on what you ask, without you having to
 paste docs into a prompt.
 
-We publish **three modular skills** so your assistant only loads what it
+We publish **four modular skills** so your assistant only loads what it
 needs:
 
 | Skill | What it contains | Install when… |
@@ -17,48 +17,55 @@ needs:
 | `datahub-core` | Cross-cutting fundamentals: authentication, installation key, CORS, filtering, includes, pagination, pricing, media URLs, webhooks, idempotency, rate limiting, versioning, environments, error handling. Ships the AuthHub OpenAPI spec. | You are integrating with the DataHub API in any capacity. **Install this one first.** |
 | `datahub-hubs` | Endpoint reference for every hub — ProductHub, OrderHub, CustomerHub, AttributesHub, MediaHub, NotificationHub, TaxHub, SettingsHub, LicenseHub, AuthHub, EventHub, RuleHub. Ships the full OpenAPI 3.0 spec for each hub. | You are calling specific hub endpoints (catalog, orders, customers, attributes, …). |
 | `datahub-storefront` | End-to-end storefront playbook: catalog browsing, PDP, cart & checkout, customer account, post-purchase, variations, tax. | You are building a storefront or B2B portal on top of DataHub. |
+| `datahub-builder` | Native MCP widgets, semantic rich text, responsive spacing, section libraries, live collections and managed forms. | You are designing pages in the Storefront Builder through MCP. |
 
-Each skill is a single `.zip` file attached to the latest GitHub Release of
-the docs repo. The download link below always points at the most recent
+Each skill is a single `.zip` file published by the GitLab skill repository
+to its Generic Package Registry. The download link below always points at the most recent
 build.
 
 ## Download
 
 <Tabs>
   <Tab title="datahub-core">
-    [Download datahub-core.zip](https://github.com/SyncSpider-GmbH/datahub-skills/releases/latest/download/datahub-core.zip)
+    [Download datahub-core.zip](https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-core.zip)
 
     Foundational reference — authentication, filtering, pagination, pricing,
     webhooks, error handling, environments. Pair with `datahub-hubs` for
     endpoint-level detail.
   </Tab>
   <Tab title="datahub-hubs">
-    [Download datahub-hubs.zip](https://github.com/SyncSpider-GmbH/datahub-skills/releases/latest/download/datahub-hubs.zip)
+    [Download datahub-hubs.zip](https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-hubs.zip)
 
     Per-hub endpoint reference plus OpenAPI 3.0 specs. Point your assistant
     at `openapi/<hub>.yaml` for exact request/response shapes.
   </Tab>
   <Tab title="datahub-storefront">
-    [Download datahub-storefront.zip](https://github.com/SyncSpider-GmbH/datahub-skills/releases/latest/download/datahub-storefront.zip)
+    [Download datahub-storefront.zip](https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-storefront.zip)
 
     Storefront integration playbook — covers the exact headers
     (`installation-key`, `x-auth-token`, `session-uuid`, `language-code`),
     pagination, includes, and the cross-hub flows behind cart, checkout, and
     customer account.
   </Tab>
+  <Tab title="datahub-builder">
+    [Download datahub-builder.zip](https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-builder.zip)
+
+    [Design storefront pages](/ai-tools/storefront-builder) with editable native widgets, reusable sections, collections and forms.
+  </Tab>
 </Tabs>
 
 ## Install
 
 The install pattern is the same for every assistant: drop the unzipped skill
-folder into the assistant's `skills/` directory. The assistant picks it up on
-its next launch.
+folder into the assistant's supported skills directory and start a new session.
+Skill discovery depends on the client. The MCP builder schema also returns
+the essential design guidance, so clients can use it without installing a package.
 
 <Tabs>
   <Tab title="Claude Code">
     ```bash
     mkdir -p ~/.claude/skills && cd ~/.claude/skills \
-      && curl -L https://github.com/SyncSpider-GmbH/datahub-skills/releases/latest/download/datahub-core.zip -o datahub-core.zip \
+      && curl -L https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-core.zip -o datahub-core.zip \
       && unzip -o datahub-core.zip && rm datahub-core.zip
     ```
 
@@ -67,7 +74,7 @@ its next launch.
   <Tab title="GitHub Copilot CLI">
     ```bash
     mkdir -p ~/.copilot/skills && cd ~/.copilot/skills \
-      && curl -L https://github.com/SyncSpider-GmbH/datahub-skills/releases/latest/download/datahub-core.zip -o datahub-core.zip \
+      && curl -L https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-core.zip -o datahub-core.zip \
       && unzip -o datahub-core.zip && rm datahub-core.zip
     ```
 
@@ -77,7 +84,7 @@ its next launch.
   <Tab title="Cursor">
     ```bash
     mkdir -p ~/.cursor/skills && cd ~/.cursor/skills \
-      && curl -L https://github.com/SyncSpider-GmbH/datahub-skills/releases/latest/download/datahub-core.zip -o datahub-core.zip \
+      && curl -L https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-core.zip -o datahub-core.zip \
       && unzip -o datahub-core.zip && rm datahub-core.zip
     ```
 
@@ -96,7 +103,7 @@ its next launch.
     plain Markdown plus OpenAPI YAML, so no special tooling is required.
 
     ```bash
-    curl -L https://github.com/SyncSpider-GmbH/datahub-skills/releases/latest/download/datahub-core.zip -o datahub-core.zip
+    curl -L https://gitlab.com/api/v4/projects/sync-spider%2Fdatahub-skills/packages/generic/datahub-skills/latest/datahub-core.zip -o datahub-core.zip
     unzip -o datahub-core.zip -d /path/to/your/assistant/skills/
     rm datahub-core.zip
     ```
@@ -106,18 +113,21 @@ its next launch.
 ## Manual installation (advanced)
 
 Packaged skills are **built and released** from the
-[`datahub-skills`](https://github.com/SyncSpider-GmbH/datahub-skills) repository
+[`datahub-skills`](https://gitlab.com/sync-spider/datahub-skills) repository
 (the wiki repo no longer contains the skill build pipeline).
 
 **Option A — track the skill repo and build locally**
 
 ```bash
-git clone https://github.com/SyncSpider-GmbH/datahub-skills.git
+git clone https://gitlab.com/sync-spider/datahub-skills.git
 cd datahub-skills
+git clone https://gitlab.com/sync-spider/b2bware-documentationai-wiki.git docs-source
 python3 scripts/build-public-skills.py --version dev
+mkdir -p ~/.cursor/skills
 ln -sf "$(pwd)/dist/skills/datahub-core"       ~/.cursor/skills/datahub-core
 ln -sf "$(pwd)/dist/skills/datahub-hubs"       ~/.cursor/skills/datahub-hubs
 ln -sf "$(pwd)/dist/skills/datahub-storefront" ~/.cursor/skills/datahub-storefront
+ln -sf "$(pwd)/dist/skills/datahub-builder"    ~/.cursor/skills/datahub-builder
 ```
 
 **Option B — use the pre-built ZIPs** (same as the [Download](#download) section
@@ -125,12 +135,12 @@ above); no Python checkout required.
 
 ## Versioning
 
-New skill bundles are published as GitHub Releases on
-[`datahub-skills`](https://github.com/SyncSpider-GmbH/datahub-skills/releases),
-typically tagged `skills-vYYYY.MM.DD`. The `/releases/latest/download/` URLs in
-this page always resolve to the newest ZIP, so re-running the install commands
+New skill bundles are published as GitLab packages and releases on
+[`datahub-skills`](https://gitlab.com/sync-spider/datahub-skills/-/releases),
+typically tagged `skills-vYYYY.MM.DD`. The Generic Package URLs using `latest` in
+this page point to the newest published ZIP, so re-running the install commands
 pulls the latest docs snapshot.
 
 If you need a specific historical version, open the
-[Releases page](https://github.com/SyncSpider-GmbH/datahub-skills/releases) and
+[Releases page](https://gitlab.com/sync-spider/datahub-skills/-/releases) and
 download the dated asset directly.

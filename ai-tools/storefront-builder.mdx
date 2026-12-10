@@ -1,0 +1,64 @@
+---
+title: "Design storefront pages with MCP"
+description: "Use native widgets, reusable sections, live collections and managed forms."
+---
+
+Call `get_page_builder_schema` before creating or editing a page. Its `authoring_guidance` contains the current design workflow and `managed_forms` describes the supported form definition.
+
+The server's initialization or discovery instructions point assistants to this workflow. Clients that support MCP prompts can also load `storefront_page_design` on hosted OAuth and API-key connections. Prompts are selected by the client or user. Connecting a server does not install a skill or guarantee that a client loads every prompt or follows the instructions.
+
+## Prepare and reuse
+
+Read the existing page and inspect its theme palette, typography and button presets. Identify the page purpose, primary action, audience and content that must stay.
+
+Search `list_library_sections` for an appropriate section. Read it with `get_library_section` and check its responsive layout, content and data sources. Reuse a matching design with `insert_page_section`.
+
+Save a design with `create_library_section` when it is intended to recur. Give it a descriptive name and useful category. Keep one-off content on the page. Reusable tenant sections may reference a managed form.
+
+## Use native widgets and properties
+
+Compose sections from native text, images, buttons, groups, catalog cards, forms, galleries and the other widgets returned by the schema. Use their properties for layout and appearance.
+
+Use HTML for a requirement the native widgets cannot express and explain the choice. A complete section hidden inside one HTML widget prevents the merchant from editing its individual controls.
+
+Use section padding and maximum width for a consistent page rhythm. Align content to the same grid and use row and column gaps for spacing. Empty paragraphs, repeated line breaks and whitespace are unsuitable layout controls. Use a spacer for an intentional standalone gap.
+
+Set desktop, tablet and mobile placement deliberately. Text and forms can grow, so check clipping, overlaps and reading order. Use absolute positioning for deliberate overlays.
+
+Use theme colours, font roles and button presets consistently. Native style properties include padding, margin, alignment, font size, font weight, line height, foreground/background colours and borders. Retain existing property settings when editing.
+
+## Format rich text semantically
+
+Put formatted prose in `text.props.html`. It remains a native editable text widget. For example, a text widget can contain `<h2>Our service</h2><p>Choose your support.</p><ul><li>Personal advice</li><li>Reliable delivery</li></ul>`.
+
+Use one meaningful page H1 and a logical H2–H5 hierarchy. Account for an H1 already supplied by the template. Use `p`, `ul`, `ol`, `li`, `strong`, `em` and descriptive links as appropriate. Choose heading levels by meaning, then use typography properties for appearance. Card text parts can use paragraph or heading formats.
+
+## Create live collections
+
+Call `get_builder_collection_schema` with `kind: "product"` or `kind: "category"` to discover fields, operators, sort orders and limits.
+
+Call `preview_builder_collection` with product `skus`, `category_slugs`, or a native `collection` rule selection. Place its returned `widget` in a section and set its grid placement. Keep its `catalogCollection` configuration. Choose a grid or carousel, columns per breakpoint and gap.
+
+Use references returned by tools. The native renderer applies storefront visibility, pricing and links. Check how the design behaves when the selection is empty.
+
+## Manage reusable forms
+
+Use `list_storefront_forms` and `get_storefront_form` to find an existing form by exact name. Resolve duplicate names in Admin before selecting one.
+
+Use `create_storefront_form` to save a draft and `update_storefront_form` to edit it. Discover field pickers, choices, layout, completion and notification settings in the live schema. Preserve field codes when renaming or reordering fields.
+
+Publish with `update_storefront_form` and `status: "published"` before placing the returned widget. A global placement uses `formKey` and `formMode: "global"` and follows the current published definition.
+
+A local placement uses `formMode: "local"` with an intentional `formSnapshot`. The managed form continues to own completion, notifications and the submission inbox. Archive an unused form with `status: "archived"`.
+
+## Verify and publish
+
+Read back the saved page. Check heading order, alternative text, links, property settings, collection empty states and form labels at all three breakpoints.
+
+Appending a section preserves the surrounding page. Replacing an existing page through `apply_page_builder_json` requires `mode: "replace"`.
+
+Publish the draft with `publish_builder_version` when publication is requested and verify the storefront result. Structural validation checks document shape and supported values. Visual review establishes whether the design is usable.
+
+## Install the companion skill
+
+The `datahub-builder` skill packages this workflow and the MCP reference for assistants that support Agent Skills. Use [Download AI Skill](/ai-tools/download-skill). Continue calling the live schema after installation so the assistant follows the connected server's current contract.

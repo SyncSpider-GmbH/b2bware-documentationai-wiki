@@ -130,6 +130,14 @@ curl -s -X GET \
 ```
 </Request>
 
+## Event products
+
+To list event products, apply the `commerce_type` filter on ProductHub's `/products` endpoint. The filter also matches event products with schedules still in draft. Add the normal `status` filter when you only need public products.
+
+```text
+GET /api/v1/apps/product-hub/products?filter[commerce_type]=[{"condition":"=","value":"event"}]
+```
+
 ## ProductHub Attribute Filter
 
 ProductHub has a special `attribute` filter that uses the `AttributeFilterRepository` for advanced attribute-based product filtering:

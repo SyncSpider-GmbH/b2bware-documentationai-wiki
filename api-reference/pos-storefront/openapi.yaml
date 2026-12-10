@@ -1,12 +1,17 @@
 openapi: 3.0.0
 info:
   title: PosHub Frontend Session API
-  description: >-
-    POS seller-session API, public installation resources and printer setup.
-    Sales and printing remain online-only.
+  description: Run these seller-session and app-resource requests against the tenant
+    storefront origin. Seller operations use the existing frontend cookie, and writes
+    require a CSRF header. Sales and printing are online.
   version: 1.0.0
 servers:
-  - url: https://api.datahub.syncspider.com
+- url: 'https://{storefrontHost}'
+  description: Storefront for the active tenant.
+  variables:
+    storefrontHost:
+      default: store.example.test
+      description: Hostname used to sign in to the tenant storefront.
 components:
   securitySchemes:
     storefrontSession:
@@ -14,36 +19,35 @@ components:
       in: cookie
       name: storefront_auth_token
 security:
-  - storefrontSession: []
+- storefrontSession: []
 tags:
-  - name: Frontend seller session
-  - name: App installation resources
+- name: Frontend seller session
+- name: App installation resources
 paths:
   /{locale}/pos/api/context:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS context
-      description: >-
-        POS context; use existing authorized frontend seller cookie/session;
-        mutations require CSRF. Includes model-specific hardware_profiles,
-        tablet_transports and setup_guides.
+      description: POS context; use existing authorized frontend seller cookie/session;
+        mutations require CSRF. Includes model-specific hardware_profiles, tablet_transports
+        and setup_guides.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -52,56 +56,134 @@ paths:
   /{locale}/pos/api/catalog:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS catalog
-      description: >-
-        POS catalog; use existing authorized frontend seller cookie/session;
+      description: POS catalog; use existing authorized frontend seller cookie/session;
         mutations require CSRF.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - &id006
+        name: register_id
+        in: query
+        required: true
+        schema: &id001
+          type: integer
+          minimum: 1
+      - name: variant_mode
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - grouped
+          - expanded
+          default: grouped
+      - name: buyer_kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - walk_in
+          - company
+          - customer
+      - name: buyer_id
+        in: query
+        required: false
+        schema: *id001
+      - name: category_id
+        in: query
+        required: false
+        schema: *id001
+      - name: parent
+        in: query
+        required: false
+        schema: *id001
+      - name: q
+        in: query
+        required: false
+        schema: &id002
+          type: string
+      - &id019
+        name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 60
+          default: 24
       responses:
         '200':
-          description: Successful response
+          description: Buyer-visible products with tenant prices and localized variant
+            labels.
           content:
-            application/json: {}
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: *id001
+                        name: *id002
+                        sku: *id002
+                        product_type: *id002
+                        image: *id002
+                        price:
+                          type: number
+                        needs_variant: &id007
+                          type: boolean
+                        variant_label: *id002
+                  total:
+                    type: integer
+                    minimum: 0
+                  current_page: *id001
+                  total_pages: *id001
+                  per_page: *id001
+        '422':
+          description: Invalid variant display mode.
   /{locale}/pos/api/categories:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS categories
-      description: >-
-        POS categories; use existing authorized frontend seller cookie/session;
+      description: POS categories; use existing authorized frontend seller cookie/session;
         mutations require CSRF.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -110,27 +192,26 @@ paths:
   /{locale}/pos/api/directory:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS directory
-      description: >-
-        POS directory; use existing authorized frontend seller cookie/session;
+      description: POS directory; use existing authorized frontend seller cookie/session;
         mutations require CSRF.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -139,27 +220,26 @@ paths:
   /{locale}/pos/api/addresses:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS addresses
-      description: >-
-        POS addresses; use existing authorized frontend seller cookie/session;
+      description: POS addresses; use existing authorized frontend seller cookie/session;
         mutations require CSRF.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -168,27 +248,26 @@ paths:
   /{locale}/pos/api/tickets:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS tickets
-      description: >-
-        POS tickets; use existing authorized frontend seller cookie/session;
+      description: POS tickets; use existing authorized frontend seller cookie/session;
         mutations require CSRF.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -196,11 +275,10 @@ paths:
             application/json: {}
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST tickets
-      description: >-
-        POS POST tickets; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST tickets; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -209,26 +287,26 @@ paths:
               example:
                 register_id: 1
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -237,32 +315,31 @@ paths:
   /{locale}/pos/api/tickets/{uuid}:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS GET tickets/{uuid}
-      description: >-
-        POS GET tickets/{uuid}; use existing authorized frontend seller
+      description: POS GET tickets/{uuid}; use existing authorized frontend seller
         cookie/session; mutations require CSRF.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -270,10 +347,9 @@ paths:
             application/json: {}
     put:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS PUT tickets/{uuid}
-      description: >-
-        POS PUT tickets/{uuid}; use existing authorized frontend seller
+      description: POS PUT tickets/{uuid}; use existing authorized frontend seller
         cookie/session; mutations require CSRF.
       requestBody:
         content:
@@ -285,34 +361,34 @@ paths:
                 buyer:
                   kind: walk_in
                 lines:
-                  - product_id: 1
-                    quantity: 1
+                - product_id: 1
+                  quantity: 1
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -321,45 +397,62 @@ paths:
   /{locale}/pos/api/tickets/{uuid}/quote:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST tickets/{uuid}/quote
-      description: >-
-        POS POST tickets/{uuid}/quote; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST tickets/{uuid}/quote; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
-              example:
-                version: 2
-                payment_kind: cash
+              properties:
+                version: *id001
+                payment_kind: &id003
+                  type: string
+                  enum:
+                  - cash
+                  - card_demo
+                  - external_card
+                  - mixed
+              required:
+              - version
+              - payment_kind
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+        required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
       responses:
         '200':
           description: Successful response
@@ -368,48 +461,79 @@ paths:
   /{locale}/pos/api/tickets/{uuid}/complete:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST tickets/{uuid}/complete
-      description: >-
-        POS POST tickets/{uuid}/complete; use existing authorized frontend
-        seller cookie/session; mutations require CSRF.
+      description: Complete a current server quote. Cash and mixed payments require
+        tendered. External card and mixed payments require card amount, type and opaque
+        terminal reference. Card simulation creates an unpaid ordinary order.
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
-              example:
-                version: 3
-                payment_kind: cash
-                quote_hash: >-
-                  0000000000000000000000000000000000000000000000000000000000000000
-                tendered: 20
+              properties:
+                version: *id001
+                payment_kind: *id003
+                quote_hash:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                tendered: &id014
+                  type: number
+                  minimum: 0
+                  maximum: 100000000
+                card_amount: &id015
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+                  maximum: 100000000
+                card_type: &id016
+                  type: string
+                  enum:
+                  - debitcard
+                  - creditcard
+                card_reference: &id017
+                  type: string
+                  description: Opaque transaction reference from the external terminal.
+              required:
+              - version
+              - payment_kind
+              - quote_hash
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+        required: true
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
       responses:
         '200':
           description: Successful response
@@ -418,11 +542,10 @@ paths:
   /{locale}/pos/api/tickets/{uuid}/discard:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST tickets/{uuid}/discard
-      description: >-
-        POS POST tickets/{uuid}/discard; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST tickets/{uuid}/discard; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -431,31 +554,31 @@ paths:
               example:
                 version: 1
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -464,11 +587,10 @@ paths:
   /{locale}/pos/api/tickets/{uuid}/recover:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST tickets/{uuid}/recover
-      description: >-
-        POS POST tickets/{uuid}/recover; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST tickets/{uuid}/recover; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -476,31 +598,31 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -509,32 +631,31 @@ paths:
   /{locale}/pos/api/tickets/{uuid}/receipt:
     get:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS GET tickets/{uuid}/receipt
-      description: >-
-        POS GET tickets/{uuid}/receipt; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS GET tickets/{uuid}/receipt; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -543,11 +664,10 @@ paths:
   /{locale}/pos/api/tickets/{uuid}/print:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST tickets/{uuid}/print
-      description: >-
-        POS POST tickets/{uuid}/print; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST tickets/{uuid}/print; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -556,31 +676,31 @@ paths:
               example:
                 copy: false
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -589,11 +709,10 @@ paths:
   /{locale}/pos/api/customers:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST customers
-      description: >-
-        POS POST customers; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST customers; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -604,26 +723,26 @@ paths:
                 last_name: Buyer
                 email: buyer@example.test
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -632,11 +751,10 @@ paths:
   /{locale}/pos/api/companies:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST companies
-      description: >-
-        POS POST companies; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST companies; use existing authorized frontend seller cookie/session;
+        mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -645,26 +763,26 @@ paths:
               example:
                 name: Example company
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -673,10 +791,9 @@ paths:
   /{locale}/pos/api/devices/{id}/test:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST devices/{id}/test
-      description: >-
-        POS POST devices/{id}/test; use existing authorized frontend seller
+      description: POS POST devices/{id}/test; use existing authorized frontend seller
         cookie/session; mutations require CSRF.
       requestBody:
         content:
@@ -685,31 +802,31 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -718,11 +835,10 @@ paths:
   /{locale}/pos/api/devices/{id}/drawer:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST devices/{id}/drawer
-      description: >-
-        POS POST devices/{id}/drawer; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST devices/{id}/drawer; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -730,31 +846,31 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: id
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: id
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -763,13 +879,12 @@ paths:
   /{locale}/pos/api/print-jobs/{uuid}/claim:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST print-jobs/{uuid}/claim
-      description: >-
-        POS POST print-jobs/{uuid}/claim; use existing authorized frontend
-        seller cookie/session; mutations require CSRF. Returns transport plus qz
-        or webprnt server-authorized payload. Only queued local-transport jobs
-        can be claimed; do not redispatch after ambiguous results.
+      description: POS POST print-jobs/{uuid}/claim; use existing authorized frontend
+        seller cookie/session; mutations require CSRF. Returns transport plus qz or
+        webprnt server-authorized payload. Only queued local-transport jobs can be
+        claimed; do not redispatch after ambiguous results.
       requestBody:
         content:
           application/json:
@@ -777,31 +892,31 @@ paths:
               type: object
               example: {}
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -810,11 +925,10 @@ paths:
   /{locale}/pos/api/print-jobs/{uuid}/sign:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST print-jobs/{uuid}/sign
-      description: >-
-        POS POST print-jobs/{uuid}/sign; use existing authorized frontend seller
-        cookie/session; mutations require CSRF.
+      description: POS POST print-jobs/{uuid}/sign; use existing authorized frontend
+        seller cookie/session; mutations require CSRF.
       requestBody:
         content:
           application/json:
@@ -823,34 +937,33 @@ paths:
               example:
                 claim_token: job claim
                 message: authorized SDK JSON preimage
-                digest: >-
-                  0000000000000000000000000000000000000000000000000000000000000000
+                digest: '0000000000000000000000000000000000000000000000000000000000000000'
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -859,10 +972,9 @@ paths:
   /{locale}/pos/api/print-jobs/{uuid}/result:
     post:
       tags:
-        - Frontend seller session
+      - Frontend seller session
       summary: POS POST print-jobs/{uuid}/result
-      description: >-
-        POS POST print-jobs/{uuid}/result; use existing authorized frontend
+      description: POS POST print-jobs/{uuid}/result; use existing authorized frontend
         seller cookie/session; mutations require CSRF.
       requestBody:
         content:
@@ -873,31 +985,31 @@ paths:
                 claim_token: job claim
                 state: submitted
       parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: X-CSRF-TOKEN
-          in: header
-          schema:
-            type: string
-          example: '{{csrf_token}}'
-        - name: Content-Type
-          in: header
-          schema:
-            type: string
-          example: application/json
-        - name: locale
-          in: path
-          schema:
-            type: string
-          required: true
-        - name: uuid
-          in: path
-          schema:
-            type: string
-          required: true
+      - name: Accept
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: X-CSRF-TOKEN
+        in: header
+        schema:
+          type: string
+        example: '{{csrf_token}}'
+      - name: Content-Type
+        in: header
+        schema:
+          type: string
+        example: application/json
+      - name: locale
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: uuid
+        in: path
+        schema:
+          type: string
+        required: true
       responses:
         '200':
           description: Successful response
@@ -912,7 +1024,7 @@ paths:
       - name: locale
         in: query
         required: false
-        schema: &id002
+        schema: &id005
           type: string
           pattern: ^[a-z]{2,3}(-[a-z0-9]{2,8})?$
           example: en-us
@@ -960,9 +1072,9 @@ paths:
                           type: string
                         purpose:
                           type: string
-        '404': &id001
-          description: POS is not installed, resource is unavailable or the locale is
-            invalid.
+        '404': &id004
+          description: POS is not installed, resource is unavailable or the locale
+            is invalid.
           content:
             application/json:
               schema:
@@ -977,15 +1089,15 @@ paths:
       security: []
       responses:
         '302':
-          description: Redirect to the preferred localized POS page. No arbitrary query
-            parameters are forwarded.
+          description: Redirect to the preferred localized POS page. No arbitrary
+            query parameters are forwarded.
           headers:
             Location:
               required: true
               schema:
                 type: string
                 example: /en-us/pos
-        '404': *id001
+        '404': *id004
   /_pos/service-worker.js:
     get:
       tags:
@@ -995,7 +1107,7 @@ paths:
       - name: locale
         in: query
         required: true
-        schema: *id002
+        schema: *id005
         description: Localized POS start/scope; the manifest app id is locale-independent.
       responses:
         '200':
@@ -1013,7 +1125,7 @@ paths:
               schema:
                 type: string
                 example: no-store
-        '404': *id001
+        '404': *id004
   /_pos/assets/pos-platform.js:
     get:
       tags:
@@ -1026,7 +1138,7 @@ paths:
             application/javascript:
               schema:
                 type: string
-        '404': *id001
+        '404': *id004
   /_pos/assets/icon-192.png:
     get:
       tags:
@@ -1040,7 +1152,7 @@ paths:
               schema:
                 type: string
                 format: binary
-        '404': *id001
+        '404': *id004
   /_pos/assets/icon-512.png:
     get:
       tags:
@@ -1054,4 +1166,938 @@ paths:
               schema:
                 type: string
                 format: binary
-        '404': *id001
+        '404': *id004
+  /{locale}/pos/api/checks:
+    get:
+      tags:
+      - Frontend seller session
+      summary: List tables and open checks
+      description: List enabled tables and current checks visible to the seller.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - *id006
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200':
+          description: Available tables and open checks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      tables:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: *id001
+                            name: *id002
+                            check_uuid:
+                              type: string
+                              format: uuid
+                              nullable: true
+                      checks:
+                        type: array
+                        items: &id008
+                          type: object
+                          properties:
+                            uuid: &id009
+                              type: string
+                              format: uuid
+                            register_id: *id001
+                            reference: *id002
+                            version: *id001
+                            state: *id002
+                            currency_code: *id002
+                            lines:
+                              type: array
+                              items:
+                                type: object
+                            total_minor:
+                              type: integer
+                            remaining_minor:
+                              type: integer
+                            total_is_estimate: *id007
+                            payments:
+                              type: array
+                              items:
+                                type: object
+                            kitchen_jobs:
+                              type: array
+                              items:
+                                type: object
+                            can_cancel: *id007
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+    post:
+      tags:
+      - Frontend seller session
+      summary: Open or resume a check
+      description: Provide a table for table service or omit it for an open order.
+        Reuse the request UUID when retrying.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': &id010
+          description: Current check with quantities, payments and kitchen status.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: *id008
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                register_id: *id001
+                table_id:
+                  type: integer
+                  minimum: 1
+                  nullable: true
+                request_id: *id009
+                ticket_uuid:
+                  type: string
+                  format: uuid
+                  nullable: true
+              required:
+              - register_id
+              - request_id
+  /{locale}/pos/api/checks/{uuid}:
+    get:
+      tags:
+      - Frontend seller session
+      summary: Read a check
+      description: Read the current version, remaining amounts and kitchen state.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id010
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+    put:
+      tags:
+      - Frontend seller session
+      summary: Update an open check
+      description: Save the full current-version line list. Retain the line ID when
+        changing a saved line.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id010
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version: *id001
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: *id009
+                      product_id: *id001
+                      quantity:
+                        type: integer
+                        minimum: 1
+                        maximum: 100000
+                      note:
+                        type: string
+                        maxLength: 160
+                        nullable: true
+                    required:
+                    - product_id
+                    - quantity
+                  maxItems: 200
+              required:
+              - version
+              - lines
+  /{locale}/pos/api/checks/{uuid}/cancel:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Cancel an open check
+      description: The check must have no payment history. Resolve open kitchen jobs
+        and send outstanding corrections first.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id010
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version: *id001
+              required:
+              - version
+  /{locale}/pos/api/tickets/{uuid}/kitchen:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Send a ticket to the kitchen
+      description: Queue unsent quantities from a draft ticket or request a correction
+        for decreases. Reuse the request UUID when retrying.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200':
+          description: Queued kitchen job.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody: &id011
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version: *id001
+                request_id: *id009
+                correction:
+                  type: boolean
+                  default: false
+              required:
+              - version
+              - request_id
+  /{locale}/pos/api/checks/{uuid}/kitchen:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Send a check to the kitchen
+      description: Queue unsent quantities from an open check or request a correction
+        for decreases. Reuse the request UUID when retrying.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id010
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody: *id011
+  /{locale}/pos/api/checks/{uuid}/kitchen/{job_uuid}/resolve:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Resolve an uncertain kitchen dispatch
+      description: After checking the printer, record the observed result. Requires
+        kitchen print management access.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: job_uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id010
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                state:
+                  type: string
+                  enum:
+                  - confirmed
+                  - failed
+                reason:
+                  type: string
+                  maxLength: 200
+              required:
+              - state
+              - reason
+  /{locale}/pos/api/checks/{uuid}/kitchen/{job_uuid}/reprint:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Queue a marked kitchen copy
+      description: A resolved original job can be reprinted with kitchen print management
+        access.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: job_uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id010
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request_id: *id009
+              required:
+              - request_id
+  /{locale}/pos/api/checks/{uuid}/payments:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Reserve a check payment
+      description: Reserve before taking tender. Supply items only for items mode
+        and amount_minor only for amount mode. Remaining mode reserves the outstanding
+        balance.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': &id013
+          description: Current check and the result of the related payment action.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: *id008
+                  payment:
+                    type: object
+                    properties:
+                      id: *id009
+                      state: *id002
+                      amount_minor:
+                        type: integer
+                      payment_kind: &id012
+                        type: string
+                        enum:
+                        - cash
+                        - external_card
+                        - mixed
+                      receipt_ready: *id007
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request_id: *id009
+                version: *id001
+                mode:
+                  type: string
+                  enum:
+                  - items
+                  - amount
+                  - remaining
+                payment_kind: *id012
+                amount_minor:
+                  type: integer
+                  minimum: 1
+                  maximum: 10000000000
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      line_id: *id009
+                      quantity:
+                        type: integer
+                        minimum: 1
+                        maximum: 100000
+                    required:
+                    - line_id
+                    - quantity
+                  minItems: 1
+                  maxItems: 200
+              required:
+              - request_id
+              - version
+              - mode
+              - payment_kind
+  /{locale}/pos/api/checks/{uuid}/payments/{payment}/confirm:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Confirm a check payment
+      description: Record cash tender or the confirmed external terminal payment.
+        Mixed tender requires both.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: payment
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id013
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id018
+                tendered: *id014
+                card_amount: *id015
+                card_type: *id016
+                card_reference: *id017
+  /{locale}/pos/api/checks/{uuid}/payments/{payment}/recover:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Recover a check payment
+      description: Resume the original reservation after an interruption. Reuse the
+        original tender details when needed.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: payment
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id013
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id018
+  /{locale}/pos/api/checks/{uuid}/payments/{payment}/cancel:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Cancel a payment reservation
+      description: Release a reservation that has no recorded tender.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: payment
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id013
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+  /{locale}/pos/api/checks/{uuid}/payments/{payment}/refund:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Reverse a confirmed check payment
+      description: For card tender, reserve the reversal first. Confirm the external
+        terminal refund with its opaque reference and the same request UUID.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: payment
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-POS-Station
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the seller’s assigned station when required.
+      responses:
+        '200': *id013
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request_id: *id009
+                reserve: *id007
+                card_reference: *id017
+              required:
+              - request_id
+  /{locale}/pos/api/receipts:
+    get:
+      tags:
+      - Frontend seller session
+      summary: List the seller’s fiscal and check-payment receipts
+      description: Returns completed receipts belonging to the signed-in seller on
+        the selected register.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - *id006
+      - *id019
+      responses:
+        '200':
+          description: Receipts ordered newest first, with 25 items per page.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        uuid: *id009
+                        kind: *id002
+                        number: *id002
+                        timestamp: *id002
+                        amount_minor:
+                          type: integer
+                        currency_code: *id002
+                        has_card: *id007
+                        reversal_state:
+                          type: string
+                          nullable: true
+                        is_check_payment: *id007
+                        check_uuid:
+                          type: string
+                          format: uuid
+                          nullable: true
+                  current_page: *id001
+                  total_pages: *id001
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+  /{locale}/pos/api/tickets/{uuid}/refund:
+    post:
+      tags:
+      - Frontend seller session
+      summary: Reverse a fiscal sale
+      description: For card payments, reserve first and then confirm the external
+        refund with its opaque terminal reference. Cash-only reversals can be confirmed
+        directly.
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema: *id002
+      - name: uuid
+        in: path
+        required: true
+        schema: *id009
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Reversal ticket.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '403':
+          description: The seller session or assigned station lacks access for this
+            action.
+        '404':
+          description: The requested resource is unavailable to this seller.
+        '409':
+          description: Version, state or request identity conflict. Read the current
+            record before retrying.
+        '422':
+          description: The request does not meet the action requirements.
+        '201':
+          description: New reversal reservation.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reserve: *id007
+                card_reference:
+                  type: string
+                  description: Opaque transaction reference from the external terminal.
+                  nullable: true
+  /_pos/assets/pos-hospitality.js:
+    get:
+      tags:
+      - App installation resources
+      summary: POS hospitality browser module
+      security: []
+      responses:
+        '200':
+          description: Public browser script for an installed POS.
+          content:
+            application/javascript:
+              schema: *id002
+        '404':
+          description: POS is not installed or the asset is unavailable.

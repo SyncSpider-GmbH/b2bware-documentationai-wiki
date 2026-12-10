@@ -368,6 +368,10 @@
                   {
                     "title": "Store Setup",
                     "path": "user-guide/store-setup/overview"
+                  },
+                  {
+                    "title": "SEO",
+                    "path": "user-guide/store-setup/seo"
                   }
                 ]
               },
@@ -560,6 +564,11 @@
                     "icon": "shopping-cart"
                   },
                   {
+                    "title": "TicketingHub",
+                    "path": "hubs/ticketing-hub",
+                    "icon": "ticket"
+                  },
+                  {
                     "title": "CustomerHub",
                     "path": "hubs/customer-hub",
                     "icon": "users"
@@ -673,6 +682,16 @@
                     "title": "Customer SKU module",
                     "path": "hubs/customer-sku-module",
                     "icon": "barcode"
+                  },
+                  {
+                    "title": "Box Pricing module",
+                    "path": "hubs/box-pricing-module",
+                    "icon": "boxes-stacked"
+                  },
+                  {
+                    "title": "API Pricing",
+                    "path": "hubs/api-pricing-module",
+                    "icon": "chart-line"
                   },
                   {
                     "title": "DTOneHub",
@@ -914,6 +933,12 @@
                 "pages": []
               },
               {
+                "group": "TicketingHub",
+                "icon": "ticket",
+                "openapi": "api-reference/ticketing-hub/openapi.yaml",
+                "pages": []
+              },
+              {
                 "group": "CustomerHub",
                 "icon": "users",
                 "openapi": "api-reference/customer-hub/openapi.yaml",
@@ -1043,6 +1068,12 @@
                 "group": "Mesonic real-time pricing",
                 "icon": "chart-line",
                 "openapi": "api-reference/mesonic-dataflow-real-time-pricing/openapi.yaml",
+                "pages": []
+              },
+              {
+                "group": "API Pricing",
+                "icon": "chart-line",
+                "openapi": "api-reference/api-pricing-module/openapi.yaml",
                 "pages": []
               },
               {
@@ -1213,6 +1244,11 @@
                     "title": "MCP Server",
                     "path": "ai-tools/mcp-server",
                     "icon": "server"
+                  },
+                  {
+                    "title": "Design storefront pages",
+                    "path": "ai-tools/storefront-builder",
+                    "icon": "paintbrush"
                   }
                 ]
               },
@@ -1280,7 +1316,7 @@
                     "icon": "home"
                   },
                   {
-                    "title": "Wie B2Bware zusammenh\u00e4ngt",
+                    "title": "Wie B2Bware zusammenhängt",
                     "path": "de/user-guide/how-b2bware-fits-together"
                   }
                 ]
@@ -1290,7 +1326,7 @@
                 "icon": "box",
                 "pages": [
                   {
-                    "title": "Products \u00dcbersicht",
+                    "title": "Products Übersicht",
                     "path": "de/user-guide/products/overview",
                     "icon": "layout-grid"
                   },
@@ -1339,7 +1375,7 @@
                 "group": "Attributes",
                 "pages": [
                   {
-                    "title": "Attributes \u2014 \u00dcberblick",
+                    "title": "Attributes — Überblick",
                     "path": "de/user-guide/attributes/overview"
                   },
                   {
@@ -1361,7 +1397,7 @@
                 "icon": "plug",
                 "pages": [
                   {
-                    "title": "Integrationen \u00dcbersicht",
+                    "title": "Integrationen Übersicht",
                     "path": "de/user-guide/integrations/overview",
                     "icon": "list"
                   },
@@ -1374,7 +1410,7 @@
                     "path": "de/user-guide/integrations/mapping-and-filters"
                   },
                   {
-                    "title": "Sync-L\u00e4ufe",
+                    "title": "Sync-Läufe",
                     "path": "de/user-guide/integrations/sync-runs"
                   },
                   {
@@ -1388,7 +1424,7 @@
                 "icon": "users",
                 "pages": [
                   {
-                    "title": "Customers \u2014 \u00dcberblick",
+                    "title": "Customers — Überblick",
                     "path": "de/user-guide/customers/overview",
                     "icon": "list"
                   },
@@ -1414,7 +1450,7 @@
                 "group": "Orders",
                 "pages": [
                   {
-                    "title": "Orders \u2014 \u00dcberblick",
+                    "title": "Orders — Überblick",
                     "path": "de/user-guide/orders/overview"
                   },
                   {
@@ -1436,7 +1472,7 @@
                 "icon": "percent",
                 "pages": [
                   {
-                    "title": "Rules \u2014 \u00dcberblick",
+                    "title": "Rules — Überblick",
                     "path": "de/user-guide/rules/overview",
                     "icon": "layout-grid"
                   },
@@ -1471,7 +1507,7 @@
                 "icon": "image",
                 "pages": [
                   {
-                    "title": "Media \u2014 \u00dcberblick",
+                    "title": "Media — Überblick",
                     "path": "de/user-guide/media/overview"
                   }
                 ]
@@ -1481,7 +1517,7 @@
                 "icon": "bell",
                 "pages": [
                   {
-                    "title": "Notifications \u2014 \u00dcberblick",
+                    "title": "Notifications — Überblick",
                     "path": "de/user-guide/notifications/overview"
                   },
                   {
@@ -1495,7 +1531,7 @@
                 "icon": "percent",
                 "pages": [
                   {
-                    "title": "Tax \u2014 \u00dcberblick",
+                    "title": "Tax — Überblick",
                     "path": "de/user-guide/tax/overview"
                   }
                 ]
@@ -1505,7 +1541,7 @@
                 "icon": "file-text",
                 "pages": [
                   {
-                    "title": "Invoices \u2014 \u00dcberblick",
+                    "title": "Invoices — Überblick",
                     "path": "de/user-guide/invoices/overview"
                   }
                 ]
@@ -1515,7 +1551,7 @@
                 "icon": "gift",
                 "pages": [
                   {
-                    "title": "Loyalty \u2014 \u00dcberblick",
+                    "title": "Loyalty — Überblick",
                     "path": "de/user-guide/loyalty/overview"
                   }
                 ]
@@ -1525,7 +1561,7 @@
                 "icon": "key",
                 "pages": [
                   {
-                    "title": "Licenses \u2014 \u00dcberblick",
+                    "title": "Licenses — Überblick",
                     "path": "de/user-guide/licenses/overview"
                   }
                 ]
@@ -1535,7 +1571,7 @@
                 "icon": "truck",
                 "pages": [
                   {
-                    "title": "Procurement \u2014 \u00dcberblick",
+                    "title": "Procurement — Überblick",
                     "path": "de/user-guide/procurement/overview"
                   }
                 ]
@@ -1545,7 +1581,7 @@
                 "icon": "landmark",
                 "pages": [
                   {
-                    "title": "Accounting \u2014 \u00dcberblick",
+                    "title": "Accounting — Überblick",
                     "path": "de/user-guide/accounting/overview"
                   }
                 ]
@@ -1555,7 +1591,7 @@
                 "icon": "warehouse",
                 "pages": [
                   {
-                    "title": "Stock Movements \u2014 \u00dcberblick",
+                    "title": "Stock Movements — Überblick",
                     "path": "de/user-guide/stock-movements/overview"
                   }
                 ]
@@ -1565,7 +1601,7 @@
                 "icon": "layout-template",
                 "pages": [
                   {
-                    "title": "Storefront Builder \u2014 \u00dcberblick",
+                    "title": "Storefront Builder — Überblick",
                     "path": "de/user-guide/storefront-builder/overview"
                   }
                 ]
@@ -1575,7 +1611,7 @@
                 "icon": "zap",
                 "pages": [
                   {
-                    "title": "Automation Hub \u2014 \u00dcberblick",
+                    "title": "Automation Hub — Überblick",
                     "path": "de/user-guide/automation/overview"
                   }
                 ]
@@ -1585,7 +1621,7 @@
                 "icon": "webhook",
                 "pages": [
                   {
-                    "title": "Event Hub \u2014 \u00dcberblick",
+                    "title": "Event Hub — Überblick",
                     "path": "de/user-guide/events/overview"
                   }
                 ]
@@ -1595,8 +1631,12 @@
                 "icon": "store",
                 "pages": [
                   {
-                    "title": "Store Setup \u2014 \u00dcberblick",
+                    "title": "Store Setup — Überblick",
                     "path": "de/user-guide/store-setup/overview"
+                  },
+                  {
+                    "title": "SEO",
+                    "path": "de/user-guide/store-setup/seo"
                   }
                 ]
               },
@@ -1605,7 +1645,7 @@
                 "icon": "smartphone",
                 "pages": [
                   {
-                    "title": "Mobile App \u2014 \u00dcberblick",
+                    "title": "Mobile App — Überblick",
                     "path": "de/user-guide/mobile-app/overview"
                   }
                 ]
@@ -1615,7 +1655,7 @@
                 "icon": "arrow-up-down",
                 "pages": [
                   {
-                    "title": "Import / Export \u2014 \u00dcberblick",
+                    "title": "Import / Export — Überblick",
                     "path": "de/user-guide/import-export/overview"
                   }
                 ]
@@ -1625,7 +1665,7 @@
                 "icon": "settings",
                 "pages": [
                   {
-                    "title": "Einstellungen \u2014 \u00dcberblick",
+                    "title": "Einstellungen — Überblick",
                     "path": "de/user-guide/settings/overview"
                   }
                 ]

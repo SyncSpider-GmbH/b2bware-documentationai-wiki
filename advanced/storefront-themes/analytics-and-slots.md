@@ -31,7 +31,7 @@ It is a **safe no-op** when the store has configured no tracking — it emits no
 
 The platform pushes standard [GA4 e-commerce](https://developers.google.com/analytics/devguides/collection/ga4/ecommerce?client_type=gtm) events to the `dataLayer` for you — a theme assembles **none** of them, so any GTM / GA4 tag or Google Ads conversion works out of the box.
 
-- **Browsing events** fire automatically as the visitor moves through the store: `view_item_list` (catalog + category listings), `view_item` (product page), `view_cart` (cart page) and `begin_checkout` (checkout page). Each carries the relevant products as GA4 `items`.
+- **Browsing events** fire automatically as the visitor moves through the store: `view_item_list` (catalog + category listings), `view_item` (product page), `view_cart` (cart page) and `begin_checkout` (checkout page). Each carries the relevant products as GA4 `items`. Empty carts emit no `view_cart` or `begin_checkout` event and do not reuse products from a previous page.
 - **Interaction events** fire as the visitor acts: `add_to_cart` and `remove_from_cart` ride the cart AJAX runtime, so the default add / remove forms need no extra markup; `select_item` fires when a product in a list is clicked (see the opt-in hook below).
 - **`purchase`** — the conversion Google Ads needs. It is pushed **exactly once** on the order-confirmation page after checkout (works for logged-in customers and guests, and survives the payment-provider round-trip). It **never re-fires** on refresh or when the order is viewed again later, so revenue is never double-counted. It carries the order id, value, tax, shipping, currency and line items.
 - **Item fields.** Every product in an event's `items` array carries `item_id` (SKU, falling back to the id), `item_name`, `price` and `quantity`, plus — when the data exists — `item_category` (the product's primary category), `item_variant` (a configurable product's chosen options, e.g. `Red / XL`) and `item_brand`. **Brand** is read from a product attribute: the store owner names it in the admin (the `item_brand_attribute` setting), and the platform otherwise falls back to an attribute whose code is `brand` or `manufacturer`. You wire none of this — the platform fills the fields from the catalog.
@@ -115,15 +115,23 @@ The bundled default theme already places every slot, so a fresh theme (or one th
 | --- | --- | --- |
 | `product.card.meta` | Product card, under the SKU (catalog / category listing) | `$product`, `$store`, `$locale`, … |
 | `product.detail.meta` | Product detail page, under the SKU | `$product`, `$store`, `$locale`, … |
+| `account.dashboard` | Signed-in customer account overview | Optional contributions for the signed-in customer, including TicketingHub waiting-list offers |
+| `product.purchase.fields` | Inside the product page's `cart-add` form (after the quantity) and the variant table's `cart-bulk-add` form (above the submit) | `$product`, `$selectedVariant`, `$store`, `$locale`, … |
 | `cart.line.meta` | Cart line item, under the SKU | `$line` (the cart line array), `$store`, … |
 | `order.line.meta` | Account order detail, in the SKU cell | `$item` (the order line model), `$store`, … |
 | `account.nav` | Account sidebar, above the sign-out separator | `$active` (the current section key), `$store`, … |
 
 A module receives the surrounding surface's variables plus whatever it computes itself, so its override blade can read e.g. `$product` or `$line` directly.
 
+`product.purchase.fields` is where a module collects purchase-time input (for example Individual Options: engraving text, print position). Keep the slot **inside** both cart forms: the module renders its fields and one hidden `configuration` input, never a `<form>` of its own, and the theme's normal add-to-cart submit posts them. A theme without this slot cannot sell products that require options: adding one returns the server message "Please choose the options for this product before adding it to the cart." Product cards must not quick-add such products — the default theme shows **Choose options** for every id in `$configurationRequiredProductIds` and links to the product page.
+
 `account.nav` is the one slot a module uses to add a **page** rather than a detail: it contributes the sidebar link, and registers the page itself through `StorefrontRoutes::extendAccount()` so the route inherits the tenant host, the locale prefix and the signed-in-customer guard. A module entry is expected to match the theme's own nav links, and reads `$active` to know whether it is the current section — see McpHub's `storefront/account-nav.blade.php` for the shape.
 
 ### Owner-authored content slots
+
+Owner content resolves current page + current locale, current page + no locale, `global` + current locale, then `global` + no locale. Global fallback also applies to page-declared slots. A `content-top` record published under `global` can appear on every page declaring that key. Use the exact scanned page key for template-specific content, including `__content-listing`, `__content-detail` and `__custom-page`.
+
+Content templates share slot content across their routable content types. The Theme Pages editor lets you select a preview type and opens its actual listing URL or a public example entry. Preview selection does not change slot scope. CMS pages are edited individually through Pages; their shared shell is hidden from Theme Pages.
 
 Besides module contributions, a slot also renders any CMS content a shop manager has assigned to its key in the admin block builder (for the current tenant + locale). Slots are discovered automatically by scanning `@storefrontSlot('key')` across the theme's blades — that scan is the source of truth, so `theme.json`'s `"slots"` map is informational only. The bundled theme gives **every** editable page a consistent pair of owner regions plus a few page-specific zones, which powers the admin "Theme Pages" area:
 
@@ -169,9 +177,9 @@ When a slot sits inside a loop or a record surface (a product card, a product de
 ])
 ```
 
-- The outer argument is a PHP assoc array (the Blade equivalent of a JS object). **v1 only recognises `context`**; unknown top-level keys are ignored so future options can land without breaking themes.
+- The outer argument is a PHP assoc array (the Blade equivalent of a JS object). Supported top-level keys are `context` for data bindings and `menu` for menu-position metadata; other keys are ignored.
 - Inside `context`, key = the Blade variable already in scope (`$product`), value = the field-catalog schema key (`product`, `category`, `order`, `store`, `me`, `cart`). Shorthand `'product'` (list form) means schema = variable name.
-- Runtime rendering is unchanged — surrounding view data is still captured via `get_defined_vars()`. The config is metadata for the Theme Editor only.
+- The `context` declaration only describes Theme Editor bindings; it does not change the view data available to the slot. Menu-position metadata has separate rendering behavior, including the `fallback_key` behavior described below.
 - An undeclared slot simply offers no slot context in the picker (page-level context like `me` / `cart` / `store` still applies).
 
 The default theme declares product context on `product.card.meta` and `product.detail.meta`.
@@ -190,10 +198,23 @@ The same authoring rules apply to these override files as to any other theme bla
 
 ---
 
+## Menu-capable theme positions
+
+Storefront Builder → Menus → Menu positions assigns reusable navigation to actual slots. Declare a literal `menu` object in the slot configuration, alongside optional `context`:
+
+```blade
+@startStorefrontSlot('header.navigation', ['menu' => ['label' => 'Main navigation', 'orientation' => 'horizontal', 'depth' => 3]])
+    @include('partials.nav')
+@endStorefrontSlot
+```
+
+Use literal metadata values. Orientation is horizontal or vertical; depth is 1–6. Optional `parent_slot` identifies a region whose replacement shadows this position. Optional `fallback_key` inherits a different menu position when this slot has no eligible owner document. Both are literal slot keys. The metadata decorates real declarations; `theme.json` remains informational. Uploaded themes are scanned through effective inherited page/layout/includes so partial-only overrides can remove positions.
+
+The default theme declares `header.navigation`, `header.mobile-navigation`, `footer.account`, `footer.shop`, `footer.support`, `footer.legal`, `catalog.sidebar-navigation` and `content.sidebar-navigation`. The mobile position inherits the main assignment; an explicitly empty published mobile document suppresses that inheritance. Footer columns belong to the parent `footer` region. Catalog/content sidebars are page-scoped; header/footer positions are layout-scoped. Header and sidebar navigation remains usable without JavaScript.
+
+Assignments are ordinary Slot builder documents. The position editor supports an optional heading above the menu; horizontal menus can optionally display scroll arrows. Resolution follows page+locale, page+neutral, global+locale, global+neutral. The administration screen shows inherited sources, page overrides, custom documents, unavailable positions and shadowed columns. Menu edits update every use immediately; assignment changes require the corresponding slot permissions. The simple position editor cannot silently replace custom content, and stale fingerprints return 409. Reset removes only the chosen scope. Theme changes preserve assignments for currently unavailable positions.
+
+
 ## POS Hub extension slots
 
-`header.actions` is a generic header extension point. An installed POS Hub renders its authorized entry link there. The dedicated POS theme places `pos.workspace`; its markup and tenant API logic live in the Hub. Modules without an authorized seller render no POS entry.
-
-### POS application metadata
-
-Render `@storefrontSlot('pos.head')` in a POS layout's head and `pos.workspace` in its body. For an installed POS and an authorized seller, the optional head slot supplies app metadata and Home Screen icons. Installation does not enable offline sales; supported Bluetooth printing can require a manufacturer browser.
+The generic `header.actions` slot displays an entry link for authorized sellers when POS Hub is installed. A POS theme renders `@storefrontSlot('pos.head')` in the layout head for application metadata and Home Screen icons, and `@storefrontSlot('pos.workspace')` in the body for the workspace. Sales require an online connection.

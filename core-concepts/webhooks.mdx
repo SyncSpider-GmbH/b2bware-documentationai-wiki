@@ -7,7 +7,7 @@ description: How DataHub delivers events to your endpoints — subscriptions, si
 
 DataHub has **two** webhook channels with different audiences:
 
-1. **EventHub subscriptions** — outbound webhooks the integrator configures to receive DataHub events (`order_paid`, `product_updated`, `customer_registered`, ...). HMAC-signed, retried with exponential backoff, observable through a delivery log.
+1. **EventHub subscriptions** — outbound webhooks the integrator configures to receive DataHub events (`order_paid`, `product_updated`, `customer_registered`, ...). HMAC-signed (SHA-256 or SHA-512), retried with the configured backoff, observable through a delivery log.
 2. **Payment provider callbacks** — inbound webhooks the integrator points at DataHub. Used by Mollie, Stripe, etc. to mark orders paid. The URL embeds the installation key for tenant resolution.
 
 This page covers both.
@@ -17,9 +17,9 @@ This page covers both.
 EventHub lets a tenant subscribe any external URL to any DataHub event. The hub:
 
 - Resolves the event payload (including the configured `payload_includes`).
-- Signs the body with the subscription's per-tenant secret.
+- Signs the body with the subscription's secret (HMAC-SHA256 by default, SHA-512 when the hub's Signing Algorithm setting says so).
 - POSTs to the target URL via a background queue.
-- Retries on failure with exponential backoff.
+- Retries on failure with the backoff configured in the EventHub settings or on the subscription.
 - Auto-pauses subscriptions after too many consecutive failures.
 
 ### Creating a Subscription
@@ -28,7 +28,7 @@ EventHub lets a tenant subscribe any external URL to any DataHub event. The hub:
 POST /api/v1/apps/event-hub/event-subscriptions
 {
   "name":          "Order paid → ERP",
-  "event_slug":    "order_paid",
+  "event_slug":    "orderhub.order.updated",
   "target_url":    "https://erp.example.com/datahub/webhooks/order-paid",
   "http_method":   "POST",
   "headers":       { "X-ERP-Tenant": "ACME" },
@@ -37,24 +37,27 @@ POST /api/v1/apps/event-hub/event-subscriptions
   "timeout_seconds": 10,
   "max_tries":     5,
   "retry_backoff_type": "exponential",
-  "initial_backoff_seconds": 30
+  "initial_backoff_seconds": 30,
+  "secret":        "optional-own-secret-at-least-16-chars"
 }
 ```
 
-Response includes a one-time `secret`:
+`secret` is optional (16 to 512 characters). When you leave it out, DataHub generates a 64-character one. The `201` response is the subscription object itself (not wrapped in `data`) and includes the secret **once**:
 
 ```json
 {
-  "data": {
-    "id": 14,
-    "secret": "whsec_a4f2c1b3e9...",
-    "status": "active",
-    ...
-  }
+  "id": 14,
+  "name": "Order paid → ERP",
+  "status": "active",
+  "secret": "k3J9...64 random characters...",
+  "...": "..."
 }
 ```
 
-**The secret is shown only on creation.** Store it on your side. Use `POST /event-subscriptions/{id}/rotate-secret` to generate a new one (and invalidate the old).
+**The secret is returned only by the create call and by `POST /event-subscriptions/{id}/rotate-secret`.** Store it on your side. Show, list and update responses never contain it.
+
+- **Rotate:** `POST /event-subscriptions/{id}/rotate-secret` generates a new secret, invalidates the old one and returns `{ "message": "Secret rotated", "id": 14, "secret": "..." }`.
+- **Replace with your own:** `PUT /event-subscriptions/{id}` with `{ "secret": "..." }` (16 to 512 characters). The new value is not echoed back.
 
 ### Discoverable Event Slugs
 
@@ -85,7 +88,7 @@ The slugs in the table above are the human-friendly short names you'll see in th
 
 ### Per-hub Event Reference
 
-The events below are what each hub dispatches today, by canonical slug. The **payload** column describes the JSON delivered to your endpoint under the top-level `data` key (with `event`, `installation_key`, `triggered_at` as siblings). Unless the event class implements `toEventHubPayload()`, the dispatcher serializes the first Eloquent model property on the event as the root payload — so extra scalar event properties (e.g. `oldStatus`, `currentStock`, `channel`) are **not** echoed in the delivery body. Use `conditions` and `payload_includes` on the subscription to inspect related rows.
+The events below are what each hub dispatches today, by canonical slug. The **payload** column describes the JSON delivered to your endpoint under the top-level `data` key (with `event_id`, `event`, `installation_key`, `triggered_at` as siblings). Unless the event class implements `toEventHubPayload()`, the dispatcher serializes the first Eloquent model property on the event as the root payload — so extra scalar event properties (e.g. `oldStatus`, `currentStock`, `channel`) are **not** echoed in the delivery body. Use `conditions` and `payload_includes` on the subscription to inspect related rows.
 
 <Expandable title="ProductHub events" default-open="false">
 
@@ -162,6 +165,7 @@ A real delivery body looks like this (whatever the source event):
 
 ```json
 {
+  "event_id": "0b1f6c9e-4a52-4d7c-9a3e-6d1f2b8c7a10",
   "event": "orderhub.order.created",
   "installation_key": "ihk_live_…",
   "triggered_at": "2025-03-14T10:42:11+00:00",
@@ -176,6 +180,8 @@ A real delivery body looks like this (whatever the source event):
   }
 }
 ```
+
+`event_id` is a UUID generated once per event occurrence. Every subscription that matches the same event receives the same `event_id`, and a retry of a delivery resends it unchanged. Events that carry extra context add a top-level `meta` object.
 
 ### Conditions
 
@@ -198,14 +204,18 @@ Every outbound webhook carries:
 |---|---|
 | `Content-Type: application/json` | Always. |
 | `X-EventHub-Event` | The event slug (e.g. `order_paid`). |
-| `X-EventHub-Subscription-Id` | The subscription id. Use it for idempotency on your side. |
+| `X-EventHub-Subscription-Id` | The subscription id. |
+| `X-EventHub-Event-Id` | The same value as `event_id` in the body. Use it, with the subscription id, for idempotency on your side. |
 | `X-EventHub-Test` | `1` if dispatched from the "Test" button in the admin, `0` for real events. |
-| `Signature` | HMAC-SHA256 of the raw request body with your subscription secret. Hex-encoded. |
+| `Signature` | HMAC of the raw request body with your subscription secret. Hex-encoded. SHA-256 by default, SHA-512 when the hub's Signing Algorithm setting is `sha512`. Not sent when the subscription has no secret. |
+| `X-EventHub-Signature-Algorithm` | `sha256` or `sha512`: the algorithm used for `Signature`. |
 | `User-Agent` | `GuzzleHttp/...`. Not stable; do not key on it. |
 
 Plus any custom headers you set on the subscription's `headers` field.
 
 ### Verifying the Signature
+
+Read `X-EventHub-Signature-Algorithm` and use that algorithm (`sha256` unless the tenant changed the setting). The examples use SHA-256; for SHA-512 swap the algorithm name.
 
 ```js
 // Node.js
@@ -244,14 +254,14 @@ A delivery is "successful" when the target URL returns a 2xx status within `time
 
 | Setting | Default | Notes |
 |---|---|---|
-| `max_tries` | 5 | Total attempts including the first. |
-| `timeout_seconds` | 10 | Per-attempt. |
-| `retry_backoff_type` | `exponential` | Doubles with each retry. |
-| `initial_backoff_seconds` | 30 | First retry waits this long. |
+| `max_tries` | 3 | Total attempts including the first. Capped at 5. |
+| `timeout_seconds` | 10 | Per-attempt. Capped at 30. |
+| `retry_backoff_type` | `exponential` | `exponential` waits `initial × 10^(attempt − 1)` seconds, `linear` waits `initial × attempt` seconds. |
+| `initial_backoff_seconds` | 10 | The wait before the first retry. |
 
-With the defaults: 0s, 30s, 60s, 120s, 240s — total ~7.5 minutes before giving up.
+These are the EventHub settings defaults; a subscription's own values override them. With the defaults the retries wait 10 s and then 100 s (the first attempt is immediate), so a subscription with `max_tries: 5` waits 10 s, 100 s, 1000 s and 10000 s. With `initial_backoff_seconds: 30` (as in the example above) the waits are 30 s, 300 s, 3000 s and 30000 s. Linear with an initial wait of 30 s gives 30 s, 60 s, 90 s and 120 s.
 
-After `consecutive_failures` exceeds a tenant-configured threshold the subscription is **auto-paused** (`status: auto_paused`). The admin must inspect the delivery log and `POST /event-subscriptions/{id}/resume` to re-enable.
+After the number of consecutive failed deliveries reaches the **Failure Threshold** setting (default 3) the subscription is **auto-paused** (`status: auto_paused`), unless the **Auto-pause** setting is turned off. The admin must inspect the delivery log and `POST /event-subscriptions/{id}/resume` to re-enable.
 
 ### Delivery Log
 
@@ -259,18 +269,22 @@ Every dispatch is recorded:
 
 ```bash
 GET /api/v1/apps/event-hub/event-delivery-logs
-  ?filter[subscription_id]=[{"condition":"=","value":"14"}]
+  ?filter[subscription_id]=14
   &filter[outcome]=[{"condition":"=","value":"failed"}]
   &sort=-_created_at
 ```
 
-Each entry contains `request_headers`, `request_body`, `response_status`, `response_body_excerpt`, `attempt`, and `outcome` (`success`, `failed`, `pending`). Useful for debugging.
+`filter[subscription_id]` takes a plain id (`14`), several ids (`14|15`) or the JSON form `[{"condition":"=","value":"14"}]`. Use `filter[event_id]=[{"condition":"=","value":"<event_id>"}]` to find every delivery of one event. The other filters use the JSON form.
+
+The same deliveries, scoped to one subscription: `GET /api/v1/apps/event-hub/event-subscriptions/{id}/deliveries`.
+
+Each entry contains `event_id`, `request_headers` (as sent, including `Signature`; the secret itself is never logged), `request_body`, `response_status`, `response_body`, `attempt`, and `outcome` (`succeeded`, `failed`, `pending`). Useful for debugging.
 
 ### Idempotency on Your Side
 
 Webhooks may be delivered **more than once** (retry of a delivery that actually succeeded but timed out, or replays after auto-pause is lifted). Deduplicate on your side:
 
-- Use `X-EventHub-Subscription-Id` + payload's `event_id` (every payload carries one) as the dedupe key.
+- Use `X-EventHub-Subscription-Id` + the payload's `event_id` (also sent as `X-EventHub-Event-Id`) as the dedupe key. The `event_id` is the same on every retry.
 - Store processed ids for at least a week.
 
 See [Idempotency](/core-concepts/idempotency) for general patterns.
@@ -302,7 +316,7 @@ The customer's redirect back from the provider lands on `redirect_after_payment`
 |---|---|---|
 | Signature verification fails | Body re-serialized before hashing. | Hash the raw body bytes. |
 | Webhook never arrives | Subscription paused / auto-paused. | `GET /event-subscriptions/{id}` and check `status`. |
-| Webhook fires twice | Retry of a delivery the target processed but did not 2xx in time. | Deduplicate on `X-EventHub-Subscription-Id` + payload event id. |
+| Webhook fires twice | Retry of a delivery the target processed but did not 2xx in time. | Deduplicate on `X-EventHub-Subscription-Id` + `event_id`. |
 | Order stays "pending" | Payment provider webhook URL has the wrong installation key. | The URL is per-installation. Reconfigure at the provider. |
 | `4xx` from your endpoint counts as failure | Validation rejection. | Return 200 for "ignored on purpose" events; only return error status for real failures. |
 | Auto-pause after a deploy | Brief downtime exhausted retries. | Tune `max_tries` higher, or `POST /resume` after deploys. |

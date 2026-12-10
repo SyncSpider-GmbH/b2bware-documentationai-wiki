@@ -1,0 +1,79 @@
+---
+title: Box Pricing module
+description: Pack / box quantity pricing — admin box rows, blended cart unit prices, storefront display settings, and App Settings for price entry mode.
+---
+
+## Overview
+
+The Box Pricing module lets a tenant define one or more pack sizes per product (for example a 6-pack and a 24-pack) with a cheaper per-unit-in-box price. At cart time the charged unit is blended: full boxes at the box unit price, any remainder at the customer's normal base unit price.
+
+The module is install-gated. Tenants without it see unchanged pricing.
+
+**Base URL:** `api/v1/apps/box-pricing-module/`
+
+<Callout kind="info">
+Admin endpoints require Bearer token authentication and admin access. See [Authentication](/authentication).
+For filter syntax, pagination, and sorting, see [Common Patterns](/core-concepts/common-patterns).
+</Callout>
+
+## Endpoints
+
+<Tabs>
+  <Tab title="Boxes" icon="box">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/boxes` | List box price rows (`price_type=box`) |
+| POST | `/boxes` | Create a box row |
+| GET | `/boxes/{id}` | Get box row details |
+| PUT | `/boxes/{id}` | Update a box row |
+| DELETE | `/boxes/{id}` | Delete a box row |
+| POST | `/boxes/upsert` | Idempotent upsert for a product box size |
+| POST | `/boxes/bulk-upsert` | Bulk upsert box rows |
+
+  </Tab>
+  <Tab title="Settings" icon="settings">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/settings/groups/list` | List settings groups |
+| GET | `/settings` | Get all settings |
+| POST | `/settings` | Update settings |
+| POST | `/settings/reset` | Reset all groups to defaults |
+| GET | `/settings/{group}` | Get one group (`pricing`, `display`) |
+| POST | `/settings/{group}` | Update one group |
+| POST | `/settings/{group}/reset` | Reset one group |
+
+See also [Hub Settings](/core-concepts/hub-settings).
+
+  </Tab>
+</Tabs>
+
+## Settings
+
+Groups: `pricing`, `display`.
+
+<Expandable title="pricing — Settings Reference" default-open="true">
+
+**pricing** — Enablement and how admins enter box prices
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `enabled` | boolean | `true` | When off, box rows are ignored at cart time even if the module is installed. |
+| `price_entry_mode` | select (`per_unit` / `per_box`) | `per_unit` | Admin input only. `per_unit` — type the per-piece price inside the pack. `per_box` — type the whole-pack price; on save the system stores pack÷size as per-unit-in-box. Cart and checkout always use the same blend. |
+| `rounding` | number (0–6) | `4` | Decimal places when deriving unit-in-box from a per-box entry and when rounding the blended effective unit. |
+
+</Expandable>
+
+<Expandable title="display — Settings Reference" default-open="false">
+
+**display** — Where box pricing appears on the storefront
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `show_on_detail_page` | boolean | `true` | Show pack prices on the product detail page. |
+| `show_on_list_page` | boolean | `true` | Show on product cards in listing / category pages. |
+| `show_in_cart` | boolean | `true` | Show box breakdown on cart line items. |
+| `show_in_order_overview` | boolean | `true` | Show the snapshotted box breakdown in order overview / history. |
+
+</Expandable>

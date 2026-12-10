@@ -69,6 +69,12 @@ tags:
       Admin visibility and cancellation of a customer's account deletion
       request. Requires the auth-hub.account-deletion.view /
       auth-hub.account-deletion.manage permissions.
+  - name: 'Admin: Password reset (admin auth)'
+    description: >-
+      Admin-panel endpoint that sends set/reset password instructions to a
+      customer, for example as an account invitation. Requires admin auth
+      (`auth:api`, SpiderDesk Bearer) and the permission
+      auth-hub.password-reset.manage.
   - name: 'Admin: Settings (admin auth)'
     description: >-
       Per-tenant AuthHub settings, rendered by the admin Configuration screen.
@@ -84,7 +90,8 @@ paths:
         Completes a password reset started by `POST /forgot-password`.
 
 
-        - `code` — 6-char code from the reset email; expires after 1 hour.
+        - `code` — 6-char code from the reset email; expires after the
+        storefront reset validity set in AuthHub settings (default 1 hour).
 
         - `password` — new password; must satisfy installation password policy.
 
@@ -176,16 +183,23 @@ paths:
         - `enabled` is `false` until the tenant switches CAPTCHA on and supplies
         both keys; every other field is then `null`/empty.
 
+        - `provider` is one of `turnstile`, `recaptcha_v2`, or `recaptcha_v3`.
+
+        - For `recaptcha_v3`, `script_url` includes `render={siteKey}`.
+
         - `protected_forms` lists the forms that carry the challenge (`login`,
         `register`, `forgot-password`, `reset-password`, `verify-email`,
         `resend-verification`, `cms-form`).
 
-        - The secret key is never part of this payload.
+        - The secret key and `score_threshold` are never part of this payload.
 
 
-        Send the resulting challenge token to a protected endpoint as
-        `captcha_token` in the body or as the `X-Captcha-Token` header; without
-        it the endpoint answers 422 with a `captcha` validation error.
+        Send the challenge token to a protected endpoint as the provider input
+        (`cf-turnstile-response` or `g-recaptcha-response`), as `captcha_token`
+        in the body, or as the `X-Captcha-Token` header. For v3, execute with
+        action = form key with hyphens replaced by underscores (e.g.
+        `forgot-password` → `forgot_password`). Without a token the endpoint
+        answers 422 with a `captcha` validation error.
       parameters:
         - name: Accept
           in: header
@@ -339,8 +353,10 @@ paths:
         - Customer auth (x-installation-key)
       summary: Forgot Password
       description: >-
-        Sends a 6-character reset code to `email` (1 hour expiry). The customer
-        then completes the reset via `POST /{installationKey}/reset-password`.
+        Sends a 6-character reset code to `email`. It expires after the
+        storefront reset validity set in AuthHub settings, group
+        `password_reset` (default 1 hour). The customer then completes the reset
+        via `POST /{installationKey}/reset-password`.
 
 
         Returns 200 with a generic message even if the email does not exist
@@ -938,6 +954,91 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/auth-hub/admin/customer/{customerId}/send-password-reset:
+    post:
+      tags:
+        - 'Admin: Password reset (admin auth)'
+      summary: Send Password Reset (admin)
+      description: >-
+        Creates a 6-digit reset code valid for the admin duration from the
+        AuthHub password_reset settings (admin_expiration_hours, default 72h)
+        and fires authhub.password_reset.requested_by_admin. NotificationHub
+        sends the admin_customer_password_invitation email. The customer's
+        previous unused code is replaced. Errors: 403 (missing permission), 404
+        (customer not found), 422 (no email or guest customer), 429 (rate
+        limited, 10/min).
+      requestBody:
+        content: {}
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{apiToken}}
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: customerId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/auth-hub/admin/customers/send-password-reset:
+    post:
+      tags:
+        - 'Admin: Password reset (admin auth)'
+      summary: Bulk Send Portal Invitation (admin)
+      description: >-
+        Bulk portal invitation for up to 100 customer ids. Same delivery as the
+        single admin send-password-reset endpoint. Returns sent/skipped
+        summaries and continues past per-customer failures. Errors: 403 (missing
+        permission), 422 (invalid body), 429 (rate limited, 30/min).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_ids
+              properties:
+                customer_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: integer
+            example:
+              customer_ids:
+                - 42
+                - 43
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{apiToken}}
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/auth-hub/settings/groups/list:
     get:
       tags:
@@ -1111,15 +1212,21 @@ paths:
       summary: Update a settings group
       description: >-
         Updates one group. For `captcha`, validation only runs while `enabled`
-        is true: both keys are then required and the selected forms must be
-        known keys (`login`, `register`, `forgot-password`, `reset-password`,
+        is true: both keys are then required, `provider` must be `turnstile`,
+        `recaptcha_v2`, or `recaptcha_v3`, and the selected forms must be known
+        keys (`login`, `register`, `forgot-password`, `reset-password`,
         `verify-email`, `resend-verification`, `cms-form`), otherwise the call
         answers 422.
 
 
+        When `provider` is `recaptcha_v3`, `score_threshold` must be between 0
+        and 1 (default 0.5). The stored score is kept when you switch to another
+        provider.
+
+
         `fail_open` decides what happens when the server cannot reach the
         provider — `false` (default) rejects the submission, `true` accepts it
-        anyway.
+        anyway. It does not apply to a low v3 score or an invalid token.
       requestBody:
         content:
           application/json:

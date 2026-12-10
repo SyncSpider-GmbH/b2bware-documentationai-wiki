@@ -60,14 +60,14 @@ EventHub deliveries include two stable identifiers:
 | Header / Field | Meaning |
 |---|---|
 | `X-EventHub-Subscription-Id` | The subscription that generated the delivery. |
-| `event_id` (in payload) | Unique per event occurrence. Stable across retries. |
+| `X-EventHub-Event-Id` header, `event_id` in the payload | One UUID per event occurrence. The same on every retry and on every subscription the event fans out to. |
 
 Use the pair `(subscription_id, event_id)` as a dedupe key on your side:
 
 ```js
 async function handle(req, res) {
   const subId   = req.header('X-EventHub-Subscription-Id');
-  const eventId = req.body.event_id;
+  const eventId = req.header('X-EventHub-Event-Id') ?? req.body.event_id;
   const dedupeKey = `${subId}:${eventId}`;
 
   if (await alreadyProcessed(dedupeKey)) {

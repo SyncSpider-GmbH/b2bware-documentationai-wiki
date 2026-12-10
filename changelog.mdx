@@ -3,37 +3,389 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
-<Update label="2026-11-09" description="POS app installation, appearance and tablet printer setup" tags={["feature", "pos-hub"]}>
+<Update label="2026-12-10" description="POS Hub online pilot" tags={["feature", "pos-hub"]}>
 
-- Selected-product badges show each product’s quantity in the current ticket, with larger numbers on mobile and desktop.
-- Product cards show immediate tap feedback and retained ticket markers. The mobile Current ticket control shows the total quantity and becomes a highlighted action while nonempty.
-- POS product cards use the centrally configured product placeholder for missing or failed photos, preventing broken-image icons.
-- Choose Light or Dark in the POS hamburger menu without reloading an open ticket. The device remembers the choice; theme 0.6.0 supplies paired readable dark surfaces, text, controls and status colors.
-- Install the POS from its hamburger menu on Android, or follow the iPhone/iPad Home Screen instructions. Expired sessions return through sign-in; sales remain online-only.
-- Device setup guides explain network printing, a secure QZ print computer and supported Star Bluetooth variants through Star webPRNT Browser.
-- Devices can override the shared secure print-server address. Unknown print results require inspection before a deliberate copy. See [POS Hub](/hubs/pos-hub#tablet-printer-setup).
+- Set up registers, receipt printers, drawers and seller stations. The online POS uses the store's catalog and customer prices. It records paid cash sales and can simulate unpaid card orders.
+- Enable dining tables, open orders or dedicated Epson and Star kitchen printing per register. Staff can record payment for selected items, part of a balance or the remaining balance.
+- Configure receipt documents and language, printer settings and an accounting method for confirmed external card or mixed payments. The POS can be installed from the browser and offers grouped or separate product variants.
+- Austrian fiscal test mode defaults to disabled and requires an approved sandbox connection. Production activation remains pending provider approval. See [POS Hub](/hubs/pos-hub).
 
 </Update>
 
-<Update label="2026-11-08" description="Granular Builder and Storefront access controls" tags={["security", "storefront-builder", "storefront"]}>
+<Update label="2026-12-07" description="Order source on every order" tags={["feature", "order-hub"]}>
 
-## Granular operator access
-
-- Builder reads, previews, versions, fonts, email sending and form-submission exports now enforce explicit operator capabilities. Version actions check the actual page/document/email resource; preview and export data sources require their own read rights.
-- Raw entity bindings and field introspection remain within the active tenant, including shared previews and queued renders. Partial activation checks retained sources; library thumbnail creation and regeneration check their effective source document.
-- Custom-domain management and proposal preview sharing have dedicated permissions. Private proposal links follow quote ownership/full-view rules.
-- Review existing operator role grants during deployment. See [Builder access controls](/hubs/storefront-builder-hub#builder-access-controls) and [Storefront permissions](/hubs/storefront-hub#custom-domain-and-proposal-preview-permissions).
+Every order now has a server-set `source` (storefront, admin, api, mcp, subscription, proposal, punchout, demo, system, or an IntegrationHub connector code such as walmart) and, for imports, `source_integration_id`. Clients cannot write either field. `GET /orders/sources/list` returns the built-in codes. The admin order list has a Source column and filter. Existing orders without a source are backfilled from sync logs, punchout and subscription meta, and carts. The Carriers endpoints are documented in the OrderHub OpenAPI.
 
 </Update>
 
-<Update label="2026-11-08" description="Installable POS Hub" tags={["feature", "pos-hub"]}>
+<Update label="2026-12-07" description="EventHub secret, event id and settings" tags={["feature", "fix", "event-hub"]}>
 
-## POS Hub
+An EventHub subscription now returns its signing secret once, when it is created and when it is rotated, and the admin shows it in a dialog with a copy button. A secret of your own (16 to 512 characters) can be set when creating a subscription or replaced later; it is never shown again. Every delivery carries an `event_id` in the payload and in the `X-EventHub-Event-Id` header, one UUID per event that stays the same on retries, and the delivery log stores it together with the `Signature` that was sent. The delivery log filter `subscription_id` works with a plain id as well as the JSON form. Three EventHub settings that had no effect now do: Signing Algorithm (SHA-256 or SHA-512, announced in `X-EventHub-Signature-Algorithm`), Failure Threshold and Auto-pause. Retries wait as the Retry Backoff settings say: exponential waits ten times longer each time, so an initial wait of 30 seconds gives 30 s, 300 s, 3000 s. Previously a subscription's own initial wait was ignored.
+</Update>
 
-- Multiple registers, persistent seller tickets, company/customer search and real tenant catalog/buyer prices using the existing frontend Admin or Sales Agent session.
-- Cash-paid orders, unpaid card simulation, immediate handover or shipping, localized58/80mm Builder receipts and immutable reprints.
-- Admin register/device settings, QZ Tray signing, Epson Server Direct Print, Star CloudPRNT, HID scanners and separately audited cash-drawer opening.
-- New operation, payment, document, hardware and fiscalization settings. Fiscalization defaults to none; external provider adapters are reserved for later releases. See [POS Hub](/hubs/pos-hub).
+<Update label="2026-12-06" description="Find event participants and waiting-list customers by name" tags={["feature", "ticketing-hub"]}>
+  Open the product’s **Events** tab to search a date’s confirmed participants by name. In the waiting list, search across the event or choose a single date.
+</Update>
+
+<Update label="2026-12-06" description="Participant and waiting-list totals in the Events grid" tags={["feature", "ticketing-hub"]}>
+  **Products → Events** shows confirmed admissions and entries currently waiting for a place across the dates of each event. Each count uses the permissions for its underlying list.
+</Update>
+
+<Update label="2026-12-06" description="Published event dates and individual ticket refunds" tags={["feature", "ticketing-hub", "order-hub"]}>
+  In the product’s **Events** tab, staff can change a published date, adjust its
+  capacity or add another date. The minimum capacity includes places already
+  booked or reserved. Staff can also cancel one confirmed ticket and handle its
+  refund while keeping the other positions on a mixed order.
+</Update>
+
+<Update label="2026-12-05" description="Event tickets in the standard cart" tags={["feature", "product-hub", "order-hub", "storefront"]}>
+  Staff can save and publish event dates from the ProductHub product editor. Each date has its own capacity, remaining places, and participant list with links to confirmed orders. The editor supports ticket-type limits and lets staff pause or resume sales for one date.
+
+  Events uses native ProductHub variants and lets shoppers order tickets and physical products together. The standard checkout uses the cart composition and total to decide if it needs shipping or payment. Paid ticket carts can use eligible store payment methods, including hosted Stripe and Mollie. A completed free ticket or a ticket with confirmed payment displays an admission reference. Signed-in shoppers can join the waiting list on an enabled sold-out date. When a place becomes available, staff can reserve it for a waiting customer and notify them with a personal link to the standard cart.
+
+  In **Settings → Configuration → Events**, operators can control whether customers can join waiting lists and staff can issue offers. The reservation lasts 24 hours by default, up to the end of the booking window.
+</Update>
+
+<Update label="2026-12-04" description="API Pricing Business Central request" tags={["fix", "api-pricing-module"]}>
+
+Business Central price calls send webshopCode, customerNo, and itemNoList. itemNoList is the article numbers in one string, separated by commas. Loading a sample on the configuration screen logs that request and the response. Shopper price calls log a short summary, and errors. The log stays with the shop and is removed after 7 days. The password is not written.
+
+</Update>
+
+<Update label="2026-12-03" description="Product thumbnails no longer use category images" tags={["fix", "product-hub", "storefront"]}>
+
+A product with no product image no longer shows a linked category image on storefront cards and galleries. The store uses the configured product placeholder instead. Variant and parent product images still apply when present.
+
+</Update>
+
+<Update label="2026-12-02" description="API Pricing log download" tags={["fix", "api-pricing-module"]}>
+
+Downloading a daily API Pricing log no longer uses a URL that ends in `.log`. The production server was rejecting that suffix before the API could answer, and the browser reported it as a CORS error.
+
+</Update>
+
+<Update label="2026-12-02" description="API Pricing request body" tags={["feature", "api-pricing-module"]}>
+
+The shop owner can edit the JSON that API Pricing posts to the price service. A webshop code is typed in that JSON as a fixed value. The contact, the article list, and the quantity can be variables that are filled for each shopper. A body left unchanged keeps the request that service already uses. A shopper with no number is included only after the JSON is changed and saved.
+
+</Update>
+
+<Update label="2026-11-27" description="Isolated BMD connection probes" tags={["fix", "integration-hub"]}>
+
+BMD connection checks use separate temporary files for every attempt. Overlapping
+syncs no longer overwrite or delete one another's write-test file. Failed write
+or read operations trigger best-effort cleanup of that attempt's file while
+preserving the original error. Genuine write, read and delete failures still
+fail the connection check.
+
+</Update>
+
+<Update label="2026-11-25" description="BMD order references and customer-note footer" tags={["fix", "integration-hub"]}>
+
+BMD Orders can optionally send the merchant's order reference in `OrderReference`
+(NTCS field 50) and the automatic shop number in a separately configured free
+field. The existing behavior remains the default. Customer-reference mode requires
+`shop_order_number_field`; filenames and export tracking retain the shop number.
+A blank optional merchant reference omits `OrderReference` without losing the
+shop number. Configure subsequent BMD document exports to return that shop number
+before enabling DESADV/PDF imports. Reference text preserves punctuation and
+literal XML-like text instead of interpreting it as markup or entity syntax.
+
+The optional `order_note_field` decision exports the latest customer-visible
+order note to an agreed extended footer field, such as `MCU_AVE_FUSS_ERFASSTEXT`.
+Internal comments are excluded; empty notes omit the element. The default is
+disabled, and missing tenant comment data prevents upload instead of silently
+losing the customer's note.
+
+</Update>
+<Update label="2026-11-25" description="API Pricing module" tags={["feature", "api-pricing-module"]}>
+
+## API Pricing
+
+- A shop can load a real price-service response and choose which fields override the current shop price. Unticked fields leave the existing catalog, group, and special prices in place.
+- Mesonic by Dataflow, BC by Dynavics, and a constrained custom HTTPS request share that mapping. No provider can target a private, loopback, or metadata address. The password and API key are not returned after save.
+- Each shop can download its own API Pricing request logs from the app settings page. The files record the service, host, status, and duration. Passwords and API keys are not written.
+- A settings save keeps fields that were not sent. Live prices require the server URL and the login for the selected service. A custom test response does not. An invalid setup is rejected.
+- See [API Pricing](/hubs/api-pricing-module).
+
+</Update>
+
+<Update label="2026-11-24" description="Reusable storefront menus and theme positions" tags={["feature", "storefront-builder-hub", "storefront"]}>
+
+Manage reusable menus directly in Storefront Builder. Combine pages, content entries, content-type listings and category/tag links with bounded dynamic category trees. Assign menus to supported header, mobile, footer and sidebar positions through the existing Theme Pages slots, with language/page inheritance, explicit hiding, usage protection and concurrency checks. Public resolution respects content publication and visitor access.
+
+</Update>
+
+<Update label="2026-11-23" description="Content template editing" tags={["fix", "storefront"]}>
+
+Theme Pages can preview routable content types at their real listing and public entry URLs. The Slots API accepts reserved template page keys. Slot content remains shared by types using the same template; global fallback behavior is now documented explicitly.
+
+Empty carts render correctly after browsing the catalog, without retaining earlier product events.
+
+</Update>
+
+<Update label="2026-11-22" description="Managed content categories and tags" tags={["feature", "storefront-builder-hub"]}>
+
+## Content categories and tags
+
+- Manage each configured category or tag field directly under its Content Type, including empty types. Categories support ordered trees and subtree moves; tags support a managed ordered list.
+- Renaming and moving preserve assignments. Archival confirms its impact, keeps entries and revisions intact, and supports restoration.
+- Web Pages and Theme Pages can render maintained terms as hierarchy lists, cards or tag links, with explicit descendant filtering. Existing commerce category cards retain their behavior.
+- Matching APIs, MCP tools and curated theme data share the same term definitions. See [StorefrontBuilderHub](/hubs/storefront-builder-hub).
+
+
+</Update>
+
+<Update label="2026-11-21" description="Explicit store indexing and robots.txt" tags={["feature", "storefront", "seo", "mcp"]}>
+
+## Store indexing is explicit
+
+- New stores start with **noindex**: pages send a `noindex` robots tag, `robots.txt` blocks all crawlers and the sitemap is empty until the merchant allows indexing under **Store Setup → Features**. Existing stores keep their current behaviour.
+- Every storefront host, including custom domains, serves the dynamic `robots.txt`. When indexing is allowed it disallows cart, checkout, account and sign-in paths and lists the sitemap. The admin host always answers `Disallow: /`.
+- New admin endpoints `GET` / `PUT /seo/settings` and `GET /seo/robots-txt`, and MCP tools `get_seo_settings`, `update_seo_settings`, `get_robots_txt`. See [StorefrontHub → SEO](/hubs/storefront-hub).
+- Meta descriptions built from rich text no longer include script, style or comment content, and words from adjacent paragraphs stay apart.
+
+</Update>
+
+<Update label="2026-11-21" description="Slug canonicals and content entry SEO" tags={["feature", "storefront-hub", "storefront-builder-hub"]}>
+
+## StorefrontHub — one public URL per product, SEO for content entries
+
+- A product's canonical, `og:url`, hreflang alternates and `Product.url` always name its slug. `?variant=` and tracking parameters never reach the canonical.
+- Opening a product by id when it has a slug answers **301** to the slug URL, also without a URL rewrite row. The query string is kept.
+- Content entry detail pages publish their SEO title and description in the URL locale (falling back to the first text and rich-text field), the first image as `og:image`, and a `BlogPosting` JSON-LD graph. Preview drafts are always `noindex`.
+- The 404 page is `noindex` without canonical, hreflang alternates or BreadcrumbList; its breadcrumb reads *Home › Page not found* instead of the requested path.
+- See [SEO & images](/advanced/storefront-themes/seo-and-images).
+
+</Update>
+
+<Update label="2026-11-21" description="Translated SEO text and language-specific URL rewrites" tags={["feature", "storefront-hub", "product-hub", "mcp-hub"]}>
+
+## StorefrontHub — SEO in every store language
+
+- A product's or category's SEO title and description can be translated per store language in the Translations Table (`seo.meta_title`, `seo.meta_description`; MCP `upsert_translation` with `meta_title` / `meta_description`). The page title, `<meta name="description">`, Open Graph and JSON-LD use the translation for the URL locale; a language without one keeps the base text.
+- A URL rewrite can be limited to one store language with `locale` (e.g. `de-de`). For a URL in that language it wins over the rewrite for every language; other languages keep the rewrite for every language. A request path is unique per language. Existing rewrites apply to every language, as before.
+- New `GET/PUT /api/v1/apps/storefront-hub/seo/meta-texts/{product|category|page|content}` lists and edits SEO titles and descriptions per store language, with filters for records that still lack their own text. It reads and writes the same fields as the editors (product and category SEO tab, page builder SEO settings, content entry SEO card), so an edit in one place shows in the other in every language. Each row has its storefront `path`. MCP tools: `list_seo_meta_texts`, `update_seo_meta_text`.
+- Content entry pages publish their SEO title and description (meta description, Open Graph, canonical) for the URL locale; the `<title>` stays with the theme.
+- Template update: existing stores pick it up when the app update is accepted in admin.
+- See [SEO & images](/advanced/storefront-themes/seo-and-images).
+
+</Update>
+
+<Update label="2026-11-21" description="Sitemap v2" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — sitemap v2
+
+- `/sitemap.xml` is now an index of sitemap files built in the background (queue `seo`) and stored as MediaHub assets in the `storefront-hub` collection (atomic swap; previous build assets are deleted after switch). Every URL lists all store languages as hreflang alternates plus `x-default`, with the last modified date when known. Large shops are split into several files.
+- The sitemap lists only what an anonymous visitor can open. Products and categories restricted to certain customers or groups are left out, and a variant is listed through its parent (the canonical page) unless its parent is not public.
+- **Store › SEO › Sitemap** in admin: switch products, categories, pages and content entries on or off, leave paths out with `*` patterns, set URLs per file, follow the current build and preview the next one. Catalogue changes queue one rebuild a few minutes after the last change.
+- Admin API `GET|PUT /seo/sitemap`, `GET /seo/sitemap/preview`, `POST /seo/sitemap/regenerate` and MCP tools `get_sitemap_settings`, `update_sitemap_settings`, `preview_sitemap`, `regenerate_sitemap`.
+
+See [SEO](/user-guide/store-setup/seo#sitemap) and [Storefront Hub](/hubs/storefront-hub).
+
+</Update>
+
+<Update label="2026-11-21" description="Structured data v2" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — structured data v2
+
+- Product pages send brand, GTIN (only valid codes), MPN, colour, material, size, weight, country of origin and the attributes shown on the product page in their schema.org data. Offers add condition, an optional price end date and the store as seller, and still only appear when visitors without login see a price above 0.
+- Products with variants are sent as a product group with every public variant, its identifiers and its own price.
+- **Store › SEO › Structured data** in admin: choose the attribute for each property (automatic, none, SKU or any attribute), exclude attributes and set the Offer options. **Live preview** loads a shop page as a search engine does and lists warnings, the data each property used and the full JSON-LD.
+- Admin API `GET|PUT /seo/structured-data`, `GET /seo/preview` and MCP tools `get_structured_data_mapping`, `update_structured_data_mapping`, `preview_structured_data`.
+
+See [SEO](/user-guide/store-setup/seo#structured-data) and [Storefront Hub](/hubs/storefront-hub).
+
+</Update>
+
+<Update label="2026-11-21" description="URL key patterns" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — slug patterns
+
+- **Store › SEO › Slug patterns** sets how URL keys are built per type: products (`{name}`, `{sku}`, `{brand}`, `{id}`), categories (`{name}`, `{parent}`, `{id}`), pages and content entries (`{title}`, `{id}`, `{type}`). Options: spell out umlauts, maximum length, block keys used twice. Try a pattern on a record and check any key for records or redirects that already use it.
+- **Duplicate URL keys** lists records sharing a key and fixes them: the oldest keeps the key, the others get their ID appended.
+- **Regenerate URL keys** applies the pattern to existing products, categories or pages (only missing, generated, or all keys) after a preview and a confirmation. Every changed key gets a 301 redirect from the old address.
+- **Generate missing paths** in URL rewrites now follows the patterns and spells out umlauts.
+- API under `/api/v1/apps/storefront-hub/seo/slug-patterns` and `/seo/slugs/*`, eight new MCP tools.
+
+</Update>
+
+<Update label="2026-11-22" description="SEO health traffic light" tags={["feature", "storefront-hub", "admin", "mcp"]}>
+
+## Storefront Hub — SEO health
+
+- **Store › SEO › SEO health** lists product and category scores (0–100) per store language with Good / Needs work / Poor bands, blockers that cap at Poor, filters and the most frequent problems.
+- Product and category lists show an **SEO score** column; product, category and content entry editors show a live panel that re-checks while you type and can save a focus keyphrase.
+- A nightly job at 02:00 Europe/Vienna scores every product and category in every store language; **Run check now** queues the same job.
+- API under `/api/v1/apps/storefront-hub/seo/rules`, `/seo/analyze`, `/seo/scores`, `/seo/health`, `/seo/health/run` and `/seo/keyphrase`, plus MCP tools `get_seo_rules`, `analyze_seo`, `list_seo_health_issues`, `run_seo_health` and `set_seo_keyphrase`.
+
+See [SEO](/user-guide/store-setup/seo).
+
+</Update>
+
+<Update label="2026-11-21" description="Store › SEO in admin" tags={["feature", "storefront-hub", "admin"]}>
+
+## Admin — Store › SEO
+
+- **Store** is now a sidebar group with **Store Setup** and **SEO**. SEO has tabs for **Indexing & robots.txt**, **Meta texts**, **URL rewrites**, **Sitemap**, **Structured data**, **Slug patterns**, **Keyword research**, **SEO health** and the **404 log**.
+- Meta texts and the editors share one set of texts: the product and category **SEO** tabs edit the text of the admin content language, the content entry editor's SEO card follows the entry language, and the page builder's SEO settings are the page's base text. An edit in either place shows in the other.
+- URL rewrites moved from **Store Setup** to **Store › SEO**; the old address redirects. The list has a **Language** column and filter, and the dialog can limit a rewrite to one store language. Shop links in the list use the rewrite's language instead of the admin language.
+
+See [SEO](/user-guide/store-setup/seo).
+
+</Update>
+
+<Update label="2026-11-20" description="Account deletion scheduler" tags={["fix", "auth-hub"]}>
+
+## AuthHub — account deletion scheduler
+
+- Soft-delete after the grace period runs via the daily `auth-hub:execute-account-deletions` job (04:00). The job is registered when the app finishes booting so it appears on `schedule:list` / `schedule:run`.
+- Until that job soft-deletes the customer, login during the grace period still works so the customer can cancel. After soft-delete, login fails.
+- See [AuthHub](/hubs/auth-hub).
+
+</Update>
+
+<Update label="2026-11-19" description="Box Pricing module" tags={["feature", "box-pricing-module", "product-hub"]}>
+
+## Box Pricing module
+
+- Optional installable module for pack / box quantity pricing with blended cart unit prices.
+- App Settings groups: `pricing` (enable, price entry mode, rounding) and `display` (PDP, list, cart, order overview).
+- See [Box Pricing module](/hubs/box-pricing-module).
+
+</Update>
+
+<Update label="2026-11-19" description="Bulk portal invitation" tags={["feature", "auth-hub", "customer-hub"]}>
+
+## AuthHub — bulk portal invitation
+
+- `POST /admin/customers/send-password-reset` sends portal set-password invitations to up to 100 customers and returns `sent` / `skipped` summaries.
+- The Customers admin **Bulk Edit** dialog can turn on **Send portal invitation** for the selected rows. See [AuthHub](/hubs/auth-hub).
+
+</Update>
+
+<Update label="2026-11-18" description="BMD final discount export" tags={["fix", "integration-hub"]}>
+
+BMD Orders can export saved checkout cart discounts as a final percentage on
+the ORDER header. The new `cart_discount_export_mode` decision defaults to
+`line_amount`; choose `header_percentage` after configuring excluded articles
+as **Ohne Rabatt** in BMD article-master field 87. Set the companion
+`cart_discount_header_percentage` to the rate agreed with BMD (for example `2`);
+its default is empty, and no rate is inferred from rounded amounts. Original prices remain
+unchanged, and automatic line discounts are omitted to avoid applying the
+discount twice. Inconsistent snapshots or amounts that cannot be represented
+exactly stop the export before upload.
+
+</Update>
+
+<Update label="2026-11-18" description="Signup campaign fields" tags={["feature", "auth"]}>
+
+## Signup campaign fields
+
+- `POST /apiv1/public/signup` accepts optional `attribution` (`utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `fbclid`, `li_fat_id`), `language`, and `timezone`.
+- Unknown attribution keys are dropped. Values that are too long are cut. A missing or invalid value does not reject the signup. See [Self-service signup](/authentication/self-service-signup).
+
+</Update>
+
+<Update label="2026-11-18" description="MCP storefront design and managed forms" tags={["mcp", "storefront-builder-hub"]}>
+
+- Use native product/category collections and managed forms through MCP.
+- The live builder schema and design workflow explain responsive layout, semantic rich text and reusable sections.
+- Install the companion datahub-builder skill for supported assistants. See [Design storefront pages](/ai-tools/storefront-builder).
+
+</Update>
+
+<Update label="2026-11-16" description="Deploy-friendly admin updates" tags={["feature", "settings-hub"]}>
+
+## Admin app version and smoother deploys
+
+- Deploys keep previous frontend bundles on the server for a retention window so open admin sessions can keep working until you refresh.
+- On **Settings → Account → Profile** (b2bware) and **Account → Profile** (DataHub), users see the current build time and can **Check again** for a newer frontend build, then **Update** to reload.
+
+</Update>
+
+<Update label="2026-11-16" description="File Feed samples and Google Shopping pricing" tags={["integration-hub", "product-hub"]}>
+
+- New File Feed sample uploads use the account's MediaHub. See [File feed and Response Relay](/user-guide/integrations/file-feed-and-relay).
+- Google Shopping continues to export each variant at its public checkout price. See [ProductHub Settings](/hubs/product-hub#settings).
+
+</Update>
+
+<Update label="2026-11-15" description="Email Builder for notification templates" tags={["feature", "storefront"]}>
+
+Open an existing notification email in Email Builder. Preview the original, edit a compatible visual draft, and publish it per language. Test emails use the configured Notification Hub email channel.
+
+Edit canvas text with the shared formatting toolbar and slash command for variables. Use **Email width** for device-specific overrides. The new Email Branding settings `email_width_desktop`, `email_width_tablet` and `email_width_mobile` set the tenant defaults. Product and category cards use the existing catalog selection.
+
+Select reusable Section Library headers and footers as live tenant defaults in the Email Builder. Set image width, alignment and link in Properties or resize an image in the canvas.
+
+</Update>
+
+<Update label="2026-11-15" description="Storefront form notifications" tags={["feature", "storefront"]}>
+
+Storefront forms can send separate internal and submitter emails. Choose their recipients, templates and included answers in the Form Builder. Notification Hub templates can use form field variables, and internal notifications can link to the submission inbox record.
+
+</Update>
+
+<Update label="2026-11-11" description="Onboarding waits for a current Nexus bundle" tags={["fix", "settings-hub", "storefront-hub"]}>
+
+## Onboarding waits until the bundle is current
+
+- A company that has not finished onboarding stays on the preparing screen at login until every Nexus app is installed at the published version.
+- Install status is `pending` when the account has no company. `installed` means the bundle is ready, or onboarding was already finished.
+- Loading a sample catalog returns HTTP 409 and does not write products when this instance has the Nexus bundle and that bundle is not installed and current. See [SettingsHub](/hubs/settings-hub) and [StorefrontHub](/hubs/storefront-hub).
+
+</Update>
+
+<Update label="2026-11-11" description="AiHub storefront assistant settings" tags={["feature", "ai-hub", "storefront"]}>
+
+## AiHub — storefront assistant settings
+
+- New **`general`** keys for the customer-facing shop assistant: `storefront_assistant_guest_allowed`, `storefront_assistant_name`, `storefront_assistant_greeting`, `storefront_assistant_instruction`, and `storefront_assistant_daily_token_budget`.
+- `storefront_assistant_enabled` remains off by default. When on (and AI Hub is enabled and configured), StorefrontHub exposes same-origin `/{locale}/assistant/*` routes; otherwise they 404. Platform override: `AIHUB_STOREFRONT_ASSIST_ENABLED`.
+- Basket changes still require an explicit visitor confirm. See [AiHub Settings](/hubs/ai-hub#settings).
+
+</Update>
+
+<Update label="2026-11-09" description="Plan usage on Manage plan" tags={["feature", "billing"]}>
+
+## Plan usage on Manage plan
+
+- Company admins can see hub usage against the subscription on Manage plan: orders created (this month), order volume per currency (this year), products (all time), media storage (all time), and managed AI tokens (this month).
+- Each row shows how much is used and the plan limit. A metric with no cap shows the amount used and no limit. A metric with an extra fee shows the price after the included amount.
+- Entities, Items, Storage, and Users stay under Other usage.
+- A usage bar turns warning from 90% of the limit and error once usage passes it. Status and billing period show as chips. The price line adds this month's metric extra on top of the subscription price.
+- Existing products and media appear after a one-time recount of what is already stored.
+
+</Update>
+
+<Update label="2026-11-09" description="Password reset events and invitation emails" tags={["feature", "auth", "notification-hub"]}>
+
+## AuthHub — password reset events and configurable code validity
+
+- **Admin invitation** — `POST /admin/customer/{customerId}/send-password-reset` (permission `auth-hub.password-reset.manage`) sends set/reset password instructions to a customer. The **Send Password Reset Email** button on the customer's Security tab uses it.
+- **Events** — password resets fire `authhub.password_reset.requested_by_customer` or `authhub.password_reset.requested_by_admin` in EventHub, with `initiated_via` set to `storefront` or `admin`. Webhook payloads never contain the reset code or link.
+- **Separate emails** — NotificationHub binds `forgot_password` to the storefront event and the new `admin_customer_password_invitation` type to the admin event, so each can be worded on its own. The `forgot_password` email now shows the real expiry time instead of a fixed one hour.
+- **Delivery fallback** — when the event path creates no notification, the code still goes out through the `admin_customer_password_invitation` or `forgot_password` type, or as a plain email.
+- **Rollout** — custom roles do not get `auth-hub.password-reset.manage` automatically. Grant it to every role that should see the Security tab button, otherwise the request returns `403`.
+- **Settings** — new group `password_reset` with `customer_expiration_hours` (default 1) and `admin_expiration_hours` (default 72), whole hours from 1 to 720. See [AuthHub Settings](/hubs/auth-hub#settings).
+
+</Update>
+
+<Update label="2026-11-09" description="Dynamic content category filters" tags={["feature", "storefront", "storefront-builder"]}>
+
+## Content listing category filters
+
+- Category-picker taxonomies now provide the shop's category filter links through `contentListing.category_filters`, without hard-coded theme terms. Pickers hidden from the storefront are omitted. The default theme keeps the requested locale and card view when switching categories, marks the active link, and hides the bar when no taxonomy is configured. See [Content types](/advanced/storefront/content-types) and the theme [view-data contract](/advanced/storefront-themes/view-data).
+
+</Update>
+
+<Update label="2026-11-09" description="Plan cards lead with orders, products, and media" tags={["feature", "auth"]}>
+
+## Pricing cards
+
+- `GET /apiv1/public/bundle-pricing/{bundleUuid}` still returns `plans[].limits`. Entries for Order Hub, Product Hub, and Media Hub come first, and only when that plan has a quota or a fee. Each one is an object with `type: metric`, a `template` such as `orders.included.monthly` or `orders.after`, and an en-US `text` fallback. Account caps (`users`, `entities`, `items`, `storage`) stay in the list afterwards as `key` and `value`.
+- The embed and the b2bware plan picker read those templates. A monthly order quota with an overage reads as the included amount, then the price per order after that.
 
 </Update>
 

@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: PosHub API
-  description: Complete API collection for PosHub — generated from routes/api.php
+  description: Tenant POS registers, devices, settings and pilot operations. Admin access and the matching resource grants are required.
   version: 1.0.0
 servers:
   - url: https://api.datahub.syncspider.com
@@ -10,8 +10,373 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
+    operatorToken:
+      type: apiKey
+      in: header
+      name: x-auth-token
+    operatorInstallation:
+      type: apiKey
+      in: header
+      name: installation-key
+  schemas:
+    FiscalRegisterDetails:
+      type: object
+      required:
+        - register_id
+        - state
+        - regime
+        - country
+        - site
+      properties:
+        register_id:
+          type: integer
+          minimum: 1
+        state:
+          type: string
+          enum:
+            - not_configured
+            - draft
+            - requested
+            - active
+            - suspended
+        regime:
+          type: string
+          enum:
+            - rksv
+            - null
+          nullable: true
+        country:
+          type: string
+          example: AT
+        legal_name:
+          type: string
+          nullable: true
+        site:
+          type: object
+          properties:
+            country:
+              type: string
+            address_line_1:
+              type: string
+            zip:
+              type: string
+            city:
+              type: string
+        requested_at:
+          type: string
+          format: date-time
+          nullable: true
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        environment:
+          type: string
+          enum:
+            - test
+            - null
+          nullable: true
+        can_configure:
+          type: boolean
+        can_activate_sandbox:
+          type: boolean
+        can_suspend:
+          type: boolean
+    FiscalReport:
+      type: object
+      required:
+        - uuid
+        - register_id
+        - type
+        - from_date
+        - till_date
+        - status
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        uuid:
+          type: string
+          format: uuid
+        register_id:
+          type: integer
+          minimum: 1
+        type:
+          type: string
+          enum:
+            - dep-rksv
+            - dep-bao
+            - journal
+        from_date:
+          type: string
+          format: date
+        till_date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+            - pending
+            - ready
+            - failed
+            - expired
+            - unknown
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+    FiscalApiError:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    PosRegisterHospitalityConfig:
+      type: object
+      properties:
+        immediate_payment:
+          type: boolean
+          default: true
+          description: Allow immediate payments at this register.
+        table_service:
+          type: boolean
+          default: false
+          description: Enable tables and table checks.
+        pay_later:
+          type: boolean
+          default: false
+          description: Enable open orders for later payment.
+        kitchen_device_id:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Enabled dedicated kitchen printer from the same POS installation.
+    PosDeviceKitchenConfig:
+      type: object
+      properties:
+        kitchen_only:
+          type: boolean
+          default: false
+          description: Dedicate a Star CloudPRNT or Epson Server Direct Print device to kitchen orders.
+    PosDiningTableInput:
+      type: object
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        enabled:
+          type: boolean
+    PosDiningTable:
+      type: object
+      required:
+      - id
+      - name
+      - enabled
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 80
+        enabled:
+          type: boolean
+    PosStationInput:
+      type: object
+      required:
+      - name
+      - seller_id
+      - enabled
+      - mobile
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        seller_id:
+          type: integer
+          minimum: 1
+        enabled:
+          type: boolean
+        mobile:
+          type: boolean
+        receipt_device_id:
+          type: integer
+          minimum: 1
+          nullable: true
+    PosStation:
+      type: object
+      required:
+      - id
+      - name
+      - seller_id
+      - enabled
+      - mobile
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 80
+        seller_id:
+          type: integer
+          minimum: 1
+        enabled:
+          type: boolean
+        mobile:
+          type: boolean
+        receipt_device_id:
+          type: integer
+          minimum: 1
+          nullable: true
+    PosServiceNamedOption:
+      type: object
+      required:
+      - value
+      - label
+      properties:
+        value:
+          type: integer
+          minimum: 1
+        label:
+          type: string
+    PosRegisterService:
+      type: object
+      required:
+      - tables
+      - stations
+      - sellers
+      - receipt_printers
+      - kitchen_printers
+      properties:
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosDiningTable'
+        stations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosStation'
+        sellers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosServiceNamedOption'
+        receipt_printers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosServiceNamedOption'
+        kitchen_printers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosServiceNamedOption'
+    PosKitchenJob:
+      type: object
+      required:
+      - uuid
+      - register_id
+      - device_id
+      - action
+      - state
+      - is_copy
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        register_id:
+          type: integer
+          minimum: 1
+          description: Originating register.
+        device_id:
+          type: integer
+          minimum: 1
+          description: Dedicated destination printer.
+        action:
+          type: string
+          enum:
+          - kitchen
+        state:
+          type: string
+          enum:
+          - queued
+          - dispatched
+          - confirmed
+          - failed
+          - unknown
+        is_copy:
+          type: boolean
+        original_job_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: The original kitchen job for a marked copy.
+        correction:
+          type: boolean
+        remaining_lines:
+          type: integer
+          minimum: 0
+        can_resolve:
+          type: boolean
+        can_reprint:
+          type: boolean
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+            - product_id
+            - quantity
+            - note
+            - label
+            properties:
+              line_uuid:
+                type: string
+                format: uuid
+                nullable: true
+              product_id:
+                type: integer
+                minimum: 1
+              quantity:
+                type: integer
+                description: Preparation delta. Corrections subtract quantities.
+              note:
+                type: string
+                maxLength: 160
+              label:
+                type: string
+    PosKitchenResolutionInput:
+      type: object
+      required:
+      - state
+      - reason
+      properties:
+        state:
+          type: string
+          enum:
+          - confirmed
+          - failed
+        reason:
+          type: string
+          maxLength: 200
+    PosKitchenReprintInput:
+      type: object
+      required:
+      - request_id
+      properties:
+        request_id:
+          type: string
+          format: uuid
 security:
   - bearerAuth: []
+  - operatorToken: []
+    operatorInstallation: []
 tags:
   - name: Admin
 paths:
@@ -36,12 +401,20 @@ paths:
       tags:
         - Admin
       summary: Create registers
-      description: Create registers
+      description: Create registers. Optional service settings in config include immediate_payment (default true), table_service
+        and pay_later (default false), and nullable kitchen_device_id.
       requestBody:
         content:
           application/json:
             schema:
               type: object
+              properties:
+                config:
+                  immediate_payment: true
+                  table_service: false
+                  pay_later: false
+                  kitchen_device_id: null
+                  $ref: '#/components/schemas/PosRegisterHospitalityConfig'
               example:
                 name: Front register
                 code: FRONT
@@ -64,7 +437,7 @@ paths:
             type: string
           example: application/json
       responses:
-        '200':
+        '201':
           description: Successful response
           content:
             application/json: {}
@@ -94,12 +467,20 @@ paths:
       tags:
         - Admin
       summary: Update registers
-      description: Update registers
+      description: Update registers. Optional service settings in config include immediate_payment (default true), table_service
+        and pay_later (default false), and nullable kitchen_device_id.
       requestBody:
         content:
           application/json:
             schema:
               type: object
+              properties:
+                config:
+                  immediate_payment: true
+                  table_service: false
+                  pay_later: false
+                  kitchen_device_id: null
+                  $ref: '#/components/schemas/PosRegisterHospitalityConfig'
               example:
                 name: Front register
                 code: FRONT
@@ -152,12 +533,17 @@ paths:
       tags:
         - Admin
       summary: Create devices
-      description: Create devices
+      description: Create devices. Set config.kitchen_only to true only for an Epson SDP or Star CloudPRNT printer dedicated
+        to kitchen orders.
       requestBody:
         content:
           application/json:
             schema:
               type: object
+              properties:
+                config:
+                  kitchen_only: false
+                  $ref: '#/components/schemas/PosDeviceKitchenConfig'
               example:
                 name: Receipt printer
                 register_id: 1
@@ -179,7 +565,7 @@ paths:
             type: string
           example: application/json
       responses:
-        '200':
+        '201':
           description: Successful response
           content:
             application/json: {}
@@ -209,12 +595,17 @@ paths:
       tags:
         - Admin
       summary: Update devices
-      description: Update devices
+      description: Update devices. Set config.kitchen_only to true only for an Epson SDP or Star CloudPRNT printer dedicated
+        to kitchen orders.
       requestBody:
         content:
           application/json:
             schema:
               type: object
+              properties:
+                config:
+                  kitchen_only: false
+                  $ref: '#/components/schemas/PosDeviceKitchenConfig'
               example:
                 name: Receipt printer
                 register_id: 1
@@ -545,3 +936,843 @@ paths:
           description: Successful response
           content:
             application/json: {}
+  /api/v1/apps/pos-hub/fiscal-reports:
+    get:
+      tags:
+        - Admin
+      summary: List fiscal reports
+      description: List fiscal export requests. Optional register_id and per_page query parameters. Requires
+        pos-hub.fiscal-reports.view.
+      parameters:
+        - name: register_id
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+          description: Optional local POS register ID.
+          example: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          description: Optional page size from 1 to 100. Defaults to 25.
+          example: 25
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+          description: Optional page number.
+          example: 1
+      responses:
+        '200':
+          description: Fiscal export requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - can_request
+                  - current_page
+                  - per_page
+                  - total_pages
+                  - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FiscalReport'
+                  can_request:
+                    type: boolean
+                    description: Whether the selected local register has a verified fiscal report connection.
+                  current_page:
+                    type: integer
+                    minimum: 1
+                  per_page:
+                    type: integer
+                    minimum: 1
+                  total_pages:
+                    type: integer
+                    minimum: 1
+                  total:
+                    type: integer
+                    minimum: 0
+        '403':
+          description: Fiscal report view permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '422':
+          description: The register filter or page size is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+    post:
+      tags:
+        - Admin
+      summary: Request Austrian fiscal report
+      description: Request a DEP export for a linked Austrian register. Use dep-rksv for RKSV section 7
+        or dep-bao for BAO section 131. Use journal for the register journal. Dates are inclusive calendar dates. Reuse request_id only to repeat
+        the same request. Requires pos-hub.fiscal-reports.create.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - request_id
+                - register_id
+                - type
+                - from
+                - till
+              properties:
+                request_id:
+                  type: string
+                  format: uuid
+                register_id:
+                  type: integer
+                  minimum: 1
+                type:
+                  type: string
+                  enum:
+                    - dep-rksv
+                    - dep-bao
+                    - journal
+                from:
+                  type: string
+                  format: date
+                till:
+                  type: string
+                  format: date
+                  description: Last included date, on or after from.
+              example:
+                request_id: a0034ef6-7690-4ed1-b81e-00619e14d3d8
+                register_id: 1
+                type: dep-rksv
+                from: '2026-03-01'
+                till: '2026-03-31'
+      responses:
+        '202':
+          description: Fiscal export request accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FiscalReport'
+        '403':
+          description: Fiscal report creation permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This register was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '409':
+          description: The request ID conflicts or the register has no verified fiscal reporting connection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '422':
+          description: The request is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+  /api/v1/apps/pos-hub/fiscal-reports/{uuid}:
+    get:
+      tags:
+        - Admin
+      summary: Read fiscal report status
+      description: Poll a fiscal export request by its POS report UUID. Requires pos-hub.fiscal-reports.view.
+      parameters:
+        - name: uuid
+          in: path
+          schema:
+            type: string
+            format: uuid
+          required: true
+      responses:
+        '200':
+          description: Fiscal export status
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FiscalReport'
+        '403':
+          description: Fiscal report view permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This fiscal report was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '409':
+          description: The fiscal report is being processed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '503':
+          description: Fiscal export status is temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+  /api/v1/apps/pos-hub/fiscal-reports/{uuid}/download:
+    get:
+      tags:
+        - Admin
+      summary: Download fiscal report ZIP
+      description: Download a completed fiscal export as a private ZIP during its availability window. Requires
+        pos-hub.fiscal-reports.view.
+      parameters:
+        - name: uuid
+          in: path
+          schema:
+            type: string
+            format: uuid
+          required: true
+      responses:
+        '200':
+          description: Fiscal export ZIP
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Fiscal report view permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This fiscal report was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '409':
+          description: The fiscal report is not ready to download.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '410':
+          description: The download has expired.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '503':
+          description: The download is temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+  /api/v1/apps/pos-hub/registers/{id}/fiscalization:
+    get:
+      tags:
+        - Admin
+      summary: Read register fiscalization
+      description: Read the fiscal scheme, activation state and safe setup details for one register. Requires
+        pos-hub.fiscalization.view.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: Fiscal register details
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FiscalRegisterDetails'
+        '403':
+          description: Fiscalization permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This register was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+    put:
+      tags:
+        - Admin
+      summary: Save fiscal register draft
+      description: Save the Austrian register’s legal business name and tax number, or withdraw an activation
+        request that has never been activated. The activation request pauses sales. Requires pos-hub.fiscalization.manage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required:
+                    - legal_name
+                    - tax_id
+                  properties:
+                    legal_name:
+                      type: string
+                      minLength: 1
+                      maxLength: 200
+                    tax_id:
+                      type: string
+                      minLength: 2
+                      maxLength: 64
+                      pattern: ^[A-Za-z0-9][A-Za-z0-9 ./-]+$
+                - type: object
+                  additionalProperties: false
+                  required:
+                    - withdraw_request
+                  properties:
+                    withdraw_request:
+                      type: boolean
+                      enum: [true]
+              example:
+                legal_name: Example Merchant GmbH
+                tax_id: '100000001'
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: Fiscal register details
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FiscalRegisterDetails'
+        '403':
+          description: Fiscalization permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This register was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '422':
+          description: The request does not meet the register requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '409':
+          description: The register state or sandbox enrollment prevents this operation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+  /api/v1/apps/pos-hub/registers/{id}/fiscalization/request:
+    post:
+      tags:
+        - Admin
+      summary: Request fiscal activation
+      description: Request activation after acknowledging the paid register requirement. Requires pos-hub.fiscalization.manage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - paid_register_acknowledged
+              properties:
+                paid_register_acknowledged:
+                  type: boolean
+                  enum:
+                    - true
+              example:
+                paid_register_acknowledged: true
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: Fiscal register details
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FiscalRegisterDetails'
+        '403':
+          description: Fiscalization permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This register was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '422':
+          description: The request does not meet the register requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '409':
+          description: The register state or sandbox enrollment prevents this operation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+  /api/v1/apps/pos-hub/registers/{id}/fiscalization/activate-sandbox:
+    post:
+      tags:
+        - Admin
+      summary: Activate verified sandbox register
+      description: Activate a register in a non-production environment after the platform verifies its sandbox
+        enrollment and paid agreement. Requires pos-hub.fiscalization.manage.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: Fiscal register details
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FiscalRegisterDetails'
+        '403':
+          description: Fiscalization permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This register was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '409':
+          description: The register state or sandbox enrollment prevents this operation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+  /api/v1/apps/pos-hub/registers/{id}/fiscalization/suspend:
+    post:
+      tags:
+        - Admin
+      summary: Suspend fiscal register
+      description: Suspend an active fiscal test register. Existing fiscal records remain available. Requires
+        pos-hub.fiscalization.manage.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            minimum: 1
+          required: true
+      responses:
+        '200':
+          description: Fiscal register details
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FiscalRegisterDetails'
+        '403':
+          description: Fiscalization permission is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '404':
+          description: This register was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+        '409':
+          description: The register state or sandbox enrollment prevents this operation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalApiError'
+  /api/v1/apps/pos-hub/registers/{id}/service:
+    get:
+      tags:
+      - Admin
+      summary: Read register service settings
+      description: Read dining tables, seller stations and named seller and printer choices. Requires pos-hub.registers.update.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PosRegisterService'
+        '403':
+          description: The current actor lacks the required permission.
+        '404':
+          description: The record does not exist in this POS installation.
+        '409':
+          description: The POS template must be updated before configuration.
+  /api/v1/apps/pos-hub/registers/{id}/service/tables:
+    post:
+      tags:
+      - Admin
+      summary: Create a dining table
+      description: Create a named table on this register. Requires pos-hub.registers.update.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PosDiningTable'
+        '403':
+          description: The current actor lacks the required permission.
+        '404':
+          description: The record does not exist in this POS installation.
+        '409':
+          description: The POS template must be updated before configuration.
+        '422':
+          description: Invalid or duplicate table name, seller, or receipt printer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosDiningTableInput'
+            example:
+              name: Table 01
+              enabled: true
+  /api/v1/apps/pos-hub/registers/{id}/service/tables/{entry}:
+    put:
+      tags:
+      - Admin
+      summary: Update a dining table
+      description: Update a table on this register. Disable the table to retain its history. Requires pos-hub.registers.update.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: entry
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PosDiningTable'
+        '403':
+          description: The current actor lacks the required permission.
+        '404':
+          description: The record does not exist in this POS installation.
+        '409':
+          description: The POS template must be updated before configuration.
+        '422':
+          description: Invalid or duplicate table name, seller, or receipt printer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosDiningTableInput'
+            example:
+              name: Table 01
+              enabled: true
+  /api/v1/apps/pos-hub/registers/{id}/service/stations:
+    post:
+      tags:
+      - Admin
+      summary: Create a POS station
+      description: Assign a named station to a seller and optionally select an enabled receipt printer on the same
+        register. Requires pos-hub.registers.update.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PosStation'
+        '403':
+          description: The current actor lacks the required permission.
+        '404':
+          description: The record does not exist in this POS installation.
+        '409':
+          description: The POS template must be updated before configuration.
+        '422':
+          description: Invalid or duplicate table name, seller, or receipt printer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosStationInput'
+            example:
+              name: Terrace service
+              seller_id: 1
+              enabled: true
+              mobile: true
+              receipt_device_id: null
+  /api/v1/apps/pos-hub/registers/{id}/service/stations/{entry}:
+    put:
+      tags:
+      - Admin
+      summary: Update a POS station
+      description: Update a station and its seller or receipt printer. Requires pos-hub.registers.update.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: entry
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PosStation'
+        '403':
+          description: The current actor lacks the required permission.
+        '404':
+          description: The record does not exist in this POS installation.
+        '409':
+          description: The POS template must be updated before configuration.
+        '422':
+          description: Invalid or duplicate table name, seller, or receipt printer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosStationInput'
+            example:
+              name: Terrace service
+              seller_id: 1
+              enabled: true
+              mobile: true
+              receipt_device_id: null
+  /api/v1/apps/pos-hub/print-jobs/{uuid}/kitchen/resolve:
+    post:
+      tags:
+      - Admin
+      summary: Resolve an unknown kitchen job
+      description: Record the verified outcome for an unacknowledged kitchen dispatch after inspecting the printer.
+        Requires pos-hub.print-jobs.manage.
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PosKitchenJob'
+        '403':
+          description: The current actor lacks the required permission.
+        '404':
+          description: The record does not exist in this POS installation.
+        '409':
+          description: The job is not in a state that permits this action.
+        '422':
+          description: The request data is invalid or the destination printer is unavailable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosKitchenResolutionInput'
+            example:
+              state: failed
+              reason: Inspected the printer and verified that the slip was not produced.
+  /api/v1/apps/pos-hub/print-jobs/{uuid}/kitchen/reprint:
+    post:
+      tags:
+      - Admin
+      summary: Reprint a kitchen job
+      description: Queue a marked copy of a confirmed or failed kitchen job. Reuse the same request UUID after a lost
+        response. Requires pos-hub.print-jobs.manage.
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PosKitchenJob'
+        '403':
+          description: The current actor lacks the required permission.
+        '404':
+          description: The record does not exist in this POS installation.
+        '409':
+          description: The job is not in a state that permits this action.
+        '422':
+          description: The request data is invalid or the destination printer is unavailable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosKitchenReprintInput'
+            example:
+              request_id: cdc254ce-1b22-458c-bc35-f84c0d8970d9

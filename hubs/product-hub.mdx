@@ -51,6 +51,8 @@ For the complete list of ProductHub filters (e.g. `anchor_category_id`, `exclude
 | GET | `/categories/by-path/find` | Find category by URL path/slug |
 | POST | `/categories/update/depths` | Recalculate category tree depths |
 
+Create and update accept `exclude_from_feeds` as a boolean. Google Shopping omits this category and its descendants from category data such as `product_type`; the flag does not remove the products themselves from the feed.
+
   </Tab>
   <Tab title="Stock" icon="package">
 
@@ -129,6 +131,8 @@ makes it manual and rate changes will no longer overwrite it. See
 | POST | `/translations/job/run` | Trigger AI translation job |
 | GET | `/translations/job/progress` | Check translation job progress |
 
+A translation row names the record (`model_type`, `model_id`), the language (`language_code`, e.g. `de_DE`) and the field (`attribute_code`). Products accept `name`, `description`, `short_description`, `seo.meta_title` and `seo.meta_description`; categories accept `name`, `description`, `seo.meta_title` and `seo.meta_description`. The storefront uses the row whose language matches the URL locale.
+
 **Customer Groups**
 
 | Method | Endpoint | Description |
@@ -165,7 +169,7 @@ makes it manual and rate changes will no longer overwrite it. See
 
 For filter syntax and operators, see [Filtering](/core-concepts/filtering).
 
-<Expandable title="Product Filters (26 Filters)" default-open="true">
+<Expandable title="Product Filters" default-open="true">
 
 **Standard Filters**
 
@@ -179,6 +183,7 @@ For filter syntax and operators, see [Filtering](/core-concepts/filtering).
 | 6 | `seo_slug` | text | SEO-friendly URL slug |
 | 7 | `_created_at` | date | Creation date (ISO 8601, supports range) |
 | 8 | `_updated_at` | date | Last update date (ISO 8601, supports range) |
+| 27 | `commerce_type` | text | Commerce classification. Use `event` to find standalone or main configurable event products, including drafts. |
 
 **Relation Filters**
 
@@ -460,6 +465,7 @@ For include syntax, see [Includes & Relations](/core-concepts/includes).
 | `name` | nullable, string, min:2 | Product name |
 | `sku` | nullable, string, max:255, min:2, unique | Must be unique |
 | `product_type` | nullable, in: simple, configurable, license, dt-one | Cannot be changed after creation |
+| `commerce_type` | nullable, in: event | Available with the Events installation. Use an unused simple or configurable main product. Ticket types use the product's normal variant SKUs. |
 | `description` | nullable, string | Full HTML description |
 | `short_description` | nullable, string | Brief description |
 | `status` | nullable, in: draft, private, public | Visibility status |
@@ -851,6 +857,8 @@ Nested under `parent_product_price_if_missing` per marketplace (`e_bay`, `etsy`)
 |---------|------|---------|-------------|
 | `mode` | select | `do_nothing` | When parent has no price: `send_specific_value`, `take_price_from_cheapest_child`, or `do_nothing`. |
 | `specific_value` | number | `null` | Parent price to send when `mode` is `send_specific_value`. |
+
+The Google Shopping option under Destination Pricing currently has no effect on export prices. Google Shopping uses the public checkout price of each variant.
 
 </Expandable>
 

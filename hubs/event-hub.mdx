@@ -21,13 +21,13 @@ For the delivery contract (signature header, payload shape, retry rules) see [We
 | Method | Endpoint | Description |
 |---|---|---|
 | GET    | `/event-subscriptions` | List subscriptions (paginated, filterable). |
-| POST   | `/event-subscriptions` | Create a subscription. |
+| POST   | `/event-subscriptions` | Create a subscription. Optional `secret`; the response includes the signing secret once. |
 | GET    | `/event-subscriptions/{id}` | Show a subscription. |
-| PUT    | `/event-subscriptions/{id}` | Update a subscription. |
+| PUT    | `/event-subscriptions/{id}` | Update a subscription. Optional `secret` replaces the signing secret. |
 | DELETE | `/event-subscriptions/{id}` | Delete a subscription. |
 | POST   | `/event-subscriptions/{id}/pause` | Stop dispatching deliveries. |
 | POST   | `/event-subscriptions/{id}/resume` | Resume dispatching. |
-| POST   | `/event-subscriptions/{id}/rotate-secret` | Rotate the HMAC signing secret. |
+| POST   | `/event-subscriptions/{id}/rotate-secret` | Rotate the HMAC signing secret. The new secret is returned once. |
 | POST   | `/event-subscriptions/{id}/test` | Send a synthetic test delivery. |
 
   </Tab>
