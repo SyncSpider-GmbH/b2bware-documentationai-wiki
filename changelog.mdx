@@ -3,6 +3,12 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-10" description="API Pricing maps structured responses" tags={["fix", "api-pricing-module"]}>
+
+Mesonic by Dataflow, BC by Dynavics, and a custom price service now share one mapping walk for structured JSON. Load response lists fields inside nested objects and lists, and inside a property whose text is a JSON object or array. A BC by Dynavics response with article rows inside the `value` text now offers `value[].ItemNo` and `value[].Prices[].Price`. The article number field decides where the articles are, and the quantity break that fits the shopper's quantity still applies. Each field choice in the admin shows the path and one sample value, such as `value[].Prices[].Price — 18.5`. Only the path is saved. `POST /settings/general/sample` also returns `examples`, one short sample per path. Mappings saved for a top-level article list or a single article keep working.
+
+</Update>
+
 <Update label="2026-12-07" description="Order source on every order" tags={["feature", "order-hub"]}>
 
 Every order now has a server-set `source` (storefront, admin, api, mcp, subscription, proposal, punchout, demo, system, or an IntegrationHub connector code such as walmart) and, for imports, `source_integration_id`. Clients cannot write either field. `GET /orders/sources/list` returns the built-in codes. The admin order list has a Source column and filter. Existing orders without a source are backfilled from sync logs, punchout and subscription meta, and carts. The Carriers endpoints are documented in the OrderHub OpenAPI.
