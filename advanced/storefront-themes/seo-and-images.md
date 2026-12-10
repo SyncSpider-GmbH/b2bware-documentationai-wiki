@@ -125,7 +125,10 @@ Resolve a product's main image with `resolved_main_media` — the single, ready-
 1. primary image on **this** product (`is_primary` + `media_type=image`)
 2. else this product's first own image by `sort_order`
 3. else a child-variant primary (configurable parents with **no** own images)
-4. else the first linked category image
+4. else the configurable **parent** product's own primary / first image (variants with no own images)
+5. else `null` — do **not** use a linked category image
+
+When `resolved_main_media` is null, listing cards and the product gallery fall through to `$store['product_placeholder']` (tenant branding / theme product placeholder), then the theme's generic image placeholder.
 
 The CDN / desk URL lives under `media_url`:
 

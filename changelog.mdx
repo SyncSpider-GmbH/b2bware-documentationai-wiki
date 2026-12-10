@@ -43,6 +43,12 @@ Business Central price calls send webshopCode, customerNo, and itemNoList. itemN
 
 </Update>
 
+<Update label="2026-12-03" description="Product thumbnails no longer use category images" tags={["fix", "product-hub", "storefront"]}>
+
+A product with no product image no longer shows a linked category image on storefront cards and galleries. The store uses the configured product placeholder instead. Variant and parent product images still apply when present.
+
+</Update>
+
 <Update label="2026-12-02" description="API Pricing log download" tags={["fix", "api-pricing-module"]}>
 
 Downloading a daily API Pricing log no longer uses a URL that ends in `.log`. The production server was rejecting that suffix before the API could answer, and the browser reported it as a CORS error.
