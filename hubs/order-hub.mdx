@@ -61,9 +61,9 @@ Two endpoints do **not** require authentication:
 For the complete list of endpoints, filters, includes, and validation rules (e.g. cart filter by `session_uuid`, checkout required fields), see the [OrderHub API Reference](/api-reference/order-hub).
 </Callout>
 
-## Orders created by POS check payments
+## Orders with retained POS payments
 
-Use [POS Hub](/hubs/pos-hub#hospitality-pilot) to recover or reverse a check payment. OrderHub returns HTTP 409 when a generic admin mutation would change payment status, financial fields or line items on the retained order, or delete it individually. Allowed fulfillment updates, such as a tracking number, still work. Bulk deletion containing a retained POS check order returns HTTP 422 with its ID in `locked` and `deleted_count: 0`.
+Use POS Hub to recover or reverse a check payment or a direct fiscal sale. OrderHub returns HTTP 409 when a generic admin mutation would change the payment status, financial fields or line items of a retained order, or delete it individually. Staff can still update fulfillment details such as a tracking number. A bulk deletion that includes a retained order returns HTTP 422 with its ID in `locked` and `deleted_count: 0`. [POS payment guide](/hubs/pos-hub#hospitality-pilot)
 
 ## Endpoints
 
