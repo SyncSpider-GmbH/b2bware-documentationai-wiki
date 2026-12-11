@@ -865,6 +865,96 @@ NotificationType turns each digest into a staff email.
 Per-customer suppression means a customer is only reported when crossing a
 **higher** threshold than last time; placing an order clears the flag.
 
+## Order Shipments
+
+Orders can have multiple shipments for split fulfillment scenarios. Each shipment tracks items, packages, carrier tracking, and state transitions.
+
+### Shipment Lifecycle
+
+```
+pending → packed → shipped → in_transit → delivered
+                                       ↘ failed
+                                       ↘ returned
+                                       ↘ canceled
+```
+
+### Endpoints
+
+```bash
+# List shipments for an order
+GET /api/v1/apps/order-hub/orders/{order}/shipments
+
+# Create a shipment
+POST /api/v1/apps/order-hub/orders/{order}/shipments
+{
+  "items": [
+    {"order_line_item_id": 1, "quantity": 2}
+  ],
+  "ship_by_date": "2024-12-15",
+  "deliver_by_date": "2024-12-20",
+  "note": "Handle with care"
+}
+
+# Ship a shipment (with optional tracking)
+POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/ship
+{
+  "packages": [
+    {
+      "id": 1,
+      "carrier_id": 1,
+      "tracking_number": "1Z999AA10123456784",
+      "shipped_at": "2024-12-10T10:00:00Z"
+    }
+  ]
+}
+
+# Deliver a shipment
+POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/deliver
+
+# Cancel a shipment
+POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/cancel
+
+# Package shipping label (private MediaHub — never a public URL)
+# Requires MEDIAHUB_PRIVATE_UPLOADS_ENABLED and MediaHub Private Media Table.
+# Allowed files: PDF, PNG, JPEG, ZPL (max 40 MiB).
+POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label
+# multipart field: file
+
+GET /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label
+# streams bytes after auth (Cache-Control: private, no-store)
+
+DELETE /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label
+```
+
+Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_type, size }` when a label is present. Bytes live on the `mediahub-private` disk (local or Hetzner Object Storage) under `{company_id}/order-hub-shipping-labels/{uuid}`. Admin Shipments card supports upload, print (PDF/PNG/JPEG), download, replace, and remove.
+
+### Shipment Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `shipment_number` | string | Custom shipment identifier |
+| `status` | string | Current shipment status |
+| `warehouse_id` | integer | Fulfillment warehouse |
+| `shipping_method_id` | integer | Shipping method reference |
+| `ship_by_date` | date | Latest date to ship (ISO 8601) |
+| `deliver_by_date` | date | Latest date to deliver (ISO 8601) |
+| `earliest_ship_date` | date | Earliest ship window start |
+| `earliest_delivery_date` | date | Earliest delivery window start |
+| `external_id` | string | Integration/channel reference |
+| `source_integration_id` | integer | Source connector ID |
+| `note` | string | Fulfillment instructions |
+
+### Integration Support
+
+- **Amazon Orders API**: Reads `EarliestShipDate`, `LatestShipDate`, `EarliestDeliveryDate`, `LatestDeliveryDate` into shipment promise dates.
+- **Walmart Orders API**: Reads `shippingInfo.estimatedShipDate` and `shippingInfo.estimatedDeliveryDate`.
+
+### Storefront Display
+
+Shipments appear on:
+- Customer account order detail (`/account/orders/{order}`)
+- Guest order tracking page
+
 ## Related
 
 <Columns cols={3}>
