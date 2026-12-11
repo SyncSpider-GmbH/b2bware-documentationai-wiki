@@ -28,7 +28,9 @@ Admin endpoints require Bearer token authentication and admin access. See [Authe
 | GET | `/logs` | List this shop's API Pricing log files |
 | GET | `/logs/{name}/download` | Download one daily log file. `{name}` is `api-pricing-YYYY-MM-DD.log`. The URL does not end in `.log`, because the production server rejects that suffix before the API can add CORS headers |
 
-The sample call returns `raw` (the JSON) and `paths`. `paths` lists only the end fields. `ItemNo` is the article number on each row. `Prices[].Price` is the price inside every quantity break. The admin offers those fields in a list. It does not save the response.
+The sample call returns `raw` (the JSON), `paths`, and `examples`. `paths` lists only the end fields. `ItemNo` is the article number on each row. `Prices[].Price` is the price inside every quantity break. `examples` gives one short value for each path, taken from the first article and the first quantity break, such as `"value[].Prices[].Price": "18.5"`. A path with no value has no example. The admin offers those fields in a list and shows each path with its sample, for example `value[].Prices[].Price — 18.5`. It saves only the path, and it does not save the response.
+
+Mesonic by Dataflow, BC by Dynavics, and a custom service go through the same walk. The paths follow the structure of whatever JSON came back. A nested object adds a dot (`data.lines`). A list adds `[]` (`data.lines[].sku`). A property whose text is a JSON object or array is read as JSON. BC by Dynavics returns its article rows as JSON text inside `value`, so its paths are `value[].ItemNo`, `value[].Prices[].Price`, and so on. Text that is not JSON stays one field. A property name that contains a dot, such as `@odata.context`, is listed but cannot be used for a price.
 
 ## Settings
 
@@ -44,7 +46,7 @@ Group: `general`. The shop owner edits one setup object.
 | Request logs | Daily files for this shop. Each line has the service, host, status, and duration. Passwords and API keys are not written |
 | Load response | Sends one real request and shows the JSON |
 | Overrides | Unit price, discount, VAT rate, and list price. Off leaves that part of the current price alone. VAT is not added to the price |
-| Article and quantity fields | Chosen from the end fields in the loaded response. `ItemNo` is the article number. `Prices[].Price` is the price in every quantity break |
+| Article and quantity fields | Chosen from the end fields in the loaded response. The article number field also says where the articles are. `value[].ItemNo` means every row in the list at `value` is an article. `value.ItemNo` means the object at `value` is the one article. `ItemNo` means a top-level list of articles, or the whole response as one article. Price fields under the same prefix are read on each article, such as `value[].Prices[].Price`. `Prices[].Price` is the price in every quantity break. A row with a variant code is skipped |
 
 The request body can use these variables. Each one has to be the whole value.
 
