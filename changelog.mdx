@@ -3,6 +3,12 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-11" description="Published content directive for themes" tags={["feature", "storefront-hub", "storefront-builder-hub"]}>
+
+Themes can place published content on any page with `@storefrontContentEntries('type-slug', 'var')` for a list and `@storefrontContentEntry('type-slug', selector, 'var')` for one row. `pages/news.blade.php` is served at `/news` and at `/news/{entrySlug}` when `news` is not a content type. The path segment must be slugable (`[A-Za-z0-9][A-Za-z0-9\-_]*`): a slug, a slug-shaped id, or a UUID. A title with spaces is not a path. Lookup tries the slug first, then the id. A missing, draft, future, trashed, or wrong-group detail URL is a 404. A published entry with an empty customer-group list stays on the page and the entry block is left out. Both reads use the shop listing's published, audience-filtered rows — not the admin content-entries API.
+
+</Update>
+
 <Update label="2026-12-09" description="Add several products without reloading" tags={["fix", "storefront-hub"]}>
 
 Adding a product from a listing or product page updates the cart, and the next product on the same page can be added without a refresh or a visit to the cart. A bulk add of several variants in one submit adds every selected line.
