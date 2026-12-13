@@ -126,3 +126,32 @@ All account pages receive the signed-in customer plus page-specific collections.
 These use the `auth` layout (which honours `$store['login_background']`) and the matching auth
 forms (§9.5). Render the password checklist from `$passwordRequirements` / `$passwordRules`
 (§9.6) on register and reset-password.
+
+### 10.7 A custom news list and detail (`pages/news.blade.php`)
+
+One theme file serves both URLs when `news` is not a content type's public path:
+
+- `/news` — the list
+- `/news/{entrySlug}` — one entry
+
+`@storefrontWhenRoute('entrySlug')` is the split. The detail directive reads that path segment. Link with the entry **slug**. A slug-shaped id or a UUID also resolves, but only if it matches `[A-Za-z0-9][A-Za-z0-9\-_]*`. A title with spaces is a 404, not a URL.
+
+```blade
+@storefrontWhenRoute('entrySlug')
+    @storefrontContentEntry('posts', ['route' => 'entrySlug'], 'post')
+        <h1>{{ data_get($post, 'entry.fields_by_code.title.display') }}</h1>
+    @endstorefrontContentEntry
+@else
+    @storefrontContentEntries('posts', 'postsFeed')
+        @foreach(data_get($postsFeed, 'entries', []) as $entry)
+            <a href="{{ '/' . $locale . '/news/' . data_get($entry, 'slug') }}">
+                {{ data_get($entry, 'fields_by_code.title.display') }}
+            </a>
+        @endforeach
+    @endstorefrontContentEntries
+@endstorefrontWhenRoute
+```
+
+If a content type already uses `/news/{entry}`, these URLs stay on `pages/__content-listing` and `pages/__content-detail`. Override those two files to restyle them. `pages/news.blade.php` is not used.
+
+A missing, draft, future, trashed, or wrong-group entry on `/news/{entrySlug}` is a platform 404 (`pages/not-found`). A published entry whose audience is customer groups with an empty list stays on this page and the entry block is left out. Full rules: [`fetch-and-auth.md`](fetch-and-auth.md) §9.12.1.
