@@ -223,7 +223,7 @@ Arrange fields on the shared Builder canvas and set their widths and gaps in **P
 | GET | `/form-submissions/inboxes` | List named inboxes, including empty ones |
 | GET | `/form-submissions/inboxes/{key}` | Read one inbox name and status |
 | GET | `/form-submissions` | List submissions, optionally scoped by `form` |
-| GET | `/form-submissions/export` | Export submissions as CSV, optionally scoped by `form`. Requires `storefront-builder-hub.form-submissions.export` |
+| GET | `/form-submissions/export` | Export submissions as CSV, optionally scoped by `form` |
 | GET | `/form-submissions/{id}` | Read one submission |
 | GET | `/form-submissions/{id}/attachments/{attachment}` | Download a private attachment with submission view permission |
 | PUT | `/form-submissions/{id}` | Change submission status |
@@ -321,9 +321,7 @@ Document and export endpoints are guarded by granular permissions in addition to
 | `storefront-builder-hub.generated-pdfs.download` | Download completed PDFs |
 | `storefront-builder-hub.generated-pdfs.delete` | Delete exports |
 
-### Builder operator access
-
-Source-backed previews, samples and saved versions require read access to the effective resources. Raw entity sources require `storefront-builder-hub.data-sources.raw` and stay within the active tenant. Private and managed application entities are excluded from generic sources. Unknown or inaccessible raw entity field metadata returns HTTP 404.
+### POS receipt documents
 
 Installed POS receipt documents use the completed receipt snapshot of the selected ticket. Reading or sampling a POS receipt requires access to the source ticket. See [POS Hub](/hubs/pos-hub#receipts-and-hardware).
 
@@ -400,7 +398,7 @@ In the editor, **Add section** offers one to three columns and two-column layout
 
 Edit text directly on the canvas with the floating formatting toolbar. Type **/** to open its searchable field menu. Press **Enter** or click a field to insert it where you are typing. In a standalone email, **Email recipient** provides first name, last name and email address without setting up a data source. Preview shows Alex Morgan and `alex.morgan@example.test`. Test emails use the destination address and fill the names when the sender can view the matching customer record. Double-click an image to open the shared Media Library.
 
-For a standalone email, **Data sources → Add source** offers **Customer Hub · Customer** and **Customer Hub · Company** when you have the corresponding Customer Hub read permissions. Shop operators can select their own company. With **Single record**, search for and choose one record. With **List of records**, select the hub source and optionally limit the number of items. The dialog suggests an editable name. The fields appear in the **/** menu. A list field in text shows the first item. Test delivery takes a single recipient. To send a test, use `POST /emails/send-test` for a draft or `POST /emails/{id}/send` for a saved design. Both require `storefront-builder-hub.emails.send-test` and allow up to six requests per minute. An HTTP 200 response confirms handoff to the configured delivery channel.
+For a standalone email, **Data sources → Add source** offers **Customer Hub · Customer** and **Customer Hub · Company** when you have the corresponding Customer Hub read permissions. Shop operators can select their own company. With **Single record**, search for and choose one record. With **List of records**, select the hub source and optionally limit the number of items. The dialog suggests an editable name. The fields appear in the **/** menu. A list field in text shows the first item. Test delivery takes a single recipient.
 
 Use **Email width** to override the default maximum content width at each device size. Configure defaults under **Settings → Apps → Notification Hub → Email Branding**. Add product and category cards with the existing catalog pickers. Collections stack vertically, and product links open the storefront for current customer pricing.
 

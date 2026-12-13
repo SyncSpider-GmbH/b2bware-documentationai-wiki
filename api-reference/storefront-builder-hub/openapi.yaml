@@ -1314,30 +1314,13 @@ paths:
       tags:
         - Emails
       summary: Send Test
-      description: Sends a standalone draft to one address through Notification Hub. Matching Customer Hub names appear only when readable. Requires storefront-builder-hub.emails.send-test. Rate limited to six requests per minute.
+      description: Sends a standalone draft to one address. The built-in recipient uses this address and the names of a matching tenant customer when the sender can view the record.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              required: [content_json, recipient]
-              properties:
-                content_json:
-                  type: object
-                recipient:
-                  type: string
-                  format: email
-                  maxLength: 254
-                subject:
-                  type: string
-                  nullable: true
-                  maxLength: 255
-                preheader:
-                  type: string
-                  nullable: true
-                  maxLength: 255
-                context:
-                  type: object
+              example: {}
       parameters:
         - name: Content-Type
           in: header
@@ -1346,24 +1329,15 @@ paths:
           example: application/json
       responses:
         '200':
-          description: Test message handed to the configured delivery channel.
+          description: Successful response
           content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-        '403':
-          description: Test-send permission required.
-        '429':
-          description: Test-send rate limit exceeded.
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/emails/{id}/send:
     post:
       tags:
         - Emails
       summary: Send test of a saved email design
-      description: Sends a saved standalone design through Notification Hub to one address. Matching Customer Hub names appear only when readable. Requires storefront-builder-hub.emails.send-test. Rate limited to six requests per minute.
+      description: Send through Notification Hub to exactly one recipient. The built-in recipient uses this address and the names of a matching tenant customer when the sender can view the record.
       requestBody:
         content:
           application/json:
@@ -1391,18 +1365,9 @@ paths:
           required: true
       responses:
         '200':
-          description: Test message handed to the configured delivery channel.
+          description: Successful response
           content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-        '403':
-          description: Test-send permission required.
-        '429':
-          description: Test-send rate limit exceeded.
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/fonts:
     get:
       tags:
@@ -1725,8 +1690,7 @@ paths:
     get:
       tags:
         - Form Submissions
-      summary: Export submissions as CSV
-      description: Requires storefront-builder-hub.form-submissions.export.
+      summary: Export
       parameters:
         - name: form
           in: query
@@ -1735,14 +1699,9 @@ paths:
           description: Restrict to this exact form key.
       responses:
         '200':
-          description: CSV export of submissions.
+          description: Successful response
           content:
-            text/csv:
-              schema:
-                type: string
-                format: binary
-        '403':
-          description: Form submission export permission required.
+            application/json: {}
   /api/v1/apps/storefront-builder-hub/form-submissions/{id}:
     get:
       tags:

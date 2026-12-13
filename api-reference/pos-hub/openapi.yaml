@@ -1645,7 +1645,7 @@ paths:
       tags:
       - Admin
       summary: Update a POS station
-      description: Update a station and its seller or receipt printer. Requires pos-hub.registers.update.
+      description: Update a station and its seller or receipt printer. A disabled station can keep its existing assignments even if those records are unavailable. New assignments and re-enabling require an active seller and an enabled same-register receipt printer when selected. Requires pos-hub.registers.update.
       parameters:
       - name: id
         in: path
