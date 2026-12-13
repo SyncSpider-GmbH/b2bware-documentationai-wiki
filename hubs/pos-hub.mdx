@@ -5,13 +5,15 @@ description: Installable registers, real customer orders, cash payments, multili
 
 ## Overview
 
-POS Hub uses the existing frontend Admin or Sales Agent session at `/{locale}/pos`. Choose a customer, company or walk-in buyer without impersonation. Catalog, stock, prices and orders belong to the tenant where the Hub and theme are installed. Backend and Admin feature releases must be deployed before installing theme 0.6.0.
+POS Hub uses the existing frontend Admin or Sales Agent session at `/{locale}/pos`. Choose a customer, company or walk-in buyer without impersonation. Catalog, stock, prices and orders belong to the tenant where the Hub is installed. Deploy the Backend and Admin updates before installing storefront POS theme 0.6.0 for the seller workspace.
 
 <Callout kind="info">Cash creates a real paid order. Card simulation creates an unpaid order on ordinary registers. Approved Austrian sandbox registers can generate RKSV test receipts for confirmed payments.</Callout>
 
 ## Setup
 
-Install POS Hub with its required Storefront, Builder, Customer, Product, Order and Settings applications. Configure POS Settings, create a register with warehouse/currency/branch address, add devices, assign printer/drawer and enable operation. The installer provides editable 58 mm and 80 mm receipts in Storefront Builder Documents. Existing edited templates and selections survive updates.
+Install POS Hub template 1.2.0 or later for the store with its required applications. For a setup-only rollout, leave **Settings → Operation → Enable point of sale** off and leave register fiscalization disabled. In **Point of sale → Registers**, create a register and select its warehouse, currency and branch address. Add devices and assign the printer, drawer and seller stations. You can configure them with the operation switch off. The installer provides editable 58 mm and 80 mm receipts in Storefront Builder Documents. Existing edited templates and selections survive updates.
+
+The operation switch defaults to off for each store. You can save the device records and provision their credentials during setup. Test receipts and network printer callbacks require an enabled register and enabled POS operation. Plan a separate controlled test on the physical hardware before opening the register for sales.
 
 Product cards use **Store setup → Appearance → Images → Product placeholder image** when a photo is missing or cannot load, honoring the effective customer branding. A working photo remains unchanged.
 

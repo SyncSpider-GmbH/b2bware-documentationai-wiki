@@ -7,6 +7,14 @@
 This file tracks changes to the **theme authoring contract** (directives, form types, `$store`
 keys, canonical surface, tokens). It is not the platform-wide release log. Dates are UTC.
 
+## 2026-12-11 — Published content on any page
+
+- `@storefrontContentEntries('type-slug', 'var')` … `@endstorefrontContentEntries` assigns `{ type, entries }` for published rows the visitor may see. A missing type skips the block.
+- `@storefrontContentEntry('type-slug', selector, 'var')` … `@endstorefrontContentEntry` assigns `{ type, entry }`. The selector is a slug, `['id' => '…']`, `['query' => 'entry']`, or `['route' => 'entrySlug']`.
+- `pages/news.blade.php` is served at `/news` and at `/news/{entrySlug}` when `news` is not a content type. `@storefrontWhenRoute('entrySlug')` … `@else` … `@endstorefrontWhenRoute` splits the list and the detail.
+- The path segment must be slugable: `[A-Za-z0-9][A-Za-z0-9\-_]*`. A slug, a slug-shaped id, and a UUID fit. A title with spaces does not. Lookup tries the slug first, then the id.
+- A detail URL whose entry is missing, a draft, scheduled in the future, trashed, or outside the visitor's audience is a platform 404. A published entry with an empty customer-group list stays on the theme page and the entry block is left out. See `fetch-and-auth.md` §9.12.1 and `page-recipes.md` §10.7.
+
 ## 2026-11-09 — Content listing category filters
 
 - `contentListing.category_filters` exposes `{ slug, label, field_code, parent }` from category-picker taxonomies shown on the storefront. A picker with `show_on_storefront` off is omitted. The default `partials/content-category-filters.blade.php` renders category links, marks the active link with `aria-current="page"`, and preserves locale and card view; no picker or an empty taxonomy renders no filter bar. See `view-data.md` § Content types.
