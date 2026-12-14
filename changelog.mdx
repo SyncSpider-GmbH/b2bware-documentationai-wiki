@@ -3,6 +3,12 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-14" description="Order shipments and package labels" tags={["feature", "order-hub"]}>
+
+Orders support multiple shipments for split fulfillment. Each shipment has packages with tracking, optional private shipping labels on `mediahub-private`, and ship / deliver / cancel actions. Amazon and Walmart exports send one confirmation per package when packages exist. The admin Shipping card and `shipping_status` column follow the order. See [Order Hub](/hubs/order-hub#order-shipments).
+
+</Update>
+
 <Update label="2026-12-11" description="Published content directive for themes" tags={["feature", "storefront-hub", "storefront-builder-hub"]}>
 
 Themes can place published content on any page with `@storefrontContentEntries('type-slug', 'var')` for a list and `@storefrontContentEntry('type-slug', selector, 'var')` for one row. `pages/news.blade.php` is served at `/news` and at `/news/{entrySlug}` when `news` is not a content type. The path segment must be slugable (`[A-Za-z0-9][A-Za-z0-9\-_]*`): a slug, a slug-shaped id, or a UUID. A title with spaces is not a path. Lookup tries the slug first, then the id. A missing, draft, future, trashed, or wrong-group detail URL is a 404. A published entry with an empty customer-group list stays on the page and the entry block is left out. Both reads use the shop listing's published, audience-filtered rows — not the admin content-entries API.
