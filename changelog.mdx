@@ -32,6 +32,16 @@ Mesonic by Dataflow, BC by Dynavics, and a custom price service now share one ma
 
 </Update>
 
+<Update label="2026-12-10" description="POS Hub setup pilot" tags={["feature", "pos-hub"]}>
+
+- Prepare registers, receipt printers, drawers and seller stations with POS operation and fiscalization left off. The remaining features described here apply when the store is approved for the corresponding operational tests.
+- Enable dining tables, open orders or dedicated Epson and Star kitchen printing per register. Staff can record payment for selected items, part of a balance or the remaining balance.
+- Configure receipt documents and language, printer settings and an accounting method for confirmed external card or mixed payments. The POS can be installed from the browser and offers grouped or separate product variants.
+- Sellers can reopen **Review pending payment** if a confirmed terminal payment needs administrator review after the quote or register changes.
+- Austrian fiscal test mode defaults to disabled and requires an approved sandbox connection. Production activation remains pending provider approval. See [POS Hub](/hubs/pos-hub).
+
+</Update>
+
 <Update label="2026-12-07" description="Order source on every order" tags={["feature", "order-hub"]}>
 
 Every order now has a server-set `source` (storefront, admin, api, mcp, subscription, proposal, punchout, demo, system, or an IntegrationHub connector code such as walmart) and, for imports, `source_integration_id`. Clients cannot write either field. `GET /orders/sources/list` returns the built-in codes. The admin order list has a Source column and filter. Existing orders without a source are backfilled from sync logs, punchout and subscription meta, and carts. The Carriers endpoints are documented in the OrderHub OpenAPI.

@@ -213,3 +213,8 @@ Use literal metadata values. Orientation is horizontal or vertical; depth is 1â€
 The default theme declares `header.navigation`, `header.mobile-navigation`, `footer.account`, `footer.shop`, `footer.support`, `footer.legal`, `catalog.sidebar-navigation` and `content.sidebar-navigation`. The mobile position inherits the main assignment; an explicitly empty published mobile document suppresses that inheritance. Footer columns belong to the parent `footer` region. Catalog/content sidebars are page-scoped; header/footer positions are layout-scoped. Header and sidebar navigation remains usable without JavaScript.
 
 Assignments are ordinary Slot builder documents. The position editor supports an optional heading above the menu; horizontal menus can optionally display scroll arrows. Resolution follows page+locale, page+neutral, global+locale, global+neutral. The administration screen shows inherited sources, page overrides, custom documents, unavailable positions and shadowed columns. Menu edits update every use immediately; assignment changes require the corresponding slot permissions. The simple position editor cannot silently replace custom content, and stale fingerprints return 409. Reset removes only the chosen scope. Theme changes preserve assignments for currently unavailable positions.
+
+
+## POS Hub extension slots
+
+The generic `header.actions` slot displays an entry link for authorized sellers when POS Hub is installed. A POS theme renders `@storefrontSlot('pos.head')` in the layout head for application metadata and Home Screen icons, and `@storefrontSlot('pos.workspace')` in the body for the workspace. Sales require an online connection.
