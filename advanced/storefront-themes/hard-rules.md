@@ -149,7 +149,7 @@ Each blade file must either match one of the canonical paths below **or** be a c
 
 ## 2.1 The not-found (404) page
 
-Every storefront 404 — unknown URL, deleted product, product whose `status` is not `public`, missing category, malformed locale slug — is rendered through **`pages/not-found.blade.php`** with HTTP status `404`. Themes do **not** need to throw or handle 404s themselves; the platform catches `NotFoundHttpException` for any request on a tenant host and renders the theme's not-found page automatically.
+Every storefront 404 — unknown URL, deleted product, product whose `status` is not `public`, missing category, malformed locale slug, or a `/news/{entrySlug}` whose entry is missing, a draft, scheduled in the future, trashed, or outside the visitor's audience — is rendered through **`pages/not-found.blade.php`** with HTTP status `404`. Themes do **not** need to throw or handle 404s themselves; the platform catches `NotFoundHttpException` for any request on a tenant host and renders the theme's not-found page automatically. The one content exception is a published entry whose audience is customer groups with an empty group list: `/news/{that-slug}` stays on the theme page and the entry block is left out. See `fetch-and-auth.md` §9.12.1.
 
 - The page receives **no extra view data** beyond the global variables injected by the platform (`$locale`, `$me`, `$cart`, `$availableLocales`, …). Anything else (a search box, recommended products, a recent-views carousel) must be self-contained or read from those globals.
 - The locale override rules (see §9.1, Strategy B) apply normally: `pages/de-de/not-found.blade.php` overrides the German 404 page only.

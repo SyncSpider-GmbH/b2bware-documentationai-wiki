@@ -65,6 +65,26 @@ Create and update accept `exclude_from_feeds` as a boolean. Google Shopping omit
 | DELETE | `/stock/{id}` | Delete a stock record |
 | POST | `/stock/upsert/bulk` | Bulk upsert stock records |
 
+`stock_quantity` is physical stock and `reserved_qty` is the reserved quantity.
+The read-only `buyable_qty` is calculated as
+`max(0, physical stock + eligible incoming - reserved quantity)`.
+Reservations can consume incoming stock as well as stock already on hand:
+40 physical, 20 incoming and 11 reserved gives 49 buyable; 1 physical,
+7 incoming and 3 reserved gives 5. Incoming eligibility still follows the
+tenant's incoming settings, receipt status, dates and backorder policy.
+
+BMD INVRPT maps physical `Quantity` to `stock_quantity`,
+`QuantityPlannedIssue` to `reserved_qty`, and `QuantityPlannedReceipt` to
+`upcoming_qty`. Numeric zero issues clear reservations; missing issues leave
+them unchanged. The ERP's projected `QuantityOnHand` is informational and
+must not be used as physical stock. Existing integrations need the new
+reservation field added to their saved stock mapping after deployment.
+Deployment backfills update system-default mappings; mappings marked as
+user-modified need the new entry added separately. Existing stored
+`buyable_qty` values are recalculated on a stock save, not by deploying code.
+Refresh affected rows with their unchanged stock inputs, or reimport a complete
+current inventory snapshot, before validating listing and checkout agreement.
+
   </Tab>
   <Tab title="Prices" icon="dollar-sign">
 
@@ -552,6 +572,8 @@ See [Product & Category Media Uploads](/core-concepts/product-media-uploads) for
 | `product_id` | required, numeric |
 | `warehouse_id` | required, numeric |
 | `stock_quantity` | required, numeric |
+| `reserved_qty` | sometimes, numeric, min:0 |
+| `buyable_qty` | read-only; prohibited in create/update requests |
 | `stock_availability` | required, boolean |
 | `upcoming_qty` | array (future stock arrivals) |
 | `backorders` | in: no_backorders, allow_qty_below_0, allow_pre_orders |

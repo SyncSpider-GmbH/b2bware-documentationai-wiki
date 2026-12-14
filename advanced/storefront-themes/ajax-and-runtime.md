@@ -116,7 +116,7 @@ The runtime dispatches `CustomEvent`s on `document` so a theme can build a cart 
 | `storefront:color-scheme`      | `{ scheme }`                      | the light/dark scheme changes (`'light'`/`'dark'`) — see §11.10 |
 | `storefront:currency`          | `{ currency, cart_cleared }`      | before the full-page reload after `Storefront.setCurrency` |
 
-`cart` is `{ item_count, subtotal, discount, surcharge, tax, grand_total, coupon, currency }`. On `storefront:cart:added`, `added` is the just-added line(s) — a list of `{ id, name, sku, image, quantity }` (`null` on every other event) — ready for an add-to-cart confirmation (see *Added-to-cart confirmation* below). Bulk add (`cart-bulk-add`) fires the same `storefront:cart:added` event with all added rows.
+`cart` is `{ item_count, subtotal, discount, surcharge, tax, grand_total, coupon, currency, revision }`. After a cart AJAX response, the runtime copies `revision` (or the 409 body's `cart_revision`) onto every remaining `input[name="cart_revision"]` and `[data-io-cart-revision]`, so the next add on the same page does not need a reload. On `storefront:cart:added`, `added` is the just-added line(s) — a list of `{ id, name, sku, image, quantity }` (`null` on every other event) — ready for an add-to-cart confirmation (see *Added-to-cart confirmation* below). Bulk add (`cart-bulk-add`) fires the same `storefront:cart:added` event with all added rows.
 
 ```blade
 @push('scripts')

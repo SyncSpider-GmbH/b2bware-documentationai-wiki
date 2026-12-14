@@ -177,6 +177,7 @@ Never fetch customer orders or account PII through `@fetch` — use these keys.
 | `$cartRestrictedProductIds` | array | Product ids (parents and their variations) sold only through a module's own checkout, such as a subscription-only product. The cart refuses them server-side; hide their one-time price, quantity and add-to-cart, and link listing cards to the product page, where the module's slot offers the purchase. Check with `collect($cartRestrictedProductIds)->contains((int) $product->id)`. `[]` when no module restricts anything. |
 | `$configurationRequiredProductIds` | array | Product ids that cannot be added without choosing options (for example a required engraving text from Individual Options). Listing cards and quick add must link to the product page with **Choose options** instead of adding directly; the product page's `product.purchase.fields` slot collects the options. Check with `collect($configurationRequiredProductIds)->contains((int) $product->id)`. `[]` when no module requires options. |
 | `$canAccessAdmin` / `$adminUrl` | bool / string\|null | Admin hand-off; use `count(...)`. |
+| `$canAccessPos` | bool | Optional POS Hub flag for an authorized frontend Admin or Sales Agent. Use `count(...)`. |
 | `$favoritesLists` | array | Lists + `active_list_id`; eager on the favorites page. |
 | `$cartLines` | array | Theme-ready cart line rows (see cart-line-items). |
 | `$freeDelivery` | array\|null | Free-shipping threshold banner payload. |
@@ -552,6 +553,8 @@ When a routable **content type** matches the URL, the platform injects:
 |-----|------|--------|
 | `contentListing` | Listing route | `{ type: { slug, plural_label, listing_path, … }, columns: [ { code, label, picker_id } ], entries: [ … ], listing_view: 'grid' \| 'cards', category: string \| null, category_filters: [ { slug, label, field_code, parent } ] }` |
 | `contentEntry` | Detail route | `{ type: { … }, entry: { slug, seo_title, seo_description, fields: [ presented field ], fields_by_code } }` — `seo_*` are in the URL locale and empty when the type has no SEO fields |
+| `$postsFeed` (example) | `@storefrontContentEntries('type-slug', 'postsFeed')` on any page | `{ type, entries }`. Each entry matches `contentListing.entries`. See `fetch-and-auth.md` §9.12.1. |
+| `$post` (example) | `@storefrontContentEntry('type-slug', selector, 'post')` | `{ type, entry }`. `entry` matches one `contentListing.entries` row. The selector is a slug, a slug-shaped id, a UUID, `['query' => 'entry']`, or `['route' => 'entrySlug']` on `/news/{entrySlug}`. The path segment must match `[A-Za-z0-9][A-Za-z0-9\-_]*`. See `fetch-and-auth.md` §9.12.1. |
 
 Each **presented field** is:
 
@@ -564,7 +567,7 @@ Each **presented field** is:
   display,        // plain text for the listing table
   html,           // rich text HTML (detail only)
   excerpt,        // rich text, truncated at 140 characters
-  href,           // normalized URL on text-link
+  href,           // link URL. A stored path that starts with one "/" stays relative (`/de-de/downloads/...`). A scheme-less host becomes `https://...`. `mailto:` is unchanged.
   hex,            // color, e.g. #ff6600
   media,          // { url, name, is_image } | null
   items,          // labels for options / tags / category

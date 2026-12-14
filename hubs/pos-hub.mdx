@@ -1,0 +1,176 @@
+---
+title: POS Hub
+description: Installable registers, real customer orders, cash payments, multilingual receipts and configurable point-of-sale hardware.
+---
+
+## Overview
+
+POS Hub uses the existing frontend Admin or Sales Agent session at `/{locale}/pos`. Choose a customer, company or walk-in buyer without impersonation. Catalog, stock, prices and orders belong to the tenant where the Hub is installed. Deploy the Backend and Admin updates before installing storefront POS theme 0.6.0 for the seller workspace.
+
+<Callout kind="info">Cash creates a real paid order. Card simulation creates an unpaid order on ordinary registers. Approved Austrian sandbox registers can generate RKSV test receipts for confirmed payments.</Callout>
+
+## Setup
+
+Install POS Hub template 1.2.0 or later for the store with its required applications. For a setup-only rollout, leave **Settings → Operation → Enable point of sale** off and leave register fiscalization disabled. In **Point of sale → Registers**, create a register and select its warehouse, currency and branch address. Add devices and assign the printer, drawer and seller stations. You can configure them with the operation switch off. The installer provides editable 58 mm and 80 mm receipts in Storefront Builder Documents. Existing edited templates and selections survive updates.
+
+The operation switch defaults to off for each store. You can save the device records and provision their credentials during setup. Test receipts and network printer callbacks require an enabled register and enabled POS operation. Plan a separate controlled test on the physical hardware before opening the register for sales.
+
+Product cards use **Store setup → Appearance → Images → Product placeholder image** when a photo is missing or cannot load, honoring the effective customer branding. A working photo remains unchanged.
+
+## Catalog variants
+
+Choose **Variant display** in the POS hamburger menu. **Choose variants in a dialog** shows the parent product and opens a size/option picker. **Show each variant separately** hides configurable parents and lists each child directly, with option labels such as `Size: XL`. Simple products remain visible. This preference is saved in the current browser or installed app for the tenant origin and keeps the current ticket and buyer intact.
+
+The seller-session catalog accepts `variant_mode=grouped|expanded` (default `grouped`, invalid values return 422) and adds `variant_label` to each product. Child products inherit category membership from visible public parents. SKU/barcode lookup can still find an individual child in grouped mode; buyer visibility, public status, pricing and pagination remain enforced.
+
+## Ticket editing and localization
+
+Product photos fill their cards. Search and category share a row. Ticket rows show larger product thumbnails, quantity controls and an accessible remove icon; current ticket metadata remains available across catalog filters and pages. Seller-session ticket responses include buyer-scoped `line_products` (`id`, localized `name`, `sku`, `image`). Products no longer visible to that buyer do not expose current metadata.
+
+Edits appear immediately while a serialized background queue saves and recalculates the server quote. Rapid taps and scanner inputs retain every quantity change. Pending amounts show **Updating total…**, and payment is disabled until the final server quote. Ticket/buyer/register/language/currency changes and same-tab exit links are blocked while pending; reload/back requests a browser warning where supported. Mobile app termination cannot reliably be intercepted. Errors reconcile current server state. If the connection also prevents that read, **Retry** keeps payment blocked and does not overwrite a changed server version or buyer.
+
+The menu provides **Language** and **Currency** when the store has multiple configured options, using the standard storefront locale navigation and currency helper. Language changes retain the selected ticket and register. Existing tickets keep their register currency; another currency requires a matching register. **Receipt language** is a separate menu choice. Product/category names, variant labels, search and current ticket metadata follow the interface language; issued receipts remain frozen.
+
+Clicking a product briefly highlights its card. Products in the current ticket remain marked with a larger badge showing the quantity of that product. Multi-digit quantities expand the badge on both mobile and desktop. The **Current ticket** button shows the summed quantity and is highlighted while nonempty; the desktop ticket heading shows the same count. Quantity changes, removals and ticket switches update the markers.
+
+## Install on a tablet or phone
+
+Open the POS URL, sign in and choose **Install app** in the hamburger menu. Supported Android browsers show an installation dialog. On iPhone/iPad, follow **Share → Add to Home Screen** and enable **Open as Web App** when offered. The POS opens from its own icon. Choose **Appearance → Light / Dark** in the hamburger menu to switch immediately without reloading an open ticket. The choice is saved for this tenant origin on the current browser or installed app; without a choice, the device color scheme applies. Theme 0.6.0 supplies paired dark text, surfaces, controls and status colors while retaining brand ramps and fonts. The install entry is hidden when running as an app or when installation can be detected; detection from an ordinary iOS browser tab is limited.
+
+The app keeps one identity per store domain across languages. If your session has expired, sign in again to return to the POS. Sales and printing require an internet connection. When offline, reopening the POS displays a connection notice; transactions are never saved for automatic later submission.
+
+## Tablet printer setup
+
+Open **Devices** in the POS menu for the selected register's connection guide and test receipt. Verify the exact printer interface and firmware before use.
+
+- **Wi-Fi/Ethernet:** use a compatible Epson Server Direct Print or Star CloudPRNT printer. Configure the HTTPS callback and device credentials shown in Admin in the printer settings. No additional tablet printing app is required. The printer needs internet access to collect its jobs.
+- **QZ print server:** QZ Tray runs on Windows, macOS or Linux. A tablet can connect to a trusted print computer on the local network. The optional **Secure print server address** on a device overrides the shared POS print-service setting; leave it empty to use that shared setting. Use a secure WSS host and port. A tablet's localhost address cannot reach another computer's printer.
+- **Star Bluetooth:** the Bluetooth-equipped mC-Print3 variants can use **Star webPRNT Browser Bluetooth**. Install the manufacturer browser, pair and select the printer there, then choose **Open POS in Star webPRNT Browser**. You may need to sign in again. The ordinary Home Screen web app cannot use this Bluetooth connection. TSP143III uses QZ through a print computer; [Star's current compatibility matrix](https://star-m.jp/wp-content/uploads/supported_peripheral_devices_en.pdf) does not support it through webPRNT Browser. Other model families require a supported connection adapter.
+
+A submitted job does not guarantee physical output. If a response is lost or printing status is unknown, inspect the printer before deliberately requesting a copy. Reopening the device guide does not resend such jobs. Physical hardware acceptance is still required.
+
+## Access and buyers
+
+Only frontend users with Admin access or Sales Agent role can enter POS. The seller stays logged in while the explicit buyer controls visibility, pricing and tax. Company-bound Agents only search/create customers within their company; Admins and unbound Agents can select tenant-wide companies/customers and create companies. Company-only sales do not require a fake contact. Customer creation honors tenant-required fields and keeps the configured approval status. Authorized staff may place orders for a pending buyer without activating or impersonating their storefront login; inactive buyers remain blocked. Immediate handover is default; shipping requires a buyer and owned complete address.
+
+## Operations
+
+Open multiple server-persisted tickets per register. Version checks prevent overwriting another session; changed totals require reconfirmation. Cash stores tendered amount/change once. Failed partial checkout retains the original order and recovery reference. Resume from the original seller session after checking the retained order; never create a replacement order to bypass a recovery notice. Unsubmitted drafts can be discarded. This version requires an online connection.
+
+### Hospitality pilot
+
+Upgrade the tenant to POS Hub template 1.2.0. In **Point of sale → Registers**, enable **Dining tables** or **Open orders for later payment** for the relevant register. Create named tables and assign named POS stations to sellers. A mobile station can use a receipt printer assigned to the same register. You can disable a station while keeping its current assignments, even if a seller or printer has become unavailable. Enabling a station requires an active seller and, when selected, an enabled printer assigned to the register. Mobile stations leave the fixed cash drawer closed.
+
+In the connected seller POS, reopen a table or an open order to add products and preparation notes. Settle a check by selected line quantities, a partial amount, or the remaining balance. Each confirmed payment has an individual receipt. Reserve a payment before collecting tender and resume that reservation after an interruption. This pilot covers preview and approved Austrian RKSV sandbox flows. Production fiscal split payments require separate acceptance. Webshop payments are outside this flow.
+
+Mark a Star CloudPRNT or Epson Server Direct Print device as a **Dedicated kitchen printer**, then select it in **Kitchen printer** on each register that sends orders to that kitchen. **Send to kitchen** queues added quantities. **Send kitchen correction** queues decreases for quantities already sent. The physical printer polls for its work independently of the seller browser. The printing queue shows an unacknowledged dispatch as unknown after two minutes. Inspect the printer before resolving that job and requesting a marked copy.
+
+## Endpoints
+
+Admin base: `/api/v1/apps/pos-hub`. Authenticate with a SpiderDesk bearer token or a supported Admin operator session. CustomerHub operators require `admin.access` and the matching resource permission. Collection pagination accepts `per_page` and `page` and returns flat `data`, `total`, `current_page`, `total_pages` and `per_page` fields. Record filters use the standard Common Patterns operators.
+
+| Method | Path | Behavior |
+|---|---|---|
+| GET | `/registers`, `/devices`, `/tickets`, `/print-jobs` | Paginated records with clear linked labels |
+| GET | `/<resource>/{id}` | Record details |
+| POST | `/registers`, `/devices` | Create configuration; device credentials shown once |
+| PUT | `/registers/{id}`, `/devices/{id}` | Update validated configuration; history retained |
+| GET | `/registers/{id}/service` | Read tables, stations, and named seller and printer choices |
+| POST | `/registers/{id}/service/tables`, `/registers/{id}/service/stations` | Add a named table or a seller station |
+| PUT | `/registers/{id}/service/tables/{entry}`, `/registers/{id}/service/stations/{entry}` | Update a table or station on that register |
+| POST | `/print-jobs/{uuid}/kitchen/resolve`, `/print-jobs/{uuid}/kitchen/reprint` | Resolve an unknown kitchen dispatch or request a marked copy |
+| GET | `/hardware/catalog` | Model profiles, protocols, vendor sources, verification state |
+| POST | `/secrets/qz-private-key` | Write-only encrypted signing key |
+| GET | `/settings`, `/settings/groups/list`, `/settings/{group}` | Settings schema/values |
+| POST | `/settings`, `/settings/{group}` | Save settings |
+| POST | `/settings/reset`, `/settings/{group}/reset` | Reset settings |
+| GET, PUT | `/registers/{id}/fiscalization` | Read status, save a fiscal draft or withdraw a pending request |
+| POST | `/registers/{id}/fiscalization/request`, `/registers/{id}/fiscalization/activate-sandbox`, `/registers/{id}/fiscalization/suspend` | Manage activation and suspension within the sandbox limits |
+| GET, POST | `/fiscal-reports` | List reports or request a new export |
+| GET | `/fiscal-reports/{uuid}`, `/fiscal-reports/{uuid}/download` | Refresh local report status or download an available ZIP |
+
+Storefront base: `/{locale}/pos/api`, existing frontend seller cookie/session and CSRF for writes. GET context/catalog/categories/directory/addresses/tickets; POST tickets/customers/companies; GET/PUT tickets/{uuid}; POST tickets/{uuid}/quote, complete, discard, recover, print; GET tickets/{uuid}/receipt. Quote requires `version` and `payment_kind`. Completion also requires `quote_hash`, cash tender for cash or mixed payments, and card details for confirmed external or mixed card payments. Use `GET /receipts` for the seller’s fiscal and check-payment receipt history and `POST /tickets/{uuid}/refund` for an authorized full fiscal reversal. GET catalog/categories/addresses require register_id and optional buyer_kind/buyer_id. Directory searches companies and customers with q, company and page. Print actions: POST devices/{id}/test or drawer and print-jobs/{uuid}/claim, sign, result. Job ownership and drawer permissions are enforced.
+
+For a direct external card or mixed payment, keep `data.terminal_quote_token` from the quote before taking the terminal payment. Send it as `terminal_quote_token` when first recording the confirmed payment with `POST /tickets/{uuid}/complete`. If HTTP 409 returns `requires_terminal_review` and `data.payment.manual_terminal_review` is true, use the returned `reference` when contacting an administrator. The signed-in seller can find their open manual reviews in `GET /context` under `terminal_reviews`, including when the original register is unavailable.
+
+For a configured seller station, supply its UUID in `X-POS-Station`. Seller permissions control check visibility, edits, payment and kitchen actions.
+
+| Method | Seller path | Behavior |
+|---|---|---|
+| GET | `/checks?register_id=1` | List active checks and tables on the register |
+| POST | `/checks` | Open or resume a check with a request UUID |
+| GET, PUT | `/checks/{uuid}` | Read a check or change versioned lines and preparation notes |
+| POST | `/checks/{uuid}/cancel` | Cancel a check without payment history once preparation is fully corrected and kitchen jobs are resolved |
+| POST | `/tickets/{uuid}/kitchen`, `/checks/{uuid}/kitchen` | Send a versioned addition or correction with a request UUID |
+| POST | `/checks/{uuid}/kitchen/{job_uuid}/resolve`, `/checks/{uuid}/kitchen/{job_uuid}/reprint` | Resolve or reprint a check's kitchen job with print management permission |
+| POST | `/checks/{uuid}/payments` | Reserve selected quantities, an amount in minor units, or the remaining balance |
+| POST | `/checks/{uuid}/payments/{payment}/confirm`, `/checks/{uuid}/payments/{payment}/recover` | Record tender or resume the same payment |
+| POST | `/checks/{uuid}/payments/{payment}/cancel`, `/checks/{uuid}/payments/{payment}/refund` | Release a reservation without tender or reverse a confirmed payment |
+
+App resources: GET `/_pos/manifest.webmanifest`, `/_pos/launch`, `/_pos/service-worker.js?locale=en-us` and the fixed `/_pos/assets/` app resources. These require an installed POS but no seller login; they contain no customer or transaction data.
+
+Device callbacks: HTTPS `/_pos/devices/{uuid}/cloudprnt` GET/POST/DELETE or `/epson` POST, device UUID/password authentication, job tokens and protocol acknowledgements. No frontend session or MCP credential is used by the printer.
+
+## Receipts and hardware
+
+The receipt locale follows ticket choice, customer language, company default then storefront locale. Monetary/date text and labels are translated. Issued receipt snapshots remain stable after template changes and copies are marked. Optional printing preserves order confirmation.
+
+Configuration profiles cover Epson TM-T20III/IV, TM-T88VI/VII, TM-m30III; Star TSP143III/IV, mC-Print3 and SM-T300i; Bixolon SRP-350plusIII/plusV; Citizen CT-S310II, common Zebra/Honeywell/Datalogic HID scanners, apg and Safescan drawers. The portable 80 mm SM-T300i uses Star webPRNT Browser for Bluetooth printing. Physical acceptance is required for each device. [Star's webPRNT interface table](https://star-m.jp/products/s_print/sdk/webprnt/manual/en/_interfaceTable.htm)
+
+QZ Tray uses an OS driver, secure websocket and trusted public certificate with a matching server-held key. Epson Server Direct Print and Star CloudPRNT use authenticated HTTPS callbacks; firmware must support the selected protocol/token flow. A fixed station can open its configured drawer after a confirmed cash payment independently of receipt output. Manual opening is separately authorized/audited. Submitted or unknown printing must be checked before requesting a copy; jobs are never blindly redispatched.
+
+## Fiscalization
+
+Configure **Fiscalization** per register. Austrian RKSV test mode defaults to disabled. It requires a nonproduction environment, explicit enablement and verified sandbox enrollment for the Austrian EUR register. Production activation is pending provider approval.
+
+The register panel displays the fiscal procedure and activation state. A saved draft still permits ordinary sales. Requesting activation pauses sales on that register until the request is withdrawn or the approved sandbox is activated. An activated sandbox records test receipts. It can record cash, payment confirmed on an external debit or credit terminal, or a mixed payment from those methods. Record the opaque terminal transaction reference for confirmed card payments.
+
+Open **Fiscal receipts** to view the frozen fiscal receipt. A seller with the reversal permission can record a full reversal using the original receipt. The protected 58/80 mm receipt includes the fiscal QR code and an outage marking when applicable.
+
+If the terminal confirms a payment but the POS can no longer complete the original quote or use its register, open **Review pending payment** in the POS workspace. The review shows the register, confirmed card amount and a recovery reference. Keep the terminal receipt and share the recovery reference with an administrator. Do not collect another payment. The original seller can reopen this review even when the register is unavailable. If the POS asks you to verify an amount instead, check the terminal receipt and use the original transaction reference to resume the retained payment.
+
+Open the register in Admin with the register view permission and the appropriate fiscal permissions to view its status or request and download Austrian fiscal exports by register and date. Downloads use the current tenant session and are available within the export window. Production activation, long-term audit archiving and additional countries require separate acceptance.
+
+## Settings
+
+<Tabs><Tab title="Operation">
+
+| Group/key | Type | Default / behavior |
+|---|---|---|
+| operation.enabled | Switch | false. Enable after setup |
+| operation.max_open_tickets | Number | 12, from 1 to 100 per seller and register |
+| payments.cash_billing_method_id | Searchable method | Required cash method |
+| payments.card_demo_billing_method_id | Searchable method | Unpaid card simulation method |
+| payments.external_card_billing_method_id | Searchable method | Accounting method for confirmed external and mixed card payments |
+| payments.pickup_shipping_method_id | Searchable method | Immediate handover method |
+
+</Tab><Tab title="Register service">
+
+| Register or device key | Type | Default / behavior |
+|---|---|---|
+| Register `config.immediate_payment` | Switch | true, enables immediate till payments |
+| Register `config.table_service` | Switch | false, enables dining tables |
+| Register `config.pay_later` | Switch | false, enables open orders for later payment |
+| Register `config.kitchen_device_id` | Named device picker | Empty, enables delivery to the selected dedicated kitchen printer |
+| Device `config.kitchen_only` | Switch | false, dedicates a server-polling printer to the kitchen |
+
+</Tab><Tab title="Receipts">
+
+| Group/key | Type | Default / behavior |
+|---|---|---|
+| documents.receipt_58_template_id | Document picker | Installed 58 mm receipt |
+| documents.receipt_80_template_id | Document picker | Installed 80 mm receipt |
+| documents.print_mode | Select | on_request; automatic/off available |
+| documents.header_text | Localized text fields | Empty; per configured locale |
+| documents.footer_text | Localized text fields | Empty; per configured locale |
+
+</Tab><Tab title="Hardware and extensions">
+
+| Group/key | Type | Default / behavior |
+|---|---|---|
+| hardware.qz_endpoint | Secure websocket URL | wss://localhost:8181 |
+| hardware.signing_certificate | Public certificate | Empty; configure trusted certificate |
+
+Private keys use a separate write-only action. Register and device forms show readable names for linked records. Configure fiscalization from the register record.
+
+</Tab></Tabs>

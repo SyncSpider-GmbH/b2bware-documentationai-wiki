@@ -93,6 +93,9 @@ In addition to standard Blade control flow above, the platform registers these t
 | `@storefrontSeo`                         | —                             | Emit the SEO head — robots, canonical, hreflang, Open Graph, Twitter Card & JSON-LD (see §9.10) |
 | `@storefrontAnalytics`                   | —                             | Emit the consent-gated analytics loader — GTM / GA4 / Clarity — in `<head>` (see §9.13) |
 | `@storefrontColorScheme`                 | —                             | Emit the current light/dark scheme onto `<html>` before stylesheets load (reads `$colorScheme`; must precede theme CSS). See §11.10 |
+| `@storefrontContentEntries('slug', 'var')` / `@endstorefrontContentEntries` | — | **Published entry list** — assigns `{ type, entries }` (see §9.12.1). Skips when the type is missing; not HTTP. |
+| `@storefrontContentEntry('slug', selector, 'var')` / `@endstorefrontContentEntry` | — | **One published entry** — selector is a slug, `['slug' => '…']`, `['id' => '…']`, `['query' => 'param']`, or `['route' => 'entrySlug']` for `/{page}/{entrySlug}`. Path values must be slugable (slug, slug-shaped id, or UUID). Assigns `{ type, entry }`. See §9.12.1. |
+| `@storefrontWhenRoute('entrySlug')` / `@else` / `@endstorefrontWhenRoute` | — | True when that route parameter is present, so `pages/news.blade.php` can render `/news` and `/news/{entrySlug}` as list and detail. |
 | `@fetch('url', [...], 'var')`            | —                             | **Server-side HTTP fetch** — assigns the decoded response to `$var` (see §9.12). ⚠️ Read the data-exposure rule first. |
 
 ### Allowed helper functions (use inside expressions where directives can't reach)
