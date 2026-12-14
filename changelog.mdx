@@ -3,6 +3,12 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-14" description="Subscription renewals are charged when the billing method starts orders in processing" tags={["fix", "subscription-hub"]}>
+
+A renewal order placed in the online billing method's new-order status (for example `processing`) was taken for paid, so the saved card was never charged while the cycle still advanced. A renewal order now counts as paid only after its payment provider confirmed the payment, and the confirmation is recorded on the order (`meta_data.subscription_renewal.paid_at`). A saved-card renewal that would be counted as collected without any recorded payment halts the subscription with the new reason `payment_unconfirmed`. The SubscriptionHub setup checklist warns when an online billing method places its orders as `paid`, `invoiced`, `shipped` or `completed`.
+
+</Update>
+
 <Update label="2026-12-11" description="Published content directive for themes" tags={["feature", "storefront-hub", "storefront-builder-hub"]}>
 
 Themes can place published content on any page with `@storefrontContentEntries('type-slug', 'var')` for a list and `@storefrontContentEntry('type-slug', selector, 'var')` for one row. `pages/news.blade.php` is served at `/news` and at `/news/{entrySlug}` when `news` is not a content type. The path segment must be slugable (`[A-Za-z0-9][A-Za-z0-9\-_]*`): a slug, a slug-shaped id, or a UUID. A title with spaces is not a path. Lookup tries the slug first, then the id. A missing, draft, future, trashed, or wrong-group detail URL is a 404. A published entry with an empty customer-group list stays on the page and the entry block is left out. Both reads use the shop listing's published, audience-filtered rows — not the admin content-entries API.
