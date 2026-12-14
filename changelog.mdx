@@ -3,6 +3,12 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-09" description="Quick Order large CSV uploads" tags={["fix", "storefront"]}>
+
+Storefront Quick Order CSV upload accepts up to **2500** product lines with quantities in one file by default (previously 500; hard cap 5000). The page stays responsive while a large file is checked and while lines are added to the order review, with clear busy feedback. Files above the limit are rejected with a message to split the upload. Shops on a custom theme that copies the Quick Order page need that page updated to keep the same behaviour.
+
+</Update>
+
 <Update label="2026-12-14" description="Subscription renewals are charged when the billing method starts orders in processing" tags={["fix", "subscription-hub"]}>
 
 A renewal order placed in the online billing method's new-order status (for example `processing`) was taken for paid, so the saved card was never charged while the cycle still advanced. A renewal order now counts as paid only after its payment provider confirmed the payment, and the confirmation is recorded on the order (`meta_data.subscription_renewal.paid_at`). A saved-card renewal that would be counted as collected without any recorded payment halts the subscription with the new reason `payment_unconfirmed`. The SubscriptionHub setup checklist warns when an online billing method places its orders as `paid`, `invoiced`, `shipped` or `completed`.
