@@ -3,6 +3,19 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-15" description="Private media on Desk Hetzner" tags={["feature", "media-hub", "order-hub", "invoice-hub", "order-email-intake"]}>
+
+## Private media (SpiderDesk Hetzner)
+
+- Private library uploads and hub attachments store bytes on **SpiderDesk** closed storage (Hetzner Object Storage, or a local-closed Desk disk when S3 is not configured). The retired DataHub `mediahub-private` disk is gone.
+- **Media Hub settings** (Settings → Configuration → Media Hub): **Share link lifetime** (`private_sharing.share_link_ttl` — 1 hour, 48 hours, 7 days, 30 days, or does not expire). Create link returns a DataHub CDN/share URL; each open remints a short Desk download link.
+- Public CDN paths: `GET /cdn/{domain}/{path}` (Bunny). Private share: `GET /cdn/{domain}/private/{mediaId}/{fileName}` or signed `GET /cdn/share/{companyId}/{mediaId}/{fileName}`.
+- Soft-delete keeps remote bytes for restore. Empty trash / force-delete removes the Desk asset (Bunny or Hetzner) when no other MediaHub row still references it.
+- **Shipping labels**, **invoice / credit-note PDFs**, and **Order Email Intake** source documents use private Desk media (`order-hub-shipping-labels`, `invoice-hub`, `order-email-intake`). Invoice email attaches via `desk_media_id` at send time (no public PDF URL).
+- See [MediaHub](/hubs/media-hub), [OrderHub shipments](/hubs/order-hub#shipments), [InvoiceHub](/hubs/invoice-hub#settings).
+
+</Update>
+
 <Update label="2026-12-09" description="Quick Order large CSV uploads" tags={["fix", "storefront"]}>
 
 Storefront Quick Order CSV upload accepts up to **2500** product lines with quantities in one file by default (previously 500; hard cap 5000). The page stays responsive while a large file is checked and while lines are added to the order review, with clear busy feedback. Files above the limit are rejected with a message to split the upload. Shops on a custom theme that copies the Quick Order page need that page updated to keep the same behaviour.

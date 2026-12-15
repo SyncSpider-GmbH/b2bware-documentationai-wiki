@@ -1,0 +1,215 @@
+---
+title: Order Email Intake
+description: Parse order emails into a review queue, then promote them to orders. Includes price review and order minimums.
+---
+
+## Overview
+
+Order Email Intake watches for purchase orders (a manual upload, a connected mailbox, IMAP, or an inbound webhook), parses them with AiHub, and holds each one for review. Nothing is a real order until someone promotes it. The draft stays in the `intake_review` status and does not move stock.
+
+**Base URL:** `api/v1/apps/order-email-intake-module/`
+
+<Callout kind="info">
+Admin endpoints require a Bearer token. See [Authentication](/authentication).
+For filter syntax, pagination, and sorting, see [Common Patterns](/core-concepts/common-patterns).
+</Callout>
+
+<Callout kind="alert" title="Install, then enable">
+The app must be installed on the tenant. After that, open Settings → Apps → Order Email Intake and turn **Enable module** on. While it is off, the review page stays hidden and the API answers `409`.
+</Callout>
+
+## Using it
+
+1. Install **Order Email Intake** on the tenant.
+2. Settings → Apps → Order Email Intake → **General** → **Enable module**. Manual upload is enough to try it.
+3. Orders → **Order Intake**. Upload a PDF or `.eml`, or wait for mail if a mailbox is connected.
+4. Open the row, match the customer, company, and products, then promote or reject.
+5. **Order minimums** is the link at the top right of that page. It is not a separate item in the left menu.
+
+Readiness on the queue is Green, Amber, or Red. Red blocks promotion (no customer, an unmatched product, no lines, or a currency the shop does not support). Amber is a warning the operator can still promote: price difference, missing effective price, below the order minimum, a possible duplicate PO, special instructions, or an unmatched company.
+
+## Order minimums
+
+An order minimum is the smallest order total for one buyer.
+
+| Row | Who it applies to |
+|-----|-------------------|
+| Customer | That customer only. |
+| Company | Every customer of that company who has no row of their own. |
+| Neither | No check. |
+
+A customer amount always wins over the company amount. Clearing a row removes the check. An order exactly at the minimum passes.
+
+Amounts are entered in the **shop default currency**. The label on the amount field shows that code. When the purchase order uses another currency, the order total is converted into the default currency before the check. The shortfall and any surcharge shown on the draft are converted back into the order currency. Reopening the intake does not add the surcharge a second time.
+
+The check runs only when **Pricing & minimum order → Check minimum order value** is on. The surcharge switch and amount live in the same settings group and are also in the shop default currency. With the surcharge off, a short order shows only the warning.
+
+## Price review
+
+When price review is on, each matched line compares the unit price on the purchase order with the effective price (the buyer-aware catalog price, or a live ERP price when a provider such as Business Central is registered later).
+
+The operator can accept the PO price, apply the recommended price, or type an override. A saved decision can be reused for the same customer and product until the effective price moves past the invalidate threshold.
+
+## Endpoints
+
+<Tabs>
+  <Tab title="Intakes" icon="inbox">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/intakes` | List intakes. The queue hides `skipped` unless a status filter asks for it. |
+| POST | `/intakes/upload` | Manual upload of a PDF or `.eml`. Source bytes are stored as private Desk media (collection `order-email-intake`), not on a public CDN URL. |
+| GET | `/intakes/{id}` | Intake detail, with price review attached. |
+| GET | `/intakes/{id}/source-document` | Source PDF or image for the preview pane (streams from private Desk media). |
+| POST | `/intakes/{id}/correct` | Save operator corrections (customer, company, lines, prices). |
+| POST | `/intakes/{id}/price-decision` | Accept PO price, apply the effective price, or override one line. |
+| POST | `/intakes/{id}/promote` | Create the pending order. Refused while readiness is Red. |
+| POST | `/intakes/{id}/reject` | Reject the intake and cancel its draft. |
+| POST | `/intakes/{id}/reparse` | Run parsing again. |
+| DELETE | `/intakes/{id}` | Soft-delete. Optional JSON body field `reason`. |
+| POST | `/intakes/preview-product-price` | Catalog price versus the buyer-aware unit price for a product. |
+
+Price decision body:
+
+```json
+{
+  "line_index": 0,
+  "decision": "accept_submitted",
+  "override_price": null,
+  "remember": true
+}
+```
+
+`decision` is `accept_submitted`, `apply_effective`, or `override`. `override_price` is required for `override`.
+
+  </Tab>
+  <Tab title="Order minimums" icon="scale-balanced">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/customer-minimums` | List saved minimums. Each row includes the customer or company name. |
+| POST | `/customer-minimums` | Create or update the minimum for one customer or one company. |
+| DELETE | `/customer-minimums/{ownerType}/{ownerId}` | Clear that minimum. `ownerType` is `customer` or `company`. |
+
+Create body:
+
+```json
+{
+  "owner_type": "customer",
+  "owner_id": 86,
+  "minimum_amount": 200
+}
+```
+
+`minimum_amount` is in the shop default currency and must be greater than 0.
+
+  </Tab>
+  <Tab title="Trash" icon="trash">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/intakes/trash` | List soft-deleted intakes. |
+| PATCH | `/intakes/trash/{id}/restore` | Restore one intake. |
+| DELETE | `/intakes/trash/{id}` | Permanently delete one trashed intake. |
+| PATCH | `/intakes/trash/restore/bulk` | Restore many. |
+| DELETE | `/intakes/trash/bulk` | Permanently delete many trashed intakes. |
+
+  </Tab>
+  <Tab title="Mailbox" icon="envelope">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/mailbox` | Connected mailbox status. |
+| POST | `/mailbox/connect` | Start Microsoft, Google, or email connect. |
+| POST | `/mailbox/sync` | Pull mail now. |
+| POST | `/mailbox/disconnect` | Disconnect the mailbox. |
+
+  </Tab>
+  <Tab title="Settings" icon="settings">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/settings/groups/list` | List settings groups. |
+| GET | `/settings` | Get all settings. |
+| POST | `/settings` | Update settings. |
+| POST | `/settings/reset` | Reset all groups to defaults. |
+| GET | `/settings/{group}` | Get one group. |
+| POST | `/settings/{group}` | Update one group. |
+| POST | `/settings/{group}/reset` | Reset one group. |
+
+See also [Hub Settings](/core-concepts/hub-settings).
+
+  </Tab>
+</Tabs>
+
+## Webhooks
+
+Public, HMAC-signed. `{installationKey}` selects the tenant. These are not under `api/v1/apps`.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/webhooks/order-email-intake/{installationKey}/inbound` | Inbound parse webhook (Mailgun, Postmark, SendGrid). |
+| POST | `/api/v1/webhooks/order-email-intake/{installationKey}/zernio` | Connected mailbox push. |
+
+## Settings
+
+<Expandable title="general — turn the module on" default-open="true">
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `enabled` | switch | off | Master switch. Off means no review page and webhooks are rejected. |
+| `watch_mode` | multi-select | `manual` | `manual`, `zernio`, `imap`, `inbound`. Any combination. |
+| `mailbox_alias` | text | empty | Optional. Drop mail unless To contains this text. |
+| `filter_from` | text | empty | Optional. Drop mail unless From contains this text. |
+| `filter_subject` | text | empty | Optional. Drop mail unless Subject contains this text. |
+
+</Expandable>
+
+<Expandable title="pricing — prices and order minimums">
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `enabled` | switch | on | Compare each PO unit price with the effective price. |
+| `tolerance_percent` | number | 0 | Ignore a difference inside this percent. |
+| `tolerance_absolute` | number | 0 | Ignore a difference inside this amount, in the order currency. |
+| `decision_reuse_enabled` | switch | on | Reuse a saved accept / apply / override for the same customer and product. |
+| `decision_invalidate_percent` | number | 0 | Stop reusing a decision when the effective price moves by more than this percent. 0 means any change. |
+| `min_order_enabled` | switch | off | Check the order total against the customer or company minimum. |
+| `min_order_surcharge_enabled` | switch | off | Add one shipping surcharge when the order is below its minimum. |
+| `min_order_surcharge_amount` | number | 0 | Surcharge in the shop default currency. Converted into the order currency on the draft. |
+
+</Expandable>
+
+<Expandable title="matching — what the operator teaches">
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `learning_enabled` | switch | on | Remember manual product, customer, and company matches. |
+| `learning_scope` | select | `tenant` | `tenant`, `company`, `customer`, or `off`. |
+| `match_by_postcode` | switch | off | After a company matches, a unique postcode on the PO can link the branch. |
+
+</Expandable>
+
+<Expandable title="promotion — readiness colours">
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `auto_promote_threshold` | number | 0 | 0 disables auto-promotion. Otherwise a fully matched intake at or above this confidence (0 to 1) is promoted. |
+| `readiness_green_min_percent` | number | 85 | Confidence at or above this percent is Green. |
+| `readiness_amber_min_percent` | number | 60 | Confidence at or above this percent, and below Green, is Amber. Below this is Red. |
+
+</Expandable>
+
+<Expandable title="sync, mailbox, and notifications">
+
+**sync** — ignore messages before a UTC day. Empty Microsoft, Google, or IMAP dates are set to today on first connect or first poll. `inbound_from` empty means no cutoff.
+
+**imap** — host, port, encryption, username, password, folder. Used when `watch_mode` includes `imap`.
+
+**inbound** — `signing_secret` for the inbound webhook.
+
+**notifications** — `deletion_email_enabled` (off) and `deletion_notification_type` (default `order_intake_deleted`). Sends through NotificationHub when an intake is moved to trash.
+
+The connected mailbox ids are stored by the Connect mailbox panel, not by these groups.
+
+</Expandable>

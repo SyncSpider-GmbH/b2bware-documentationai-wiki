@@ -930,7 +930,7 @@ GET /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package
 DELETE /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label
 ```
 
-Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_type, size }` when a label is present. Bytes live on the `mediahub-private` disk (local or Hetzner Object Storage) under `{company_id}/order-hub-shipping-labels/{uuid}`. Admin Shipments card supports upload, print (PDF/PNG/JPEG), download, replace, and remove.
+Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_type, size }` when a label is present. Bytes live on **SpiderDesk private media** (Hetzner Object Storage, or Desk local-closed storage when S3 is unset), catalogued under collection `order-hub-shipping-labels` with a `desk_media_id`. There is never a public CDN URL. Admin Shipments card supports upload, print (PDF/PNG/JPEG), download, replace, and remove.
 
 ### Shipment Fields
 
