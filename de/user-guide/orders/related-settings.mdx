@@ -8,7 +8,7 @@ Wenn der **Order Hub** installiert ist, erhält Admin **Settings** drei Commerce
 | Settings-Kind | Besitzt |
 | --- | --- |
 | **Shipping** | Shipping-**Methods**, die beim Checkout angeboten werden (Name, Preis, enabled, Visibility) |
-| **Carriers** | Carrier-Stammdaten für Tracking-URL-Templates (Name, Code, enabled) |
+| **Carriers** | Carrier-Stammdaten für Tracking-URL-Templates (Name, Code, enabled) und optionale Label-Booking-Adapter |
 | **Billing** | Billing- / Payment-**Methods** (enabled, Visibility, New-Order-Status, Provider-Config) |
 
 Die **Orders-Sidebar** selbst bleibt **All Orders** + **Proposals**. Diese drei leben unter **Settings**, sind aber **Order-Hub-Ressourcen**.
@@ -33,14 +33,15 @@ Diese Seite ist eine **Pointer-Map**. Sie ist kein vollständiger Settings-Hub-R
 2. **Öffentliche Proposals** müssen Method- (und Adress-)IDs bereits tragen, um bestellbar zu sein — Methods müssen hier zuerst existieren.
 3. Der **New-Order-Status der Billing Method** beeinflusst den **Initial Status** der Order nach dem Placement.
 4. **Visibility** steuert, wer welche Methods sieht (public vs restricted; Guest vs registriert; Company-/Customer-Overrides).
-5. **Carriers** unterstützen die Zusammensetzung der **Tracking-URL** nach dem Ship (Tracking-Number-Platzhalter im Template) — Fulfilment-Kommunikation, nicht die Checkout-Auswahl selbst.
+5. **Carriers** unterstützen die Zusammensetzung der **Tracking-URL** nach dem Ship (Tracking-Number-Platzhalter im Template) und optionales **Label-Booking** (Adapter-Credentials, Testverbindung, Create label am Shipment-Package) — Fulfilment-Kommunikation, nicht die Checkout-Auswahl selbst.
+6. **Shipping Methods** können einen Standard-**Carrier** verknüpfen, damit neue Shipment-Packages mit diesem Carrier starten.
 
 ## Wie Sie jeden Pointer nutzen
 
 ### Shipping Methods
 
 - Legen Sie Methods an, die Buyer (oder Agents auf Proposals) an Carts / Quotes hängen können.
-- Wichtige Knöpfe: enabled, visible in checkout, Default Visibility (`public` \| `restricted`), Preis, optionale Config.
+- Wichtige Knöpfe: enabled, visible in checkout, Default Visibility (`public` \| `restricted`), Preis, optionale Config, optionaler **Carrier** als Package-Default.
 - Restricted Methods stützen sich auf Allow-List-Kontext (Company- / Customer-Checkout-Method-Settings) — Guests sehen nur **public**.
 - Deaktivierte oder unsichtbare Methods verschwinden aus normalen Checkout-Listen (öffentliches Proposal-Placement kann admin-gewählte Method-IDs über Trusted Methods weiterhin honorieren).
 
@@ -54,7 +55,8 @@ Diese Seite ist eine **Pointer-Map**. Sie ist kein vollständiger Settings-Hub-R
 
 - Pflegen Sie Carrier-**Code** / **-Name** und optionales Tracking-URL-Template.
 - Aktivieren Sie nur Carriers, die Sie tatsächlich für Tracking-Links auf verschickten Orders nutzen.
-- Carriers sind **kein** Ersatz für Shipping-**Methods** beim Checkout.
+- Optionale Karte **Label booking**: Adapter (z. B. Österreichische Post), Environment, Client ID / Org Unit, write-only Org-Unit-GUID, Product Code, Packaging Weight, Sender-Address-Mode und **Test connection**.
+- Carriers sind **kein** Ersatz für Shipping-**Methods** beim Checkout. Label-Booking bleibt aus, solange `ORDERHUB_CARRIER_BOOKING_ENABLED` nicht gesetzt ist.
 
 ### Abgleich mit Customers
 

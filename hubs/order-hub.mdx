@@ -111,6 +111,10 @@ For the complete list of endpoints, filters, includes, and validation rules (e.g
 | GET | `/carriers/{id}` | Get a carrier |
 | PUT | `/carriers/{id}` | Update a carrier |
 | DELETE | `/carriers/{id}` | Delete a carrier |
+| GET | `/carriers/adapters` | List booking adapters (settings schema, booking enabled flags) |
+| POST | `/carriers/{id}/test-connection` | Test carrier adapter credentials (no label booked) |
+
+Credentials are write-only (`credentials` never returned). Responses expose `has_credentials` only. Non-secret adapter settings live in `config.adapter_settings`. Booking requires `ORDERHUB_CARRIER_BOOKING_ENABLED`.
 
   </Tab>
   <Tab title="Carts & Checkout" icon="shopping-bag">
@@ -765,6 +769,8 @@ OrderHub App Settings control the order-status state machine, stock movements on
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `state_machine_mode` | select (`off` / `soft` / `strict`) | `soft` | How illegal status changes are handled. `off` — no guard. `soft` — illegal transitions are logged but still applied. `strict` — illegal transitions are rejected. |
+| `auto_project_order_status_from_shipments` | boolean | `true` | When on, fully shipped orders with tracking can auto-move to shipped. Turn off for explicit Mark shipped (carrier booking pilot). |
+| `product_weight_unit` | select (`kg` / `g`) | `kg` | Unit of the product `weight` attribute when suggesting package weight for carrier labels. |
 
 </Expandable>
 
@@ -924,9 +930,22 @@ GET /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package
 # streams bytes after auth (Cache-Control: private, no-store)
 
 DELETE /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label
+
+# Carrier label booking (adapter, e.g. Austrian Post / Post-Labelcenter)
+# Requires ORDERHUB_CARRIER_BOOKING_ENABLED and a connected carrier adapter.
+POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label/book
+POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label/void
+POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label/resolve
+# resolve body: { "action": "adopt"|"confirm_absent", "tracking_number"?: "...", "reason": "..." }
 ```
 
 Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_type, size }` when a label is present. Bytes live on the `mediahub-private` disk (local or Hetzner Object Storage) under `{company_id}/order-hub-shipping-labels/{uuid}`. Admin Shipments card supports upload, print (PDF/PNG/JPEG), download, replace, and remove.
+
+### Carrier label booking
+
+OrderHub can book a carrier label from a shipment package when the package's carrier has an `adapter` (seeded Österreichische Post uses `austrian_post`) and encrypted credentials. Booking is synchronous behind an atomic claim; a timeout or unparseable response sets `booking.state` to `needs_reconciliation` and blocks rebook, void, package edit/delete, manual label upload/delete, and `ship` until an operator resolves the booking.
+
+Weight is suggested from product weights (plus optional packaging tare on the carrier), with a manual package `weight` override. Sender address resolves from the warehouse (structured address fields) or the carrier sender address depending on `sender_address_mode`. Shipping methods may link a default `carrier_id` used when creating packages.
 
 ### Shipment Fields
 
