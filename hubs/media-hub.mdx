@@ -129,6 +129,33 @@ Moving a file keeps its `id` and URL. The batch is all-or-nothing: if any `id` i
 
 </Expandable>
 
+<Expandable title="Share link — POST /media/{id}/link" default-open="true">
+
+Creates a share URL for a **private** library file. Public files do not use this route.
+
+Auth: Bearer token. The file must belong to the caller's company. Hub-owned Desk rows (`internal=1`) are not addressable from the library.
+
+Body is optional. Lifetime comes from Media Hub App Settings (`private_sharing.share_link_ttl`), not from the request. A body `expires_in` is ignored for the share URL; Desk still receives a short ownership-check TTL derived from that setting (capped at 7 days).
+
+| Setting value | Share URL shape |
+|---------------|-----------------|
+| `3600`, `172800`, `604800`, `2592000` | Signed `GET /cdn/share/{companyId}/{mediaId}/{fileName}?expires=&signature=` |
+| `0` (does not expire) | `GET /cdn/{domain}/private/{mediaId}/{fileName}` when SettingsHub `dns.domain` is set; otherwise a permanent signed share URL |
+
+Response:
+
+```json
+{
+  "url": "https://api.example/cdn/share/12/99/file.pdf?expires=…&signature=…",
+  "expires_at": "2026-12-17T12:00:00+00:00",
+  "expires_in": 172800
+}
+```
+
+When the setting is `0`, `expires_at` and `expires_in` are `null`. Each open of the share URL remints a short SpiderDesk download link server-side; the client never receives a Hetzner bucket URL.
+
+</Expandable>
+
 ## Filters
 
 For filter syntax and operators, see [Filtering](/core-concepts/filtering).
