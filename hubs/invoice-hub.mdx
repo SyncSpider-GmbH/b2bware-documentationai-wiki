@@ -156,7 +156,7 @@ Document currency comes from SettingsHub global format currency (`global_config.
 
 **documents** — PDF Documents
 
-Storefront Builder document templates used when rendering PDFs. Empty advance/receipt template falls back to the invoice template.
+Storefront Builder document templates used when rendering PDFs. Empty advance/receipt template falls back to the invoice template. Generated PDF bytes are stored as **private Desk media** (collection `invoice-hub`, no public CDN URL). Email send attaches via `desk_media_id` at delivery time.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
