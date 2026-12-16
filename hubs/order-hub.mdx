@@ -948,6 +948,8 @@ Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_t
 
 ### Carrier label booking
 
+Before booking, `GET .../packages/{package}/label/preview` returns the carrier, weight, sender, and recipient. The recipient is the order shipping address. Admin **Create label** shows that recipient and stays disabled while the address is incomplete.
+
 OrderHub can book a carrier label from a shipment package when the package's carrier has an `adapter` and encrypted credentials. Supported adapters: Österreichische Post (`austrian_post`), DHL Parcel DE (`dhl_parcel_de`), FedEx (`fedex`), GLS (`gls`), BEX (`bex`) and Post Express (`posta_srbije`). Label booking for UPS, DPD, AKS, D Express, City Express, X Express and M-ONE is not available yet; those carriers and USPS are tracking-only. Existing UPS, FedEx and DHL carriers are reused, so no duplicates appear. Booking is synchronous behind an atomic claim; a timeout or unparseable response sets `booking.state` to `needs_reconciliation` and blocks rebook, void, package edit/delete, manual label upload/delete, and `ship` until an operator resolves the booking. Booking is refused when the sender country is outside the adapter's ship-from countries.
 
 The carriers list recommends catalogue carriers for the tenant ship-from country. A country-specific carrier is created only when that country matches. You can still add any catalogue carrier by hand; saving stays allowed, and the carrier page warns when the carrier or its booking adapter does not cover the ship-from country.
@@ -984,6 +986,8 @@ Weight is suggested from product weights (plus optional packaging tare on the ca
 Shipments appear on:
 - Customer account order detail (`/account/orders/{order}`)
 - Guest order tracking page
+
+When a package has a shipping label, both pages show the file name with **Download**. PDF, PNG, and JPEG labels also have **Print**. ZPL labels can be downloaded only. The storefront streams the private Desk file after the customer owns the order, or after the guest holds the signed order URL. There is no public label URL.
 
 ## Related
 

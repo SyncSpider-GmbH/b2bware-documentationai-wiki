@@ -478,6 +478,7 @@ Every entry has one shape: `{ code, name, collapsed, rows: [{ code, name, value,
 | `$cartLines[*]['attribute_collections']` | cart (`cart-line-items` section) | `show_in_cart` — per line product; survives AJAX re-renders because it travels inside `$cartLines`. |
 | `$checkoutAttributeGroups` | checkout | `show_in_checkout` — **inputs, not values**: `[{ code, name, attributes: [{ index, attribute }] }]` grouping of the eligible `$checkoutAttributes` into collection-titled fieldsets; a trailing `code=null` group holds ungrouped attributes ("Additional details"). `index` feeds the `attributes[<i>][…]` input names and is unique across ALL groups — never restart it. Render each entry with `partials/checkout-attribute-field`. |
 | `$orderCollections` | account/order, guest-order | `show_in_order_summary` — the order's own attribute values. |
+| `$labelActions` | account/order, guest-order | Package id → `{ name, mime_type, printable, download_url, print_url }`. Present only when the package has a stored label. `print_url` is null for ZPL. Guest URLs are signed. Never a Desk URL. |
 | `$accountCollections` | account/profile | `show_in_customer_account` — customer + company collections merged, position-ordered. |
 | `$categoryCollections` | category | `show_on_category_page`. |
 

@@ -99,6 +99,7 @@ Each blade file must either match one of the canonical paths below **or** be a c
 - `added-to-cart-modal.blade.php` &mdash; the added-to-cart confirmation `<dialog>`; included from `shop.blade.php`. Override for a drawer/toast, or omit the `@include` to suppress it (§9.7)
 - `content-field-value.blade.php` &mdash; per-picker value for content listing and detail, including nested complex / collection trees. Include with `field` (a presented field from `contentListing` / `contentEntry`) and `compact` on the grid or card. Hidden fields stay on `fields_by_code` for custom themes. See view-data.md § Content types.
 - `content-category-filters.blade.php` &mdash; taxonomy filter bar for content listings (`contentListing.category_filters` → `?category=`).
+- `shipment-package-label.blade.php` &mdash; package shipping label name, Download, and Print. Pass `label` from `$labelActions[$package->id]`. The value has `name`, `printable`, `download_url`, and `print_url`. Never print `label_media_id` or a Desk URL.
 
 > The default theme ships these canonical partials. **Uploaded themes may add their own
 > `partials/<slug>.blade.php`** (single lowercase-dash segment, no nested folders) to DRY out
@@ -124,7 +125,7 @@ Each blade file must either match one of the canonical paths below **or** be a c
 - `products.blade.php`, `product.blade.php`
 - `categories.blade.php`, `category.blade.php`
 - `cart.blade.php`, `checkout.blade.php`
-- `guest-order.blade.php` — order confirmation for guest checkouts; access protected by a signed URL so it is bookmarkable without login. Variables: `$order` (Orders model or null), `$orderId` (string), `$orderItems` (Collection), `$orderTotals` (array with keys `subtotal`, `shipping`, `discount`, `tax`, `grand_total`, `prices_include_tax`). When prices include tax, line display prices and a non-zero shipping amount (including add-ons) are gross; tax and the grand total stay the stored order figures.
+- `guest-order.blade.php` — order confirmation for guest checkouts; access protected by a signed URL so it is bookmarkable without login. Variables: `$order` (Orders model or null), `$orderId` (string), `$orderItems` (Collection), `$orderTotals` (array with keys `subtotal`, `shipping`, `discount`, `tax`, `grand_total`, `prices_include_tax`), `$labelActions` (package id → label name and signed download/print URLs). When prices include tax, line display prices and a non-zero shipping amount (including add-ons) are gross; tax and the grand total stay the stored order figures.
 - `login.blade.php`, `register.blade.php`, `logout.blade.php`
 - `forgot-password.blade.php`, `reset-password.blade.php`, `verify-email.blade.php`
 - `customer-selection.blade.php`, `favorites.blade.php`
@@ -134,7 +135,7 @@ Each blade file must either match one of the canonical paths below **or** be a c
 - `account/index.blade.php`, `account/profile.blade.php`
 - `account/shipping-addresses.blade.php`
 - `account/billing-addresses.blade.php`
-- `account/orders.blade.php`, `account/order.blade.php`
+- `account/orders.blade.php`, `account/order.blade.php` — order detail also receives `$labelActions`
 - `account/quick-order.blade.php` &mdash; Quick Order (SKU autocomplete + CSV bulk add). Rendered **only when the tenant enables it** (`$store['quick_order_enabled']`, defaults off); the account-nav link is gated on the same flag. When disabled the routes 404, so never link to it unconditionally. If you override this page, keep the default theme's CSV upload merge behaviour: an O(1) SKU→row index, chunked `DocumentFragment` inserts, and busy labels for both the network upload and the review-table build. A naive per-row DOM scan freezes the tab on large files (hundreds to thousands of ordered lines; default 2500, hard cap 5000).
 - `account/catalog-export.blade.php` &mdash; only reachable when `$store['catalog_export_enabled']`; a single config surface (draggable column switches + native product filters + live preview table) that generates the customer's single stored export (a frozen snapshot), which they can then download locally or share via a tokenized public link.
 - `account/api-keys.blade.php` &mdash; always reachable (no settings flag); lets the customer create and revoke their own API keys for accessing the API programmatically as themselves via the `x-auth-token` header. The plaintext token is only ever available once, right after creation — session-flashed by the controller and passed to the view as `$newApiKeyToken`, never persisted or re-shown after that single render.
