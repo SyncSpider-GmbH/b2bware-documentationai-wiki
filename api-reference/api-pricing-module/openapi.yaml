@@ -46,6 +46,12 @@ paths:
                           type: string
                         use_test_response:
                           type: boolean
+                        api_price_tax:
+                          type: string
+                          enum: [follow_tax_hub, excluding_tax, including_tax]
+                        missing_customer_number:
+                          type: string
+                          enum: [catalog_price, send_empty]
       responses:
         '200':
           description: Saved values. The password and API key are empty in the response.
