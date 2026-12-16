@@ -3,6 +3,18 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-16" description="Marketplace order import fills shipping method and carrier" tags={["feature", "order-hub", "integration-hub"]}>
+
+A Walmart order sync find-or-creates the shipping method and, when Walmart already shipped the order, stamps the tracking number and carrier. Carrier matching ignores spelling differences such as `FEDEX` versus `FedEx`. If that carrier is not in Settings → Carriers yet, the sync creates it so the order is not left without a carrier. The imported shipment keeps the shipping method, and a package is created with the imported carrier and tracking. See [Order Hub](/hubs/order-hub#integration-support).
+
+</Update>
+
+<Update label="2026-12-16" description="Label booking with DHL Parcel DE, FedEx and GLS" tags={["feature", "order-hub"]}>
+
+Carriers can now book labels with DHL Parcel DE, FedEx and GLS in addition to Österreichische Post. Existing DHL and FedEx carriers are reused, and GLS and DPD are added when missing. Label booking for UPS and DPD is not available yet. The Label booking card shows the credential fields for the selected adapter, and saving one field keeps the others. See [Order Hub](/hubs/order-hub#carrier-label-booking) and [Order-related settings](/user-guide/orders/related-settings).
+
+</Update>
+
 <Update label="2026-12-15" description="Austrian Post carrier label booking" tags={["feature", "order-hub"]}>
 
 OrderHub seeds Österreichische Post as a carrier and can book Post-Labelcenter labels from a shipment package when `ORDERHUB_CARRIER_BOOKING_ENABLED` is on. Carriers store a write-only encrypted credential and adapter settings; packages keep booking state server-side. Weight is suggested from product weights (hub setting `product_weight_unit`) with optional packaging tare and a manual override. Sender address comes from the warehouse or the carrier. Shipping methods can link a default carrier. Admin: Label booking on the carrier page, Create / Void / Resolve on the order Shipments card. See [Order Hub](/hubs/order-hub#carrier-label-booking) and [Order-related settings](/user-guide/orders/related-settings).

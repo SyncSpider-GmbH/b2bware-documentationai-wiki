@@ -55,8 +55,9 @@ Diese Seite ist eine **Pointer-Map**. Sie ist kein vollständiger Settings-Hub-R
 
 - Pflegen Sie Carrier-**Code** / **-Name** und optionales Tracking-URL-Template.
 - Aktivieren Sie nur Carriers, die Sie tatsächlich für Tracking-Links auf verschickten Orders nutzen.
-- Optionale Karte **Label booking**: Adapter (z. B. Österreichische Post), Environment, Client ID / Org Unit, write-only Org-Unit-GUID, Product Code, Packaging Weight, Sender-Address-Mode und **Test connection**.
+- Optionale Karte **Label booking**: Adapter (Österreichische Post, DHL Parcel DE, FedEx, GLS, UPS, DPD), Environment, Adapter-Zugangsdaten, Produkt- oder Kontoeinstellungen, Packaging Weight, Sender-Address-Mode und **Test connection**. Bestehende UPS-, FedEx- und DHL-Carrier behalten ihren Code. Label-Booking für UPS und DPD ist noch nicht verfügbar. GLS-Booking benötigt eine Shipper Contact ID.
 - Carriers sind **kein** Ersatz für Shipping-**Methods** beim Checkout. Label-Booking bleibt aus, solange `ORDERHUB_CARRIER_BOOKING_ENABLED` nicht gesetzt ist.
+- Ein Walmart-Order-Sync füllt die Versandart der Order. Wenn Walmart die Order bereits versendet hat, füllt der Sync auch Carrier und Sendungsnummer: ein vorhandener Carrier wird auch bei abweichender Schreibweise wiederverwendet, ein fehlender Carrier wird angelegt.
 
 ### Abgleich mit Customers
 

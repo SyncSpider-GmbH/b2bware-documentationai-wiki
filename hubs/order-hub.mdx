@@ -111,7 +111,7 @@ For the complete list of endpoints, filters, includes, and validation rules (e.g
 | GET | `/carriers/{id}` | Get a carrier |
 | PUT | `/carriers/{id}` | Update a carrier |
 | DELETE | `/carriers/{id}` | Delete a carrier |
-| GET | `/carriers/adapters` | List booking adapters (settings schema, booking enabled flags) |
+| GET | `/carriers/adapters` | List booking adapters (settings schema, credential fields, booking enabled flags) |
 | POST | `/carriers/{id}/test-connection` | Test carrier adapter credentials (no label booked) |
 
 Credentials are write-only (`credentials` never returned). Responses expose `has_credentials` only. Non-secret adapter settings live in `config.adapter_settings`. Booking requires `ORDERHUB_CARRIER_BOOKING_ENABLED`.
@@ -943,7 +943,11 @@ Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_t
 
 ### Carrier label booking
 
-OrderHub can book a carrier label from a shipment package when the package's carrier has an `adapter` (seeded Österreichische Post uses `austrian_post`) and encrypted credentials. Booking is synchronous behind an atomic claim; a timeout or unparseable response sets `booking.state` to `needs_reconciliation` and blocks rebook, void, package edit/delete, manual label upload/delete, and `ship` until an operator resolves the booking.
+OrderHub can book a carrier label from a shipment package when the package's carrier has an `adapter` and encrypted credentials. Supported adapters: Österreichische Post (`austrian_post`), DHL Parcel DE (`dhl_parcel_de`), FedEx (`fedex`) and GLS (`gls`). Label booking for UPS and DPD is not available yet; UPS, DPD and USPS are tracking-only. Existing UPS, FedEx and DHL carriers are reused, so no duplicates appear. Booking is synchronous behind an atomic claim; a timeout or unparseable response sets `booking.state` to `needs_reconciliation` and blocks rebook, void, package edit/delete, manual label upload/delete, and `ship` until an operator resolves the booking.
+
+<Callout kind="info" title="Carrier requirements">
+  DHL Parcel DE needs an API key and secret. FedEx needs API keys and a shipping account number. GLS needs an OAuth client and a Shipper Contact ID. Saving one credential field keeps the others; credentials are cleared when the adapter changes.
+</Callout>
 
 Weight is suggested from product weights (plus optional packaging tare on the carrier), with a manual package `weight` override. Sender address resolves from the warehouse (structured address fields) or the carrier sender address depending on `sender_address_mode`. Shipping methods may link a default `carrier_id` used when creating packages.
 
@@ -965,8 +969,8 @@ Weight is suggested from product weights (plus optional packaging tare on the ca
 
 ### Integration Support
 
-- **Amazon Orders API**: Reads `EarliestShipDate`, `LatestShipDate`, `EarliestDeliveryDate`, `LatestDeliveryDate` into shipment promise dates.
-- **Walmart Orders API**: Reads `shippingInfo.estimatedShipDate` and `shippingInfo.estimatedDeliveryDate`.
+- **Amazon Orders API**: Reads `EarliestShipDate`, `LatestShipDate`, `EarliestDeliveryDate`, `LatestDeliveryDate` into shipment promise dates. Pending shipments created on import copy the order shipping method.
+- **Walmart Orders API**: Reads `shippingInfo.estimatedShipDate` and `shippingInfo.estimatedDeliveryDate`. Import find-or-creates the shipping method from Walmart `methodCode`. When a line already has tracking, the order gets `tracking_number` and `tracking_carrier_id`; the carrier is matched case-insensitively (aliases such as `FEDEX` reuse seeded `FedEx`) and created when missing. The pending shipment copies the shipping method, and a package is created with the imported carrier and tracking.
 
 ### Storefront Display
 
