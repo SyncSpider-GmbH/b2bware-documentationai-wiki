@@ -113,6 +113,8 @@ In addition to standard Blade control flow above, the platform registers these t
 | `canonicalUrl()`                             | Canonical URL of the current page in the active locale                                 |
 | `orderStatusLabel($status)`                  | Localised, human-readable label for an order status (e.g. `completed` → "Completed"). Use on order lists/detail (see §10). |
 | `orderStatusTone($status)`                   | Semantic tone token for an order status (`success`/`info`/`warning`/`error`/…) — pair with `orderStatusLabel()` to colour a status badge. |
+| `shipmentStatusValue($status)`               | String code for a shipment status (`pending`, `in_transit`, …). `$shipment->status` may be that string or the OrderHub enum; compare this value, not the raw attribute. |
+| `shipmentStatusLabel($status)`               | Human-readable label for a shipment status (e.g. `in_transit` → "In transit"). Pair with `t()` on account and guest order pages. |
 | `storefront_countries()`                     | The platform's canonical country list, sorted by name, for building a country `<select>` in address forms. Each row is `['name','iso2','iso3']`. |
 | `storefront_country_name($value)`            | Resolve a stored/submitted country value (name, ISO2 or ISO3) to its canonical name — use to preselect the matching `<option>`. |
 | Native PHP operators: `??`, `?:`, `==`, `&&`, ternaries                                                                                   |

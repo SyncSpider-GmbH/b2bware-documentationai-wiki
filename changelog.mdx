@@ -3,6 +3,12 @@ title: Changelog
 description: Release history and version updates for the B2Bware DataHub platform.
 ---
 
+<Update label="2026-12-16" description="Shipment status helpers for storefront order pages" tags={["fix", "storefront-hub"]}>
+
+Account and guest order pages read a shipment status through `shipmentStatusValue()` and `shipmentStatusLabel()`. The raw `$shipment->status` may be the OrderHub enum, so themes must not pass it to `ucfirst()`. See [Blade API](/advanced/storefront-themes/blade-api).
+
+</Update>
+
 <Update label="2026-12-16" description="Shipping labels on storefront order pages" tags={["feature", "order-hub", "storefront-hub"]}>
 
 Account and guest order pages show a package shipping label with Download, and Print for PDF, PNG, and JPEG. The file is streamed from SpiderDesk closed media. Admin Create label shows the order shipping address that the carrier booking will use. See [Order Hub](/hubs/order-hub#storefront-display).
