@@ -55,7 +55,8 @@ This page is a **pointer map**. It is not a full Settings Hub rewrite, not a pay
 
 - Maintain carrier **code** / **name** and optional tracking URL template.
 - Enable only carriers you actually use for tracking links on shipped orders.
-- Optional **Label booking** card: adapter (Österreichische Post, DHL Parcel DE, FedEx, GLS, UPS, DPD), environment, adapter credential fields, product or account settings, packaging weight, sender address mode, and **Test connection**. Existing UPS, FedEx and DHL carriers keep their codes. Label booking for UPS and DPD is not available yet. GLS booking needs a Shipper Contact ID.
+- Optional **Label booking** card: adapter (Österreichische Post, DHL Parcel DE, FedEx, GLS, BEX, Post Express, UPS, DPD, AKS, D Express, City Express, X Express, M-ONE), environment, adapter credential fields, product or account settings, packaging weight, sender address mode, and **Test connection**. Existing UPS, FedEx and DHL carriers keep their codes. Label booking for UPS, DPD, AKS, D Express, City Express, X Express and M-ONE is not available yet. GLS booking needs a Shipper Contact ID. BEX needs an API token. Post Express needs a username and password.
+- The carriers list recommends carriers for the country you ship from. A carrier that does not match that country can still be added; the carrier page shows a warning and saving stays allowed.
 - Carriers are **not** a substitute for shipping **methods** at checkout. Label booking stays off unless the environment enables `ORDERHUB_CARRIER_BOOKING_ENABLED`.
 - A Walmart order sync fills the order shipping method. If Walmart already shipped the order, the sync also fills the carrier and tracking number, reusing an existing carrier when the spelling differs and creating the carrier when it is missing.
 

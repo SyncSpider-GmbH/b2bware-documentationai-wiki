@@ -845,6 +845,26 @@ paths:
           description: Created
           content:
             application/json: {}
+  /api/v1/apps/order-hub/carriers/adapters:
+    get:
+      tags:
+        - Carriers
+      summary: List booking adapters
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /api/v1/apps/order-hub/carriers/catalogue:
+    get:
+      tags:
+        - Carriers
+      summary: Carrier catalogue for the tenant ship-from country
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /api/v1/apps/order-hub/carriers/{id}:
     get:
       tags:

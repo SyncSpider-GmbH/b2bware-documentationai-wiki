@@ -115,7 +115,8 @@ Use POS Hub to recover or reverse a check payment or a direct fiscal sale. Order
 | GET | `/carriers/{id}` | Get a carrier |
 | PUT | `/carriers/{id}` | Update a carrier |
 | DELETE | `/carriers/{id}` | Delete a carrier |
-| GET | `/carriers/adapters` | List booking adapters (settings schema, credential fields, booking enabled flags) |
+| GET | `/carriers/adapters` | List booking adapters (settings schema, credential fields, booking countries, booking enabled flags) |
+| GET | `/carriers/catalogue` | Carrier catalogue for the tenant ship-from country (`supported`, `booking_supported`, `carrier_id`, `enabled`) |
 | POST | `/carriers/{id}/test-connection` | Test carrier adapter credentials (no label booked) |
 
 Credentials are write-only (`credentials` never returned). Responses expose `has_credentials` only. Non-secret adapter settings live in `config.adapter_settings`. Booking requires `ORDERHUB_CARRIER_BOOKING_ENABLED`.
@@ -947,10 +948,12 @@ Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_t
 
 ### Carrier label booking
 
-OrderHub can book a carrier label from a shipment package when the package's carrier has an `adapter` and encrypted credentials. Supported adapters: Österreichische Post (`austrian_post`), DHL Parcel DE (`dhl_parcel_de`), FedEx (`fedex`) and GLS (`gls`). Label booking for UPS and DPD is not available yet; UPS, DPD and USPS are tracking-only. Existing UPS, FedEx and DHL carriers are reused, so no duplicates appear. Booking is synchronous behind an atomic claim; a timeout or unparseable response sets `booking.state` to `needs_reconciliation` and blocks rebook, void, package edit/delete, manual label upload/delete, and `ship` until an operator resolves the booking.
+OrderHub can book a carrier label from a shipment package when the package's carrier has an `adapter` and encrypted credentials. Supported adapters: Österreichische Post (`austrian_post`), DHL Parcel DE (`dhl_parcel_de`), FedEx (`fedex`), GLS (`gls`), BEX (`bex`) and Post Express (`posta_srbije`). Label booking for UPS, DPD, AKS, D Express, City Express, X Express and M-ONE is not available yet; those carriers and USPS are tracking-only. Existing UPS, FedEx and DHL carriers are reused, so no duplicates appear. Booking is synchronous behind an atomic claim; a timeout or unparseable response sets `booking.state` to `needs_reconciliation` and blocks rebook, void, package edit/delete, manual label upload/delete, and `ship` until an operator resolves the booking. Booking is refused when the sender country is outside the adapter's ship-from countries.
+
+The carriers list recommends catalogue carriers for the tenant ship-from country. A country-specific carrier is created only when that country matches. You can still add any catalogue carrier by hand; saving stays allowed, and the carrier page warns when the carrier or its booking adapter does not cover the ship-from country.
 
 <Callout kind="info" title="Carrier requirements">
-  DHL Parcel DE needs an API key and secret. FedEx needs API keys and a shipping account number. GLS needs an OAuth client and a Shipper Contact ID. Saving one credential field keeps the others; credentials are cleared when the adapter changes.
+  DHL Parcel DE needs an API key and secret. FedEx needs API keys and a shipping account number. GLS needs an OAuth client and a Shipper Contact ID. BEX needs an API token. Post Express needs a username and password. Saving one credential field keeps the others; credentials are cleared when the adapter changes.
 </Callout>
 
 Weight is suggested from product weights (plus optional packaging tare on the carrier), with a manual package `weight` override. Sender address resolves from the warehouse (structured address fields) or the carrier sender address depending on `sender_address_mode`. Shipping methods may link a default `carrier_id` used when creating packages.
