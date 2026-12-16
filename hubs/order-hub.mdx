@@ -925,8 +925,8 @@ POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/deliver
 # Cancel a shipment
 POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/cancel
 
-# Package shipping label (private MediaHub — never a public URL)
-# Requires MEDIAHUB_PRIVATE_UPLOADS_ENABLED and MediaHub Private Media Table.
+# Package shipping label (SpiderDesk closed media — never a public URL)
+# Requires MEDIAHUB_PRIVATE_UPLOADS_ENABLED and the MediaHub Private Media Table.
 # Allowed files: PDF, PNG, JPEG, ZPL (max 40 MiB).
 POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{package}/label
 # multipart field: file
