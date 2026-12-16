@@ -353,7 +353,7 @@ Public names match the theme `$store` bag. Underlying storage keys are noted whe
 | `reorder_enabled` | boolean | `true` | Re-order from account order history. Stored as `reorder.enabled`. |
 | `order_documents_enabled` | boolean | `false` | Print order documents from order details. Stored as `allow_order_documents`. |
 | `catalog_export_enabled` | boolean | `false` | Catalog export + public product feed. Stored as `catalog_export.enabled`. |
-| `quick_order_enabled` | boolean | `false` | Quick Order & CSV upload. Stored as `quick_order.enabled`. |
+| `quick_order_enabled` | boolean | `false` | Quick Order & CSV upload. Stored as `quick_order.enabled`. CSV uploads accept up to **2500** ordered rows per file by default (hard cap 5000; blank quantities do not count); larger files are rejected, not truncated. |
 | `mcp_enabled` | boolean | `false` | Buyers may connect an AI assistant over MCP. Stored as `mcp.enabled`. |
 | `variation_display_mode` | select (`table` / `dropdown`) | `table` | How configurable variants are presented. Stored as `product.variation_display_mode`. |
 | Default sorting attribute | number \| null | `null` | Optional product attribute id stored as `product.default_sort_attribute_id`. Applied on All Products and category listings when the URL has no `sort`. Direction is `product.default_sort_direction` (`asc` default, or `desc`). Only attributes flagged `use_for_sorting` are selectable, and a saved id that is no longer sortable is ignored. An explicit `sort` (including `relevance`) wins. Themes see the result as `$sort` (`<attribute_code>` or `-<attribute_code>`), not a new `$store` key. |

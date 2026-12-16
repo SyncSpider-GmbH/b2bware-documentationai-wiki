@@ -61,6 +61,10 @@ Two endpoints do **not** require authentication:
 For the complete list of endpoints, filters, includes, and validation rules (e.g. cart filter by `session_uuid`, checkout required fields), see the [OrderHub API Reference](/api-reference/order-hub).
 </Callout>
 
+## Orders with retained POS payments
+
+Use POS Hub to recover or reverse a check payment or a direct fiscal sale. OrderHub returns HTTP 409 when a generic admin mutation would change the payment status, financial fields or line items of a retained order, or delete it individually. Staff can still update fulfillment details such as a tracking number. A bulk deletion that includes a retained order returns HTTP 422 with its ID in `locked` and `deleted_count: 0`. [POS payment guide](/hubs/pos-hub#hospitality-pilot)
+
 ## Endpoints
 
 <Tabs>
@@ -939,7 +943,7 @@ POST /api/v1/apps/order-hub/orders/{order}/shipments/{shipment}/packages/{packag
 # resolve body: { "action": "adopt"|"confirm_absent", "tracking_number"?: "...", "reason": "..." }
 ```
 
-Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_type, size }` when a label is present. Bytes live on the `mediahub-private` disk (local or Hetzner Object Storage) under `{company_id}/order-hub-shipping-labels/{uuid}`. Admin Shipments card supports upload, print (PDF/PNG/JPEG), download, replace, and remove.
+Package JSON includes opaque `label_media_id` and virtual `label: { name, mime_type, size }` when a label is present. Bytes live on **SpiderDesk private media** (Hetzner Object Storage, or Desk local-closed storage when S3 is unset), catalogued under collection `order-hub-shipping-labels` with a `desk_media_id`. There is never a public CDN URL. Admin Shipments card supports upload, print (PDF/PNG/JPEG), download, replace, and remove.
 
 ### Carrier label booking
 

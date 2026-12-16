@@ -3,6 +3,81 @@ title: Server data & auth
 description: @fetch server-side HTTP, @storefrontAuthToken, and the backend API reference.
 ---
 
+## 9.12.1 Published content on any page — `@storefrontContentEntries` and `@storefrontContentEntry`
+
+Use these when a page that is not the type’s own listing or detail route needs published entries. They are a **curated read**, not a second `@fetch`. They do not accept a URL, a status, or a filter. Drafts never appear. Password and JSON fields never appear.
+
+### List — `/news`
+
+`pages/news.blade.php` is the list. The content-type slug and the variable name are both string literals.
+
+```blade
+@storefrontContentEntries('posts', 'postsFeed')
+    @foreach(data_get($postsFeed, 'entries', []) as $entry)
+        <a href="{{ '/' . $locale . '/news/' . data_get($entry, 'slug') }}">
+            {{ data_get($entry, 'fields_by_code.title.display') }}
+        </a>
+    @endforeach
+@endstorefrontContentEntries
+```
+
+**Shape:** `{ type, entries }`. Each entry matches a `contentListing.entries` row (`slug`, `published_at`, `href`, `fields`, `fields_by_code`).
+
+| Rule | Behaviour |
+| --- | --- |
+| Unknown content type | The block is **skipped**. Entries are not queried. |
+| Type exists, nothing visible to this visitor | The block **runs**. `entries` is `[]`. |
+| Empty slug or a variable name that is not an identifier | Compiles to a skipped block. |
+
+### One entry — `/news/{entrySlug}` and `?entry=`
+
+The same theme file also serves `/{page}/{entrySlug}` when `{page}` is **not** a content-type listing path. `pages/news.blade.php` is both `/news` and `/news/my-first-post`. A content type that already owns that first segment keeps it; the theme page does not replace `/posts/my-first-post`.
+
+```blade
+@storefrontWhenRoute('entrySlug')
+    @storefrontContentEntry('posts', ['route' => 'entrySlug', 'query' => 'entry'], 'post')
+        <h1>{{ data_get($post, 'entry.fields_by_code.title.display') }}</h1>
+    @endstorefrontContentEntry
+@else
+    {{-- the list above --}}
+@endstorefrontWhenRoute
+```
+
+`@storefrontWhenRoute('entrySlug')` is true only on the two-segment URL. `@else` is the list. The path segment wins over the query when both are present, so these two URLs can share one page:
+
+- `/news/my-first-post`
+- `/news?entry=my-first-post` only if you also pass `['query' => 'entry']` and you are not on the two-segment URL
+
+Other selectors:
+
+```blade
+@storefrontContentEntry('posts', 'my-first-post', 'post')
+@storefrontContentEntry('posts', ['slug' => 'my-first-post'], 'post')
+@storefrontContentEntry('posts', ['id' => '6ba7b810-9dad-11d1-80b4-00c04fd430c8'], 'post')
+```
+
+**Shape:** `{ type, entry }`. `entry` is one list row. The same public rules as the shop list apply: `published`, or `scheduled` whose go-live time has passed, and Audience (everyone, or the signed-in customer's groups). A draft, a future schedule, a trashed row, or a group the visitor is not in is a **404**. The one exception is a published entry whose audience is customer groups with an empty group list: the page stays up and the entry block is left out. A preview token does not reveal a draft on this page. That stays on the content type's own detail URL. A slug that exists but is not public is not replaced by a different row whose id equals that slug.
+
+### Path values must be slugable
+
+The segment after the page name is one SEO path piece. It must match:
+
+`[A-Za-z0-9][A-Za-z0-9\-_]*`
+
+That is a letter or digit, then only letters, digits, hyphens, and underscores. These fit:
+
+- the entry **slug** (`my-first-post`) — use this in links
+- an **id** that is already slug-shaped (digits, a hex id)
+- a **UUID** (`6ba7b810-9dad-11d1-80b4-00c04fd430c8`)
+
+These do not fit and must not be put in the path: a title with spaces, a slash, a question mark, or any other character outside that set. The route will not match, and a query value that is not slugable is not looked up.
+
+On a slug lookup the platform tries the entry **slug** first. If none matches and the value is slugable, it tries that value as the entry **id** (including a UUID stored as the id). A slug always wins when both could match. Prefer the slug in every public link.
+
+`@fetch` remains for every other server-side HTTP call. It still cannot read the admin content-entries list.
+
+---
+
 ## 9.12 Server-side data — `@fetch`
 
 `@fetch` runs an HTTP request **on the server while the page renders** and assigns the decoded
@@ -109,6 +184,7 @@ already allowed to do — never wire a state-changing write to a plain page rend
 - ✅ Fetch a public blog feed, a public product list, a public FAQ collection, an external public API.
 - ✅ Guard every render: `@if($data) … @endif` (a failed fetch is `null`).
 - ✅ Cache slow / external calls with `'cache' => N`.
+- ❌ `@fetch('/api/v1/apps/storefront-builder-hub/content-types/…/content-entries', …)` — the admin content-entries list requires a bearer token and `content-entries.view`. Use `@storefrontContentEntries('your-type-slug', 'var')` or `@storefrontContentEntry` instead.
 - ❌ `@fetch('/api/v1/apps/customer-hub/customers', …)` or any customer / order / PII endpoint.
 - ❌ Blade-echoing `$apiToken` or putting it in a `data-token` attribute — never expose a credential to the browser. The **only** sanctioned exception is `@storefrontAuthToken` (§9.14), which issues a short-lived token expressly for initializing a first-party widget.
 - ❌ Relying on `@fetch` for a write — internal is GET-only; use a `@storefrontForm` for actions.

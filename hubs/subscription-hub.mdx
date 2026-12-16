@@ -263,6 +263,8 @@ How the order is paid depends on the billing method and the collection mode:
 | `auto_charge` with a saved card | The saved card is charged. A decline sets `payment_failed` and cancels the order. When the bank only asks the customer to confirm the payment (`authentication_required`), the order stays open and the customer is emailed a payment link instead; the history entry `renewed` records `charge_fallback`. |
 | `pay_now_email`, or `auto_charge` without a saved card | The order is placed unpaid and the customer is emailed a payment link (NotificationHub type `subscription_renewal_payment_link`). |
 
+**When is a renewal order paid?** A renewal order is paid once its payment provider confirmed the payment (the order moves to `paid`, or the saved-card charge succeeded). The order's status alone is not enough: an online billing method places its new orders in its own **new-order status**, and many shops set that to `processing`. An order that still has that status has not been paid, so the saved card is charged and a payment link stays open. Once the payment is confirmed, `meta_data.subscription_renewal.paid_at` records it, so a later status change by the shop cannot hide the payment. A saved-card renewal that would be counted as collected without any recorded payment halts the subscription with `payment_unconfirmed` instead of renewing for free. SubscriptionHub's setup checklist warns when an online billing method places its orders as `paid`, `invoiced`, `shipped` or `completed`.
+
 ```text
  hourly scheduler: active subscriptions whose next_due_at has passed
  (cancelled ones too, while a payment link is open)
@@ -312,6 +314,7 @@ How the order is paid depends on the billing method and the collection mode:
 | `charge_unavailable`, `order_failed` | Temporary; retried hourly. A provider answering that the same charge is still in flight counts as temporary. |
 | `order_closed` | The renewal order was cancelled or refunded in OrderHub before its payment was collected or confirmed. It is never charged; a resume orders the cycle again. |
 | `charge_unresolved` | The charge result could not be confirmed after all retries (also for a pending charge the provider could not be asked about). |
+| `payment_unconfirmed` | A saved-card renewal was counted as collected, but no payment is recorded on its order. Nothing was charged; check the billing method's new-order status and the payment at the provider before resuming. |
 | `renewal_unpaid` | A payment-link renewal was not paid before its deadline. |
 | `payment_link_unsent` | The payment-link email could not be sent yet; retried at every run (no halt). |
 | `charge_pending` | The previous cycle's card charge is still being processed by the provider (e.g. SEPA); the next cycle waits for it (no halt). |

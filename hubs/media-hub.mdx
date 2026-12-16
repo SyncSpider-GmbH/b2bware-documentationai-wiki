@@ -1,17 +1,17 @@
 ---
 title: MediaHub
-description: Manage polymorphic media associations (images, videos, documents, audio) and access public CDN proxy endpoints for Bunny CDN signed URLs.
+description: Polymorphic media, media library (public Bunny and private Desk/Hetzner), CDN proxy, and App Settings for private share link lifetime.
 ---
 
 ## Overview
 
-The MediaHub manages polymorphic media associations, supporting images, videos, documents, and audio files. It provides full CRUD operations for media records with polymorphic relations to any parent model (e.g., Products, Companies), as well as a public CDN proxy endpoint for serving assets via Bunny CDN signed URLs.
+The MediaHub manages polymorphic media associations, supporting images, videos, documents, and audio files. It provides full CRUD operations for media records with polymorphic relations to any parent model (e.g., Products, Companies), a media library with public and private uploads, and CDN proxy endpoints for Bunny (public) and private Desk media (share links).
 
 **Base URL:** `api/v1/apps/media-hub/`
 
 <Callout kind="info">
 All media management endpoints require Bearer token authentication. See [Authentication](/authentication).
-The CDN proxy endpoint is **public** and does not require authentication.
+CDN proxy routes are **public** and do not require authentication.
 For filter syntax, pagination, and sorting, see [Common Patterns](/core-concepts/common-patterns).
 </Callout>
 
@@ -22,10 +22,12 @@ For filter syntax, pagination, and sorting, see [Common Patterns](/core-concepts
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/cdn/{domain}/{path}` | Public CDN proxy with Bunny CDN signed URLs |
+| GET | `/cdn/{domain}/{path}` | Public Bunny CDN proxy (tenant from SettingsHub `dns.domain`) |
+| GET | `/cdn/{domain}/private/{mediaId}/{fileName}` | Private Desk/Hetzner stream (durable share when dns.domain is set) |
+| GET | `/cdn/share/{companyId}/{mediaId}/{fileName}` | Private share with Laravel signature (timed or permanent) |
 
 <Callout kind="alert">
-The CDN proxy endpoint is **publicly accessible** and does not require authentication. It generates signed URLs for Bunny CDN on the fly.
+CDN proxy routes are **publicly accessible** and do not require authentication. Public paths mint Bunny signed URLs. Private paths remint a short Desk download link on each request and stream closed storage (Hetzner or Desk local-closed).
 </Callout>
 
   </Tab>
@@ -51,9 +53,23 @@ The CDN proxy endpoint is **publicly accessible** and does not require authentic
 | GET | `/media` | List library files (paginated, filterable) |
 | GET | `/media/collections` | List collections with their file counts |
 | GET | `/media/{id}` | Get a single library file |
-| POST | `/media/create` | Upload a file (multipart `file`, optional `collection`) |
-| PUT | `/media` | Rename, change visibility, or move files to another collection |
-| DELETE | `/media/{id}` | Delete a library file |
+| POST | `/media/create` | Upload a file (multipart `file`, optional `collection`, optional `private`) |
+| POST | `/media/{id}/link` | Create a share URL for private library media (lifetime from App Settings) |
+| PUT | `/media` | Rename, change privacy, or move files to another collection |
+| DELETE | `/media/{id}` | Soft-delete a library file (remote bytes kept until empty trash) |
+
+  </Tab>
+  <Tab title="Settings" icon="settings">
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/settings/groups/list` | List settings groups |
+| GET | `/settings` | Get schema, values, and defaults |
+| POST | `/settings` | Update settings |
+| POST | `/settings/reset` | Reset all to defaults |
+| GET | `/settings/{group}` | Get one group |
+| POST | `/settings/{group}` | Update one group |
+| POST | `/settings/{group}/reset` | Reset one group |
 
   </Tab>
 </Tabs>
@@ -61,6 +77,10 @@ The CDN proxy endpoint is **publicly accessible** and does not require authentic
 ## Media Library
 
 The media library holds the uploaded files of your store. Each file belongs to one **collection** — a named folder such as `product-hub` or `invoice-hub`. Files uploaded by a hub land in that hub's collection; files uploaded without a collection land in `uncategorized`.
+
+**Public** files use Bunny (or local public media). **Private** library uploads (`private=1`) and hub attachments (shipping labels, invoice PDFs, order-intake documents, POS receipts, certificates) use SpiderDesk closed storage — Hetzner Object Storage when configured, otherwise a Desk local-closed disk for development.
+
+Soft-delete only removes the MediaHub catalog row so restore still works. Empty trash / force-delete deletes the Desk asset (and thus Bunny or Hetzner bytes) when no other MediaHub row still references the same `file.id`.
 
 <Expandable title="List query parameters — GET /media" default-open="true">
 
@@ -106,6 +126,33 @@ Returns every collection that holds at least one file, sorted by name. The `id` 
 | `media.*.collection` | optional, non-empty string, max 255. A name that does not exist yet creates the collection |
 
 Moving a file keeps its `id` and URL. The batch is all-or-nothing: if any `id` is not a file of your store the request returns `404` and no file is changed.
+
+</Expandable>
+
+<Expandable title="Share link — POST /media/{id}/link" default-open="true">
+
+Creates a share URL for a **private** library file. Public files do not use this route.
+
+Auth: Bearer token. The file must belong to the caller's company. Hub-owned Desk rows (`internal=1`) are not addressable from the library.
+
+Body is optional. Lifetime comes from Media Hub App Settings (`private_sharing.share_link_ttl`), not from the request. A body `expires_in` is ignored for the share URL; Desk still receives a short ownership-check TTL derived from that setting (capped at 7 days).
+
+| Setting value | Share URL shape |
+|---------------|-----------------|
+| `3600`, `172800`, `604800`, `2592000` | Signed `GET /cdn/share/{companyId}/{mediaId}/{fileName}?expires=&signature=` |
+| `0` (does not expire) | `GET /cdn/{domain}/private/{mediaId}/{fileName}` when SettingsHub `dns.domain` is set; otherwise a permanent signed share URL |
+
+Response:
+
+```json
+{
+  "url": "https://api.example/cdn/share/12/99/file.pdf?expires=…&signature=…",
+  "expires_at": "2026-12-17T12:00:00+00:00",
+  "expires_in": 172800
+}
+```
+
+When the setting is `0`, `expires_at` and `expires_in` are `null`. Each open of the share URL remints a short SpiderDesk download link server-side; the client never receives a Hetzner bucket URL.
 
 </Expandable>
 
@@ -214,9 +261,21 @@ curl -s -X POST \
 
 ## App Settings
 
-<Callout kind="info">
-This hub has no FormGenerator App Settings group. See [Hub Settings](/core-concepts/hub-settings) for hubs that do.
-</Callout>
+Configure under **Settings → Configuration → Media Hub** (also `GET/POST /api/v1/apps/media-hub/settings`).
+
+### Settings Groups
+
+| Group | Purpose |
+|-------|---------|
+| `private_sharing` | Lifetime of private share links created from the media library |
+
+<Expandable title="private_sharing — Settings Reference" default-open="true">
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `share_link_ttl` | select | `172800` (48 hours) | Share link lifetime in seconds: `3600` (1 hour), `172800` (48 hours), `604800` (7 days), `2592000` (30 days), or `0` (does not expire). Timed links use a signed `/cdn/share/...` URL. Non-expiring links use `/cdn/{domain}/private/...` when SettingsHub `dns.domain` is set, otherwise a permanent signed share URL. |
+
+</Expandable>
 
 ## Related
 

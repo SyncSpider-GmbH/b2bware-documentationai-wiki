@@ -178,6 +178,16 @@ It degrades gracefully: with JS off the add still works (PRG redirect) and nothi
 
 That's it. The toast styling uses platform utility classes, so toasts work out of the box; restyle them by targeting `.storefront-toast` / `.storefront-toast--success` / `--error` / `--info` in your theme CSS (your stylesheet loads after the platform base, so equal-specificity overrides win).
 
+### Quick Order CSV upload (custom theme override)
+
+`pages/account/quick-order.blade.php` posts the CSV with `fetch`, then merges returned rows into the shared review table. Large B2B files (hundreds–thousands of ordered lines; default **2500**, hard cap **5000**) must not rebuild the table with a full `querySelectorAll` scan per row. The default theme:
+
+1. Keeps a `Map` of SKU → review row for O(1) merge/dedupe.
+2. Appends new rows in chunks (`requestAnimationFrame` + `DocumentFragment`).
+3. Shows **Uploading…** during the HTTP call, then **Adding products to your order review… (n / N)** while the table builds.
+
+Copy that pattern when you override the page; otherwise the tab appears frozen after the server has already answered.
+
 ---
 
 ## 9.9 Loading & busy states

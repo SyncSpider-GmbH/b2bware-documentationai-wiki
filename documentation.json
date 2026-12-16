@@ -737,6 +737,11 @@
                     "title": "Customer category permission module",
                     "path": "hubs/customer-category-permission-module",
                     "icon": "folder-lock"
+                  },
+                  {
+                    "title": "POS Hub",
+                    "path": "hubs/pos-hub",
+                    "icon": "store"
                   }
                 ]
               },
@@ -1105,6 +1110,18 @@
                 "group": "Customer category permission module",
                 "icon": "folder-lock",
                 "openapi": "api-reference/customer-category-permission-module/openapi.yaml",
+                "pages": []
+              },
+              {
+                "group": "POS Hub",
+                "icon": "store",
+                "openapi": "api-reference/pos-hub/openapi.yaml",
+                "pages": []
+              },
+              {
+                "group": "POS Frontend Session",
+                "icon": "store",
+                "openapi": "api-reference/pos-storefront/openapi.yaml",
                 "pages": []
               }
             ]
